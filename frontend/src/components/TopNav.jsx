@@ -139,13 +139,15 @@ export default function TopNav({
         <div className="flex items-center justify-between gap-4">
           <Link
             to="/"
-            className="group flex items-center gap-2.5 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E00000]"
+            className="group flex items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E00000]"
           >
-            <div className="smooth-btn flex h-9 w-9 items-center justify-center rounded-xl bg-[#E00000] text-base font-extrabold text-[#FFECCB] shadow-sm group-hover:bg-[#B80000] group-active:scale-95">
-              A
-            </div>
+            <img
+              src="/appsense-logo.svg"
+              alt="AppSense logo"
+              className="smooth-btn h-10 w-10 shrink-0 rounded-xl shadow-[0_6px_16px_-4px_rgba(224,0,0,0.4)] transition-transform duration-200 group-hover:scale-105 group-active:scale-95"
+            />
             <div>
-              <div className="text-base font-extrabold tracking-tight text-stone-900 leading-tight font-serif">
+              <div className="text-lg font-extrabold tracking-tight text-stone-900 leading-tight font-serif">
                 AppSense
               </div>
               <div className="hidden text-[11px] font-medium text-stone-700 sm:block">
