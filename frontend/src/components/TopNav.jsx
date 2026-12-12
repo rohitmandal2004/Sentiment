@@ -142,9 +142,9 @@ export default function TopNav({
             className="group flex items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E00000]"
           >
             <img
-              src="/appsense-logo.svg"
-              alt="AppSense logo"
-              className="smooth-btn h-10 w-10 shrink-0 rounded-xl shadow-[0_6px_16px_-4px_rgba(224,0,0,0.4)] transition-transform duration-200 group-hover:scale-105 group-active:scale-95"
+              src="/appsense-logo.png"
+              alt="AppSense Food Delivery Sentiment Analysis logo"
+              className="smooth-btn h-12 md:h-14 w-auto shrink-0 object-contain transition-transform duration-200 group-hover:scale-[1.03] group-active:scale-95"
             />
             <div>
               <div className="text-lg font-extrabold tracking-tight text-stone-900 leading-tight font-serif">
