@@ -25,11 +25,39 @@ from sklearn.metrics import (
 )
 
 from backend.database import DB_PATH, load_cached_reviews
-from backend.nlp_pipeline import analyze_vader, get_hf_model
+from backend.nlp_pipeline import (
+    analyze_vader,
+    detect_language,
+    get_hf_model,
+    get_multilingual_hf_model,
+)
 from data.load_data import LABELED_SAMPLE_CSV, clean_review_text
 
 LABELS_ORDER = ["positive", "neutral", "negative"]
 VALID_HUMAN_LABELS = set(LABELS_ORDER)
+
+# Curated Hinglish food-delivery benchmark used to compare English vs Multilingual
+# model accuracy whenever `labeled_sample.csv` contains fewer than 10 Hinglish rows.
+HINGLISH_BENCHMARK = [
+    ("Khana bahut tasty aur garam tha, rider bhi time pe aaya!", "positive"),
+    ("Delivery bahut late thi aur khana bilkul thanda ho gaya yaar.", "negative"),
+    ("App ekdum bakwas hai, payment pe baar baar crash hota hai.", "negative"),
+    ("Mast discount mila aaj, price bhi kaafi kam tha aur taste accha tha.", "positive"),
+    ("Customer support ne koi help nahi ki, refund bhi nahi diya.", "negative"),
+    ("Order theek thaak tha, time pe aaya aur khana normal tha.", "neutral"),
+    ("Bhai bahut jaldi delivery kar di, packaging bhi ekdum mast thi.", "positive"),
+    ("Paisa barbaad ho gaya, stale food bheja aur quantity bahut kam thi.", "negative"),
+    ("Rider ne call nahi uthaya aur 50 minute der kar di.", "negative"),
+    ("Support agent ne turant refund de diya, bahut accha response tha.", "positive"),
+    ("App update ke baad login bilkul nahi ho raha, bekar glitch hai.", "negative"),
+    ("Khana average tha, na zyada accha na zyada bura.", "neutral"),
+    ("Offer lagake sasta pada, aur pizza bhi garam aur fresh aaya.", "positive"),
+    ("Kya ghatiya service hai, ek ghante wait karne ke baad order cancel.", "negative"),
+    ("Thik hai bhai, normal delivery time aur standard price.", "neutral"),
+    ("Bohot hi bekar experience, thanda khana aur extra charges.", "negative"),
+    ("Swiggy se order kiya tha, rider polite tha aur khana lajawab tha.", "positive"),
+    ("Delivery partner jaldi aa gaya lekin khana thoda thanda tha.", "neutral"),
+]
 
 
 def rating_to_approx_label(rating: int) -> str:
@@ -247,6 +275,72 @@ def evaluate_models(
     vader_failures = _collect_failures(eval_df, "vader_pred", "VADER", limit=12)
     hf_failures = _collect_failures(eval_df, "hf_pred", "Hugging Face", limit=12)
 
+    # Feature 5: English vs Hinglish comparison
+    eval_df["language"] = [detect_language(t) for t in cleaned_texts]
+    eng_df = eval_df[eval_df["language"] == "english"]
+    hin_df = eval_df[eval_df["language"] == "hinglish"]
+
+    if len(hin_df) >= 8:
+        hin_texts = [clean_review_text(str(t)) for t in hin_df["review_text"].tolist()]
+        hin_true = hin_df["true_label"].tolist()
+        hin_en_preds = hin_df["hf_pred"].tolist()
+        hin_vader_preds = hin_df["vader_pred"].tolist()
+        hin_source = "dataset_hinglish"
+    else:
+        hin_texts = [t for t, _ in HINGLISH_BENCHMARK]
+        hin_true = [lbl for _, lbl in HINGLISH_BENCHMARK]
+        hf_model = get_hf_model()
+        hin_en_preds = [p["label"] for p in hf_model.predict_batch(hin_texts)]
+        hin_vader_preds = [analyze_vader(t)["label"] for t in hin_texts]
+        hin_source = "hinglish_benchmark"
+
+    multi_model = get_multilingual_hf_model()
+    hin_multi_preds = [p["label"] for p in multi_model.predict_batch(hin_texts)]
+
+    eng_en_acc = round(float(accuracy_score(eng_df["true_label"], eng_df["hf_pred"])), 4) if len(eng_df) > 0 else 0.0
+    eng_vader_acc = round(float(accuracy_score(eng_df["true_label"], eng_df["vader_pred"])), 4) if len(eng_df) > 0 else 0.0
+    hin_en_acc = round(float(accuracy_score(hin_true, hin_en_preds)), 4)
+    hin_vader_acc = round(float(accuracy_score(hin_true, hin_vader_preds)), 4)
+    hin_multi_acc = round(float(accuracy_score(hin_true, hin_multi_preds)), 4)
+
+    drop_pct = round((eng_en_acc - hin_en_acc) * 100, 1)
+    if drop_pct > 0:
+        lang_finding = (
+            f"English RoBERTa accuracy drops by {drop_pct}% on Hinglish reviews "
+            f"({eng_en_acc * 100:.1f}% on English vs {hin_en_acc * 100:.1f}% on Hinglish). "
+            f"Multilingual XLM-RoBERTa achieves {hin_multi_acc * 100:.1f}% on Hinglish."
+        )
+    else:
+        lang_finding = (
+            f"English RoBERTa achieved {eng_en_acc * 100:.1f}% on English and "
+            f"{hin_en_acc * 100:.1f}% on Hinglish; Multilingual XLM-RoBERTa achieved "
+            f"{hin_multi_acc * 100:.1f}% on Hinglish."
+        )
+
+    language_comparison = {
+        "hinglish_source": hin_source,
+        "english_count": int(len(eng_df)),
+        "hinglish_count": int(len(hin_texts)),
+        "multilingual_model": multi_model.model_name,
+        "finding": lang_finding,
+        "rows": [
+            {
+                "language": "English",
+                "count": int(len(eng_df)),
+                "vader_accuracy": eng_vader_acc,
+                "english_hf_accuracy": eng_en_acc,
+                "multilingual_hf_accuracy": None,
+            },
+            {
+                "language": "Hinglish / Hindi",
+                "count": int(len(hin_texts)),
+                "vader_accuracy": hin_vader_acc,
+                "english_hf_accuracy": hin_en_acc,
+                "multilingual_hf_accuracy": hin_multi_acc,
+            },
+        ],
+    }
+
     return {
         "evaluation_source": evaluation_source,
         "source_note": source_note,
@@ -257,4 +351,5 @@ def evaluate_models(
         "huggingface": hf_metrics,
         "vader_failures": vader_failures,
         "huggingface_failures": hf_failures,
+        "language_comparison": language_comparison,
     }

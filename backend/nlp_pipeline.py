@@ -22,11 +22,14 @@ import nltk
 import numpy as np
 import pandas as pd
 import torch
+from langdetect import DetectorFactory, LangDetectException, detect as langdetect_detect
 from nltk.corpus import stopwords
 from nltk.stem import WordNetLemmatizer
 from sklearn.cluster import KMeans
 from sklearn.feature_extraction.text import TfidfVectorizer
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
+
+DetectorFactory.seed = 0
 from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer
 
 from backend.database import (
@@ -52,8 +55,20 @@ from data.load_data import (
 
 PRIMARY_HF_MODEL = "cardiffnlp/twitter-roberta-base-sentiment-latest"
 FALLBACK_HF_MODEL = "distilbert-base-uncased-finetuned-sst-2-english"
+MULTILINGUAL_HF_MODEL = "cardiffnlp/twitter-xlm-roberta-base-sentiment"
 EMOTION_HF_MODEL = "j-hartmann/emotion-english-distilroberta-base"
 EMOTION_LABELS = ["anger", "disgust", "fear", "joy", "neutral", "sadness", "surprise"]
+
+# Common Romanized Hindi words used in Hinglish food delivery reviews
+HINGLISH_MARKERS = {
+    "bahut", "bohot", "acha", "accha", "achha", "bekar", "bekaar", "kharab",
+    "paisa", "paise", "bhai", "nahi", "nhi", "ekdum", "bilkul", "bakwas",
+    "mast", "ghatiya", "thanda", "garam", "der", "jaldi", "yaar", "kya",
+    "hai", "tha", "thi", "the", "raha", "rahi", "hota", "karo", "mila",
+    "aaya", "diya", "khana", "khaana", "bura", "sab", "lekin", "aur",
+    "mera", "meri", "tum", "hum", "mein", "bhi", "mat", "zyada", "kam",
+}
+DEVANAGARI_RE = re.compile(r"[\u0900-\u097F]")
 
 ASPECT_KEYWORDS: dict[str, list[str]] = {
     "delivery": ["delivery", "late", "delay", "rider", "partner", "time", "fast", "slow", "arrived"],
@@ -276,6 +291,48 @@ def get_hf_model() -> HFSentimentModel:
     return _HF_MODEL_INSTANCE
 
 
+_MULTILINGUAL_MODEL_INSTANCE: HFSentimentModel | None = None
+
+
+def get_multilingual_hf_model() -> HFSentimentModel:
+    """Lazy-load `cardiffnlp/twitter-xlm-roberta-base-sentiment` for Hinglish/Hindi."""
+    global _MULTILINGUAL_MODEL_INSTANCE
+    if _MULTILINGUAL_MODEL_INSTANCE is None:
+        _MULTILINGUAL_MODEL_INSTANCE = HFSentimentModel(
+            primary_model=MULTILINGUAL_HF_MODEL,
+            fallback_model=PRIMARY_HF_MODEL,
+        )
+    return _MULTILINGUAL_MODEL_INSTANCE
+
+
+def detect_language(text: str) -> str:
+    """
+    Detect whether a review is Hinglish/Hindi or English using:
+      1. Devanagari script detection
+      2. Romanized Hindi vocabulary heuristic (>= 2 markers, or 1 marker + non-English langdetect)
+      3. `langdetect` fallback for Hindi ('hi')
+    Returns 'hinglish' or 'english'.
+    """
+    if not text or not text.strip():
+        return "english"
+    if DEVANAGARI_RE.search(text):
+        return "hinglish"
+
+    words = re.findall(r"[a-zA-Z]+", text.lower())
+    marker_hits = sum(1 for w in words if w in HINGLISH_MARKERS)
+    if marker_hits >= 2:
+        return "hinglish"
+
+    try:
+        lang = langdetect_detect(text)
+    except LangDetectException:
+        lang = "en"
+
+    if lang == "hi" or (marker_hits >= 1 and lang != "en"):
+        return "hinglish"
+    return "english"
+
+
 class HFEmotionModel:
     """
     Wrapper around `j-hartmann/emotion-english-distilroberta-base` predicting
@@ -455,11 +512,24 @@ def run_or_load_pipeline(
     cleaned_df["hf_signed_score"] = [r["signed_score"] for r in hf_results]
 
     # 4. Emotion detection model (batched)
-    _report(68, "Detecting customer emotions (DistilRoBERTa)...")
+    _report(65, "Detecting customer emotions (DistilRoBERTa)...")
     emotion_model = get_emotion_model()
     emotion_results = emotion_model.predict_batch(cleaned_df["cleaned_text"].tolist(), batch_size=32)
     cleaned_df["emotion_label"] = [r["label"] for r in emotion_results]
     cleaned_df["emotion_confidence"] = [r["confidence"] for r in emotion_results]
+
+    # 5. Hinglish/Hindi detection & multilingual model inference
+    _report(75, "Detecting Hinglish/Hindi reviews & running multilingual model...")
+    cleaned_df["language"] = cleaned_df["cleaned_text"].apply(detect_language)
+    cleaned_df["multilingual_label"] = ""
+    cleaned_df["multilingual_confidence"] = 0.0
+    hinglish_mask = cleaned_df["language"] == "hinglish"
+    if hinglish_mask.any():
+        multi_model = get_multilingual_hf_model()
+        hinglish_texts = cleaned_df.loc[hinglish_mask, "cleaned_text"].tolist()
+        multi_preds = multi_model.predict_batch(hinglish_texts, batch_size=32)
+        cleaned_df.loc[hinglish_mask, "multilingual_label"] = [p["label"] for p in multi_preds]
+        cleaned_df.loc[hinglish_mask, "multilingual_confidence"] = [p["confidence"] for p in multi_preds]
 
     # Rename review_id -> id for database schema
     reviews_to_save = cleaned_df.rename(columns={"review_id": "id"}).copy()
@@ -909,7 +979,7 @@ def analyze_single_review(text: str, db_path: Path = DB_PATH) -> dict[str, Any]:
     comparison, preprocessing tokens, and per-feature sentiment + emotion.
     """
     cleaned = " ".join(text.strip().split())
-    text_hash = hashlib.sha256(f"v2:{cleaned}".encode("utf-8")).hexdigest()
+    text_hash = hashlib.sha256(f"v3:{cleaned}".encode("utf-8")).hexdigest()
 
     with get_connection(db_path) as conn:
         cached = conn.execute(
@@ -921,10 +991,22 @@ def analyze_single_review(text: str, db_path: Path = DB_PATH) -> dict[str, Any]:
 
     hf_model = get_hf_model()
     emotion_model = get_emotion_model()
+    language = detect_language(cleaned)
     hf_pred = hf_model.predict_batch([cleaned])[0]
     emo_pred = emotion_model.predict_batch([cleaned])[0]
     vader_pred = analyze_vader(cleaned)
     tokens = preprocess_text_steps(cleaned)["lemmatized"]
+
+    multilingual_result = None
+    if language == "hinglish":
+        multi_model = get_multilingual_hf_model()
+        multi_pred = multi_model.predict_batch([cleaned])[0]
+        multilingual_result = {
+            "model_used": multi_model.model_name,
+            "sentiment": multi_pred["label"],
+            "confidence": multi_pred["confidence"],
+            "signed_score": multi_pred["signed_score"],
+        }
 
     # Detect features per clause
     clauses = split_into_clauses(cleaned)
@@ -965,11 +1047,13 @@ def analyze_single_review(text: str, db_path: Path = DB_PATH) -> dict[str, Any]:
     result = {
         "input_text": text,
         "cleaned_text": cleaned,
+        "language_detected": language,
         "model_used": hf_model.model_name,
         "emotion_model_used": emotion_model.model_name,
         "sentiment": hf_pred["label"],
         "confidence": hf_pred["confidence"],
         "signed_score": hf_pred["signed_score"],
+        "multilingual_sentiment": multilingual_result,
         "emotion": emo_pred,
         "vader": vader_pred,
         "models_agree": hf_pred["label"] == vader_pred["label"],

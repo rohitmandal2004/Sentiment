@@ -218,6 +218,56 @@ export default function ModelAccuracyPage() {
         />
       </div>
 
+      {/* English vs Hinglish Comparison */}
+      {data.language_comparison && (
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4 overflow-x-auto">
+          <div>
+            <h2 className="text-base font-bold text-slate-900">
+              English vs Hinglish / Hindi Accuracy
+            </h2>
+            <p className="mt-0.5 text-xs text-slate-600">
+              Comparing VADER, the English RoBERTa model, and multilingual{" "}
+              <code>{data.language_comparison.multilingual_model}</code>.
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900 font-medium">
+            {data.language_comparison.finding}
+          </div>
+
+          <table className="w-full text-left text-xs">
+            <thead>
+              <tr className="border-b border-slate-200 text-slate-500 uppercase">
+                <th className="py-2 pr-3">Language Group</th>
+                <th className="py-2 px-2">Reviews</th>
+                <th className="py-2 px-2">VADER Accuracy</th>
+                <th className="py-2 px-2">English RoBERTa</th>
+                <th className="py-2 px-2">Multilingual XLM-RoBERTa</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {data.language_comparison.rows.map((row) => (
+                <tr key={row.language}>
+                  <td className="py-2.5 pr-3 font-semibold text-slate-800">{row.language}</td>
+                  <td className="py-2.5 px-2 text-slate-600">{row.count}</td>
+                  <td className="py-2.5 px-2 font-semibold text-slate-700">
+                    {(row.vader_accuracy * 100).toFixed(1)}%
+                  </td>
+                  <td className="py-2.5 px-2 font-semibold text-indigo-700">
+                    {(row.english_hf_accuracy * 100).toFixed(1)}%
+                  </td>
+                  <td className="py-2.5 px-2 font-semibold text-emerald-700">
+                    {row.multilingual_hf_accuracy === null
+                      ? "N/A (English baseline)"
+                      : `${(row.multilingual_hf_accuracy * 100).toFixed(1)}%`}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
       {/* Failure Examples */}
       <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
         <div className="flex flex-col justify-between gap-3 md:flex-row md:items-center">

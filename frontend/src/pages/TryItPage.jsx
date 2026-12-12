@@ -16,6 +16,10 @@ const EXAMPLE_REVIEWS = [
     label: "Negation",
     text: "The delivery was not bad at all and the app did not crash during payment.",
   },
+  {
+    label: "Hinglish",
+    text: "Khana bahut tasty aur garam tha, lekin delivery rider thoda late aaya yaar.",
+  },
 ];
 
 export default function TryItPage() {
@@ -110,6 +114,19 @@ export default function TryItPage() {
       {/* Output */}
       {result && (
         <div className="space-y-5">
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span className="rounded-full border border-slate-200 bg-white px-3 py-1 font-semibold text-slate-700">
+              Detected Language:{" "}
+              <span className="capitalize text-indigo-700">{result.language_detected || "english"}</span>
+            </span>
+            {result.multilingual_sentiment && (
+              <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 font-semibold text-emerald-800">
+                Multilingual XLM-RoBERTa: {result.multilingual_sentiment.sentiment} (
+                {(result.multilingual_sentiment.confidence * 100).toFixed(1)}%)
+              </span>
+            )}
+          </div>
+
           {/* Model comparison row */}
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             <div className="rounded-2xl border border-indigo-200 bg-white p-5 shadow-sm">

@@ -21,7 +21,7 @@ import pandas as pd
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DB_PATH = PROJECT_ROOT / "data" / "appsense.db"
-PIPELINE_SCHEMA_VERSION = "v2_emotion"
+PIPELINE_SCHEMA_VERSION = "v3_hinglish"
 
 
 def get_connection(db_path: Path = DB_PATH) -> sqlite3.Connection:
@@ -56,7 +56,10 @@ def init_db(db_path: Path = DB_PATH) -> None:
                 hf_confidence REAL NOT NULL,
                 hf_signed_score REAL NOT NULL,
                 emotion_label TEXT NOT NULL DEFAULT 'neutral',
-                emotion_confidence REAL NOT NULL DEFAULT 0.0
+                emotion_confidence REAL NOT NULL DEFAULT 0.0,
+                language TEXT NOT NULL DEFAULT 'english',
+                multilingual_label TEXT NOT NULL DEFAULT '',
+                multilingual_confidence REAL NOT NULL DEFAULT 0.0
             );
 
             CREATE INDEX IF NOT EXISTS idx_reviews_app ON reviews(app_name);
@@ -94,6 +97,12 @@ def init_db(db_path: Path = DB_PATH) -> None:
             conn.execute("ALTER TABLE reviews ADD COLUMN emotion_label TEXT NOT NULL DEFAULT 'neutral'")
         if "emotion_confidence" not in review_cols:
             conn.execute("ALTER TABLE reviews ADD COLUMN emotion_confidence REAL NOT NULL DEFAULT 0.0")
+        if "language" not in review_cols:
+            conn.execute("ALTER TABLE reviews ADD COLUMN language TEXT NOT NULL DEFAULT 'english'")
+        if "multilingual_label" not in review_cols:
+            conn.execute("ALTER TABLE reviews ADD COLUMN multilingual_label TEXT NOT NULL DEFAULT ''")
+        if "multilingual_confidence" not in review_cols:
+            conn.execute("ALTER TABLE reviews ADD COLUMN multilingual_confidence REAL NOT NULL DEFAULT 0.0")
 
         aspect_cols = {
             row["name"] for row in conn.execute("PRAGMA table_info(aspect_sentiments)").fetchall()
@@ -167,6 +176,9 @@ def save_pipeline_results(
             "hf_signed_score",
             "emotion_label",
             "emotion_confidence",
+            "language",
+            "multilingual_label",
+            "multilingual_confidence",
         ]
         review_rows = reviews_df[review_cols].itertuples(index=False, name=None)
         conn.executemany(
@@ -174,8 +186,9 @@ def save_pipeline_results(
             INSERT INTO reviews (
                 id, app_name, original_text, cleaned_text, preprocessed_tokens,
                 rating, date, vader_label, vader_compound, hf_label,
-                hf_confidence, hf_signed_score, emotion_label, emotion_confidence
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                hf_confidence, hf_signed_score, emotion_label, emotion_confidence,
+                language, multilingual_label, multilingual_confidence
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             review_rows,
         )
