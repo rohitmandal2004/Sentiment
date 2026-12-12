@@ -1,0 +1,73 @@
+import React from "react";
+import {
+  Activity,
+  FileDown,
+  GitCompare,
+  Languages,
+  Layers,
+  MessageSquareWarning,
+  ShieldAlert,
+  Smile,
+  Sparkles,
+  TrendingUp,
+  Trophy,
+  UploadCloud,
+} from "lucide-react";
+import { FEATURE_CARDS } from "../../data/landingContent";
+import RevealSection from "./RevealSection";
+
+const FEATURE_ICONS = {
+  Trophy,
+  Layers,
+  GitCompare,
+  Sparkles,
+  Activity,
+  TrendingUp,
+  Smile,
+  MessageSquareWarning,
+  Languages,
+  UploadCloud,
+  ShieldAlert,
+  FileDown,
+};
+
+export default function FeatureGrid() {
+  return (
+    <RevealSection id="features" className="py-12 md:py-16">
+      <div className="mx-auto max-w-[1200px] px-4 md:px-6 space-y-8">
+        <div className="max-w-2xl space-y-2">
+          <span className="text-xs font-bold uppercase tracking-widest text-[#E00000]">
+            Built-In Capabilities
+          </span>
+          <h2 className="text-2xl font-extrabold tracking-tight text-stone-900 md:text-3xl">
+            Everything Inside AppSense
+          </h2>
+          <p className="text-base text-stone-700">
+            Every card below corresponds to a working module in the AppSense backend and dashboard.
+          </p>
+        </div>
+
+        {/* 1 col mobile, 2 cols tablet, 3 cols laptop */}
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5 lg:grid-cols-3">
+          {FEATURE_CARDS.map((feat) => {
+            const Icon = FEATURE_ICONS[feat.iconName] || Sparkles;
+            return (
+              <article
+                key={feat.title}
+                className="smooth-card rounded-2xl border border-[#FFA97B]/45 bg-white/95 p-5 shadow-card hover:-translate-y-0.5 hover:border-[#E00000]/40 hover:shadow-card-hover"
+              >
+                <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFECCB] text-[#E00000] border border-[#FFA97B]/60">
+                  <Icon className="h-5 w-5" />
+                </div>
+                <h3 className="mt-4 text-lg font-bold text-stone-900">{feat.title}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-stone-600">
+                  {feat.description}
+                </p>
+              </article>
+            );
+          })}
+        </div>
+      </div>
+    </RevealSection>
+  );
+}

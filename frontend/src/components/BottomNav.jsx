@@ -10,14 +10,14 @@ import { MORE_NAV_PAGES, PRIMARY_NAV_PAGES } from "../config/navigation";
 export default function BottomNav({ moreOpen, onToggleMore }) {
   const location = useLocation();
   const isMoreRouteActive = MORE_NAV_PAGES.some((p) =>
-    p.path === "/apps"
-      ? location.pathname.startsWith("/apps")
+    p.path === "/app/apps"
+      ? location.pathname.startsWith("/app/apps")
       : location.pathname === p.path
   );
 
   const checkActive = (pagePath, navIsActive) => {
-    if (pagePath === "/apps") {
-      return location.pathname.startsWith("/apps");
+    if (pagePath === "/app/apps") {
+      return location.pathname.startsWith("/app/apps");
     }
     return navIsActive;
   };
@@ -36,7 +36,7 @@ export default function BottomNav({ moreOpen, onToggleMore }) {
               <NavLink
                 key={item.id}
                 to={item.path}
-                end={item.path === "/"}
+                end={item.path === "/app"}
                 className={({ isActive }) => {
                   const active = checkActive(item.path, isActive);
                   return `smooth-btn relative flex min-h-[46px] min-w-[44px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-[11px] font-semibold ${

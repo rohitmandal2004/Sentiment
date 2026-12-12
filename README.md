@@ -52,25 +52,38 @@ Sentiment/
     ├── tailwind.config.js
     └── src/
         ├── App.jsx
-        ├── config/navigation.js        # Shared navigation config synced across breakpoints & React Router
+        ├── config/navigation.js        # Shared `/app/*` navigation config synced across breakpoints & React Router
+        ├── data/landingContent.js      # Centralized copy & examples for the `/` landing page
         ├── api/client.js
         ├── components/
-        │   ├── Layout.jsx              # Pure Tailwind responsive shell
-        │   ├── TopNav.jsx              # Minimal sticky header (logo + desktop tools)
-        │   ├── BottomNav.jsx           # Floating glassmorphism bottom dock across mobile/tablet/laptop
+        │   ├── Layout.jsx              # Pure Tailwind responsive dashboard shell (`/app/*`)
+        │   ├── TopNav.jsx              # Minimal sticky header + tablet/desktop hero glassmorphism pill
+        │   ├── BottomNav.jsx           # Floating glassmorphism bottom dock (mobile `<768px` only)
         │   ├── MoreSheet.jsx           # Mobile & tablet glassmorphic popup sheet
         │   ├── PageContainer.jsx       # Centered 1280px container with bottom dock clearance
-        │   └── CommonUI.jsx
+        │   ├── CommonUI.jsx
+        │   └── landing/                # LandingHeader, Hero, HowItWorks, SentimentExplainer, FeatureGrid, LiveStats, WhyAndLimits, FAQ, FinalCTA, LandingFooter
         └── pages/
-            ├── OverviewPage.jsx
-            ├── RankingPage.jsx
-            ├── AppDetailPage.jsx
-            ├── ComparePage.jsx
-            ├── TryItPage.jsx
-            ├── UploadPage.jsx
-            ├── ModelAccuracyPage.jsx
-            └── LimitationsPage.jsx
+            ├── LandingPage.jsx         # `/` public landing page
+            ├── OverviewPage.jsx        # `/app` dashboard overview
+            ├── RankingPage.jsx         # `/app/ranking`
+            ├── AppDetailPage.jsx       # `/app/apps/:name`
+            ├── ComparePage.jsx         # `/app/compare`
+            ├── TryItPage.jsx           # `/app/try-it`
+            ├── UploadPage.jsx          # `/app/upload`
+            ├── ModelAccuracyPage.jsx   # `/app/model-accuracy`
+            ├── LimitationsPage.jsx     # `/app/limitations`
+            └── NotFoundPage.jsx        # `*` 404 page linking back to `/` and `/app`
 ```
+
+---
+
+## Route Structure
+
+- **`/` (Landing Page):** Visitors start here (`LandingPage.jsx`) with its own sticky `LandingHeader` (hamburger slide-down menu on mobile, no bottom bar), Hero with live/sample preview, 4-step How It Works, interactive Sentiment Explainer, Feature Grid, Live Backend Stats (auto-hidden if backend is offline), Why & Limitations, 5-item FAQ accordion, Final CTA, and `LandingFooter`. Clicking **Get Started** navigates via React Router to `/app`.
+- **`/app/*` (Dashboard):** All analytics views live under `/app`:
+  - `/app` (Overview), `/app/ranking`, `/app/apps/:name`, `/app/compare`, `/app/try-it`, `/app/model-accuracy`, `/app/limitations`, `/app/upload`.
+- **`*` (404 Page):** Renders `NotFoundPage` with links back to `/` and `/app`.
 
 ---
 

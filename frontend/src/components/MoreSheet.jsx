@@ -64,7 +64,7 @@ export default function MoreSheet({
           {MORE_NAV_PAGES.map((item) => {
             const Icon = item.icon;
             const isDetailActive =
-              item.path === "/apps" && location.pathname.startsWith("/apps");
+              item.path === "/app/apps" && location.pathname.startsWith("/app/apps");
             return (
               <NavLink
                 key={item.id}

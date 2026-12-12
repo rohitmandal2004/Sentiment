@@ -45,11 +45,11 @@ function GlidingNavGroup({
   }, []);
 
   const checkActive = (pagePath) => {
-    if (pagePath === "/apps") {
-      return location.pathname.startsWith("/apps");
+    if (pagePath === "/app/apps") {
+      return location.pathname.startsWith("/app/apps");
     }
-    if (pagePath === "/") {
-      return location.pathname === "/";
+    if (pagePath === "/app") {
+      return location.pathname === "/app";
     }
     return location.pathname === pagePath;
   };
@@ -76,7 +76,7 @@ function GlidingNavGroup({
           <NavLink
             key={item.id}
             to={item.path}
-            end={item.path === "/"}
+            end={item.path === "/app"}
             data-active={active ? "true" : "false"}
             className={`relative z-10 inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors duration-200 active:scale-[0.97] ${
               active
@@ -127,8 +127,8 @@ export default function TopNav({
 }) {
   const location = useLocation();
   const isMoreRouteActive = MORE_NAV_PAGES.some((p) =>
-    p.path === "/apps"
-      ? location.pathname.startsWith("/apps")
+    p.path === "/app/apps"
+      ? location.pathname.startsWith("/app/apps")
       : location.pathname === p.path
   );
 

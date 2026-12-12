@@ -10,63 +10,63 @@ import {
 } from "lucide-react";
 
 /**
- * Single shared navigation configuration used by TopNav, BottomNav, MoreSheet,
- * and React Router routes so page names, paths, and icons stay 100% in sync.
+ * Single shared navigation configuration for the `/app` dashboard used by
+ * TopNav, BottomNav, MoreSheet, and React Router so routes stay in sync.
  */
 export const NAV_PAGES = [
   {
     id: "home",
     name: "Home",
-    path: "/",
+    path: "/app",
     icon: LayoutGrid,
     group: "primary",
   },
   {
     id: "ranking",
     name: "Ranking",
-    path: "/ranking",
+    path: "/app/ranking",
     icon: Trophy,
     group: "primary",
   },
   {
     id: "compare",
     name: "Compare",
-    path: "/compare",
+    path: "/app/compare",
     icon: GitCompare,
     group: "primary",
   },
   {
     id: "try-it",
     name: "Try it",
-    path: "/try-it",
+    path: "/app/try-it",
     icon: Sparkles,
     group: "primary",
   },
   {
     id: "detail",
     name: "App Detail",
-    path: "/apps",
+    path: "/app/apps",
     icon: BarChart2,
     group: "more",
   },
   {
     id: "accuracy",
     name: "Model Accuracy",
-    path: "/accuracy",
+    path: "/app/model-accuracy",
     icon: Activity,
     group: "more",
   },
   {
     id: "limitations",
     name: "Limitations",
-    path: "/limitations",
+    path: "/app/limitations",
     icon: AlertTriangle,
     group: "more",
   },
   {
     id: "upload",
     name: "Upload",
-    path: "/upload",
+    path: "/app/upload",
     icon: UploadCloud,
     group: "more",
   },
