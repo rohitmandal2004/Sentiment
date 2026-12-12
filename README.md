@@ -162,6 +162,9 @@ AppSense finds reviews where the numeric star rating strongly contradicts the pr
 ### 9. "Possibly Low-Quality" Review Flags
 Using simple, transparent rules (very short text, duplicated templates across apps/users, excessive repeated words, or excessive exclamation marks/ALL CAPS), AppSense flags noisy entries as **`possibly low-quality`** (never calling them "fake"). A global toggle lets you filter them out across Overview, Ranking, App Detail, and Compare while showing exact rank and score changes.
 
+### 10. CSV & PDF Report Export
+Use the **Export CSV** and **Export PDF** buttons in the top bar (while respecting the current low-quality review filter) to download either the full analyzed dataset or a multi-section PDF report containing the executive summary, ranking leaderboard, sentiment & feature comparison charts, and limitations section.
+
 ### 4. Final Ranking Formula
 Each app receives a score from `-100` to `+100`:
 

@@ -25,9 +25,11 @@ from typing import Any
 import pandas as pd
 from fastapi import FastAPI, File, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import Response
 from pydantic import BaseModel, Field, field_validator
 
 from backend.evaluation import evaluate_models
+from backend.export_utils import build_csv_export, build_pdf_report
 from data.load_data import (
     DATASET_META_JSON,
     DEFAULT_REVIEWS_CSV,
@@ -588,3 +590,37 @@ def reset_to_sample_data() -> dict[str, Any]:
         "total_reviews": int(len(reviews_df)),
         "is_sample_data": True,
     }
+
+
+# ---------------------------------------------------------------------------
+# Feature 8: CSV and PDF Report Export
+# ---------------------------------------------------------------------------
+
+@app.get("/export/csv")
+def export_csv(exclude_low_quality: bool = Query(default=False)) -> Response:
+    """Download the analyzed review dataset (respecting quality filter) as CSV."""
+    reviews_df, _, _ = _get_filtered_frames(exclude_low_quality)
+    csv_bytes = build_csv_export(reviews_df)
+    return Response(
+        content=csv_bytes,
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": 'attachment; filename="appsense_analysis.csv"'},
+    )
+
+
+@app.get("/export/pdf")
+def export_pdf(exclude_low_quality: bool = Query(default=False)) -> Response:
+    """Download a formatted PDF report with summary, ranking, charts, and limitations."""
+    reviews_df, aspects_df, _ = _get_filtered_frames(exclude_low_quality)
+    pdf_bytes = build_pdf_report(
+        reviews_df=reviews_df,
+        aspects_df=aspects_df,
+        is_sample_data=bool(state.meta.get("is_sample_data", False)),
+        exclude_low_quality=exclude_low_quality,
+        hf_model_name=str(state.meta.get("hf_model_name", "")),
+    )
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={"Content-Disposition": 'attachment; filename="appsense_report.pdf"'},
+    )

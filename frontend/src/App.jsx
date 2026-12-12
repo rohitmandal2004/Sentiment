@@ -3,6 +3,8 @@ import {
   Activity,
   AlertTriangle,
   BarChart2,
+  Download,
+  FileText,
   GitCompare,
   LayoutGrid,
   Sparkles,
@@ -127,11 +129,29 @@ export default function App() {
               <span className="text-slate-500">({lowQualityCount} flagged in dataset)</span>
             </span>
           </label>
-          {excludeLowQuality && (
-            <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 font-semibold text-indigo-700 border border-indigo-200">
-              Showing filtered results (excluding {lowQualityCount} possibly low-quality reviews)
-            </span>
-          )}
+          <div className="flex flex-wrap items-center gap-2">
+            {excludeLowQuality && (
+              <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 font-semibold text-indigo-700 border border-indigo-200">
+                Excluding {lowQualityCount} possibly low-quality reviews
+              </span>
+            )}
+            <a
+              href={api.getExportCsvUrl(excludeLowQuality)}
+              download="appsense_analysis.csv"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            >
+              <Download className="h-3.5 w-3.5" />
+              Export CSV
+            </a>
+            <a
+              href={api.getExportPdfUrl(excludeLowQuality)}
+              download="appsense_report.pdf"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-indigo-700"
+            >
+              <FileText className="h-3.5 w-3.5" />
+              Export PDF
+            </a>
+          </div>
         </div>
       </div>
 

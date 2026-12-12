@@ -82,4 +82,8 @@ export const api = {
   },
   getUploadStatus: (jobId) => request(`/upload-status/${encodeURIComponent(jobId)}`),
   resetSampleData: () => request("/reset-sample-data", { method: "POST" }),
+  getExportCsvUrl: (excludeLowQuality = false) =>
+    `${BASE_URL}/export/csv?exclude_low_quality=${excludeLowQuality ? "true" : "false"}`,
+  getExportPdfUrl: (excludeLowQuality = false) =>
+    `${BASE_URL}/export/pdf?exclude_low_quality=${excludeLowQuality ? "true" : "false"}`,
 };
