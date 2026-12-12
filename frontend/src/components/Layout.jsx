@@ -4,7 +4,7 @@ import TopNav from "./TopNav";
 import BottomNav from "./BottomNav";
 import MoreSheet from "./MoreSheet";
 import PageContainer from "./PageContainer";
-import { SampleDataBanner } from "./CommonUI";
+import { BackToTopButton, SampleDataBanner } from "./CommonUI";
 
 /**
  * Responsive application layout using pure Tailwind CSS breakpoints
@@ -21,7 +21,7 @@ export default function Layout({
   const location = useLocation();
 
   return (
-    <div className="min-h-screen flex flex-col overflow-x-hidden">
+    <div className="min-h-screen flex flex-col overflow-x-clip">
       <TopNav
         excludeLowQuality={excludeLowQuality}
         onToggleLowQuality={onToggleLowQuality}
@@ -37,6 +37,8 @@ export default function Layout({
       <footer className="border-t border-[#E00000]/15 bg-[#FFECCB]/80 px-4 pt-5 pb-28 md:pb-6 text-center text-xs text-stone-700">
         SpiceMeter · NLP College Project · VADER + Hugging Face RoBERTa + DistilRoBERTa Emotions + Aspect Analysis
       </footer>
+
+      <BackToTopButton withBottomNav />
 
       <MoreSheet
         open={moreOpen}

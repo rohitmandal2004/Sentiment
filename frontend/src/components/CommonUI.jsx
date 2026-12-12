@@ -1,6 +1,7 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import {
   AlertTriangle,
+  ArrowUp,
   CheckCircle2,
   Database,
   Info,
@@ -108,19 +109,19 @@ export function AppMonogram({ name, size = "md" }) {
 export function SentimentBar({ positive, neutral, negative }) {
   return (
     <div className="space-y-2">
-      <div className="flex h-3 w-full overflow-hidden rounded-full bg-[#FFECCB]">
+      <div className="flex h-3 w-full overflow-hidden rounded-full bg-[#FFECCB] ring-1 ring-[#FFA97B]/35">
         <div
-          className="bg-[#9FED72] transition-[width] duration-500 ease-[cubic-bezier(0.23,1,0.32,1)]"
+          className="bg-[#9FED72] transition-[width,filter] duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] hover:brightness-95"
           style={{ width: `${positive}%` }}
           title={`Positive: ${positive}%`}
         />
         <div
-          className="bg-[#FFA97B] transition-[width] duration-500 ease-[cubic-bezier(0.23,1,0.32,1)]"
+          className="bg-[#FFA97B] transition-[width,filter] duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] hover:brightness-95"
           style={{ width: `${neutral}%` }}
           title={`Neutral: ${neutral}%`}
         />
         <div
-          className="bg-[#E00000] transition-[width] duration-500 ease-[cubic-bezier(0.23,1,0.32,1)]"
+          className="bg-[#E00000] transition-[width,filter] duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] hover:brightness-95"
           style={{ width: `${negative}%` }}
           title={`Negative: ${negative}%`}
         />
@@ -304,5 +305,76 @@ export function SentimentPill({ label }) {
       <Icon className="h-3 w-3 shrink-0" />
       {label}
     </span>
+  );
+}
+
+/**
+ * Custom SpiceMeter Recharts tooltip matching the warm cream/red glass card aesthetic.
+ */
+export function ChartTooltip({ active, payload, label, valueFormatter }) {
+  if (!active || !payload || payload.length === 0) return null;
+
+  return (
+    <div className="rounded-xl border border-[#FFA97B]/80 bg-white/95 px-3.5 py-2.5 text-xs shadow-card-hover backdrop-blur-md">
+      {label !== undefined && label !== null && (
+        <div className="mb-1.5 border-b border-stone-100 pb-1 font-bold text-stone-900">
+          {label}
+        </div>
+      )}
+      <div className="space-y-1">
+        {payload.map((entry, idx) => {
+          const formatted = valueFormatter
+            ? valueFormatter(entry.value, entry.name, entry)
+            : [entry.value, entry.name];
+          const valText = Array.isArray(formatted) ? formatted[0] : formatted;
+          const labelText = Array.isArray(formatted) ? formatted[1] : entry.name;
+          return (
+            <div key={idx} className="flex items-center justify-between gap-3 tabular-nums">
+              <span className="inline-flex items-center gap-1.5 text-stone-600">
+                <span
+                  className="h-2 w-2 rounded-full shrink-0"
+                  style={{ backgroundColor: entry.color || "#E00000" }}
+                />
+                <span>{labelText}</span>
+              </span>
+              <span className="font-mono font-bold text-stone-900">{valText}</span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Floating scroll-to-top button for long analytics and landing views.
+ */
+export function BackToTopButton({ withBottomNav = false }) {
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setVisible(window.scrollY > 380);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  return (
+    <button
+      type="button"
+      onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+      aria-label="Scroll back to top"
+      className={`smooth-btn fixed right-4 md:right-6 z-30 inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#FFA97B] bg-white/90 text-[#E00000] shadow-card-hover backdrop-blur-md hover:bg-[#E00000] hover:text-[#FFECCB] ${
+        withBottomNav ? "bottom-24 md:bottom-6" : "bottom-6"
+      } ${
+        visible
+          ? "translate-y-0 opacity-100 pointer-events-auto"
+          : "translate-y-3 opacity-0 pointer-events-none"
+      }`}
+    >
+      <ArrowUp className="h-4 w-4" />
+    </button>
   );
 }

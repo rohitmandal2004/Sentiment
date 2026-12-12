@@ -1,10 +1,32 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Menu, X } from "lucide-react";
 import { HERO_CONTENT, LANDING_NAV_LINKS } from "../../data/landingContent";
 
 export default function LandingHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [activeHash, setActiveHash] = useState("");
+
+  useEffect(() => {
+    const ids = LANDING_NAV_LINKS.map((l) => l.href.replace(/^#/, "")).filter(Boolean);
+    const elements = ids.map((id) => document.getElementById(id)).filter(Boolean);
+    if (elements.length === 0 || typeof IntersectionObserver === "undefined") return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible.length > 0) {
+          setActiveHash(`#${visible[0].target.id}`);
+        }
+      },
+      { rootMargin: "-25% 0px -55% 0px", threshold: [0.05, 0.25] }
+    );
+
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <header className="sticky top-0 z-40 border-b border-[#FFA97B]/50 bg-[#FFECCB]/85 backdrop-blur-md">
@@ -13,6 +35,7 @@ export default function LandingHeader() {
           {/* Logo */}
           <a
             href="#top"
+            onClick={() => setActiveHash("")}
             aria-label="SpiceMeter Home"
             className="group flex items-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E00000]"
           >
@@ -24,19 +47,27 @@ export default function LandingHeader() {
           </a>
 
           {/* Tablet & Desktop Anchor Links + Get Started */}
-          <nav aria-label="Landing Navigation" className="hidden md:flex items-center gap-6">
-            {LANDING_NAV_LINKS.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                className="text-sm font-semibold text-stone-700 transition-colors duration-150 hover:text-[#E00000] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E00000] rounded-lg px-1 py-1"
-              >
-                {link.label}
-              </a>
-            ))}
+          <nav aria-label="Landing Navigation" className="hidden md:flex items-center gap-2 lg:gap-4">
+            {LANDING_NAV_LINKS.map((link) => {
+              const active = activeHash === link.href;
+              return (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setActiveHash(link.href)}
+                  className={`rounded-full px-3.5 py-1.5 text-sm font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E00000] ${
+                    active
+                      ? "bg-[#E00000] text-[#FFECCB] shadow-sm"
+                      : "text-stone-700 hover:bg-white/70 hover:text-[#E00000]"
+                  }`}
+                >
+                  {link.label}
+                </a>
+              );
+            })}
             <Link
               to="/app"
-              className="smooth-btn inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#E00000] px-5 py-2.5 text-sm font-semibold text-[#FFECCB] shadow-sm hover:bg-[#B80000]"
+              className="smooth-btn ml-1 inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#E00000] px-5 py-2.5 text-sm font-semibold text-[#FFECCB] shadow-sm hover:bg-[#B80000]"
             >
               {HERO_CONTENT.primaryCta}
               <ArrowRight className="h-4 w-4" />
@@ -62,16 +93,26 @@ export default function LandingHeader() {
           }`}
         >
           <div className="space-y-1.5 rounded-2xl border border-[#FFA97B]/60 bg-white/95 p-3 shadow-card">
-            {LANDING_NAV_LINKS.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                onClick={() => setMenuOpen(false)}
-                className="flex min-h-[44px] items-center rounded-xl px-3.5 py-2 text-base font-semibold text-stone-800 hover:bg-[#FFECCB]/70 hover:text-[#E00000]"
-              >
-                {link.label}
-              </a>
-            ))}
+            {LANDING_NAV_LINKS.map((link) => {
+              const active = activeHash === link.href;
+              return (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => {
+                    setActiveHash(link.href);
+                    setMenuOpen(false);
+                  }}
+                  className={`flex min-h-[44px] items-center rounded-xl px-3.5 py-2 text-base font-semibold transition-colors ${
+                    active
+                      ? "bg-[#FFECCB] text-[#E00000]"
+                      : "text-stone-800 hover:bg-[#FFECCB]/70 hover:text-[#E00000]"
+                  }`}
+                >
+                  {link.label}
+                </a>
+              );
+            })}
             <Link
               to="/app"
               onClick={() => setMenuOpen(false)}

@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from "react";
-import { ArrowRight, BarChart3, Star, Trophy } from "lucide-react";
+import React, { useEffect, useMemo, useState } from "react";
+import { ArrowDownUp, ArrowRight, BarChart3, Star, TrendingDown, TrendingUp, Trophy } from "lucide-react";
 import { api } from "../api/client";
 import {
   AppMonogram,
@@ -12,8 +12,25 @@ import {
   StarRatingNote,
 } from "../components/CommonUI";
 
+const SORT_OPTIONS = [
+  { id: "rank", label: "Top Ranked" },
+  { id: "positive", label: "Most Positive" },
+  { id: "rating", label: "Highest Rating" },
+  { id: "reviews", label: "Most Reviewed" },
+];
+
+const SHORT_ASPECT_NAMES = {
+  delivery: "Delivery",
+  "food quality": "Food",
+  "app experience": "App UX",
+  "customer support": "Support",
+  price: "Price",
+};
+
 export default function OverviewPage({ onSelectApp, onNavigate, excludeLowQuality = false }) {
   const [data, setData] = useState(null);
+  const [rankingMap, setRankingMap] = useState({});
+  const [sortBy, setSortBy] = useState("rank");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -21,8 +38,23 @@ export default function OverviewPage({ onSelectApp, onNavigate, excludeLowQualit
     setLoading(true);
     setError("");
     try {
-      const res = await api.getApps(excludeLowQuality);
-      setData(res);
+      const [appsRes, rankRes] = await Promise.all([
+        api.getApps(excludeLowQuality),
+        api.getRanking(excludeLowQuality).catch(() => null),
+      ]);
+      setData(appsRes);
+      const map = {};
+      (rankRes?.rankings || []).forEach((item) => {
+        const entries = Object.entries(item.feature_scores || {});
+        const sortedFeats = [...entries].sort((a, b) => b[1] - a[1]);
+        map[item.app_name] = {
+          rank: item.rank,
+          final_score: item.final_score,
+          bestFeature: sortedFeats[0] || null,
+          weakFeature: sortedFeats.length > 1 ? sortedFeats[sortedFeats.length - 1] : null,
+        };
+      });
+      setRankingMap(map);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -33,6 +65,20 @@ export default function OverviewPage({ onSelectApp, onNavigate, excludeLowQualit
   useEffect(() => {
     fetchOverview();
   }, [excludeLowQuality]);
+
+  const sortedApps = useMemo(() => {
+    if (!data?.apps) return [];
+    const list = [...data.apps];
+    list.sort((a, b) => {
+      if (sortBy === "positive") return b.positive_pct - a.positive_pct;
+      if (sortBy === "rating") return b.avg_star_rating - a.avg_star_rating;
+      if (sortBy === "reviews") return b.total_reviews - a.total_reviews;
+      const ra = rankingMap[a.app_name]?.rank ?? 999;
+      const rb = rankingMap[b.app_name]?.rank ?? 999;
+      return ra - rb;
+    });
+    return list;
+  }, [data, rankingMap, sortBy]);
 
   if (loading) return <LoadingState message="Loading app sentiment overview..." />;
   if (error) return <ErrorBanner error={error} onRetry={fetchOverview} />;
@@ -111,9 +157,40 @@ export default function OverviewPage({ onSelectApp, onNavigate, excludeLowQualit
 
       <StarRatingNote />
 
+      {/* Quick Sort Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#FFA97B]/50 bg-white/80 px-4 py-2.5 shadow-sm">
+        <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-stone-600">
+          <ArrowDownUp className="h-3.5 w-3.5 text-[#E00000]" />
+          Sort Apps
+        </span>
+        <div className="flex flex-wrap gap-1.5">
+          {SORT_OPTIONS.map((opt) => {
+            const active = sortBy === opt.id;
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setSortBy(opt.id)}
+                className={`smooth-btn min-h-[36px] rounded-full px-3.5 py-1 text-xs font-semibold ${
+                  active
+                    ? "bg-[#E00000] text-[#FFECCB] shadow-sm"
+                    : "border border-stone-200 bg-white text-stone-700 hover:bg-[#FFECCB]/70"
+                }`}
+              >
+                {opt.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       {/* App cards: 1 col mobile, 2 cols tablet (md:), 3 cols laptop (lg:) */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5 lg:grid-cols-3">
-        {data.apps.map((app) => (
+        {sortedApps.map((app) => {
+          const rankInfo = rankingMap[app.app_name];
+          const bestF = rankInfo?.bestFeature;
+          const weakF = rankInfo?.weakFeature;
+          return (
           <article
             key={app.app_name}
             className="smooth-card flex flex-col justify-between rounded-2xl border border-stone-200/90 bg-white p-5 shadow-card hover:-translate-y-0.5 hover:border-[#E00000]/40 hover:shadow-card-hover"
@@ -123,9 +200,22 @@ export default function OverviewPage({ onSelectApp, onNavigate, excludeLowQualit
                 <div className="flex items-start gap-3 min-w-0">
                   <AppMonogram name={app.app_name} />
                   <div className="min-w-0">
-                    <h2 className="truncate text-lg font-bold tracking-tight text-stone-900">
-                      {app.app_name}
-                    </h2>
+                    <div className="flex items-center gap-1.5">
+                      {rankInfo?.rank && (
+                        <span
+                          className={`inline-flex h-5 shrink-0 items-center rounded-md px-1.5 font-mono text-[11px] font-extrabold ${
+                            rankInfo.rank === 1
+                              ? "bg-[#9FED72] text-stone-900"
+                              : "bg-[#FFECCB] text-[#8A0000]"
+                          }`}
+                        >
+                          #{rankInfo.rank}
+                        </span>
+                      )}
+                      <h2 className="truncate text-lg font-bold tracking-tight text-stone-900">
+                        {app.app_name}
+                      </h2>
+                    </div>
                     <div className="mt-1 flex flex-wrap items-center gap-1.5">
                       <ReviewCountPill count={app.total_reviews} />
                       <LowSampleBadge totalReviews={app.total_reviews} />
@@ -161,6 +251,25 @@ export default function OverviewPage({ onSelectApp, onNavigate, excludeLowQualit
                   negative={app.negative_pct}
                 />
               </div>
+
+              {(bestF || weakF) && (
+                <div className="mt-3 flex flex-wrap gap-1.5 text-[11px] tabular-nums">
+                  {bestF && (
+                    <span className="inline-flex items-center gap-1 rounded-lg border border-[#9FED72] bg-[#9FED72]/25 px-2.5 py-1 font-semibold text-emerald-950">
+                      <TrendingUp className="h-3 w-3 text-[#2c8206]" />
+                      Best: {SHORT_ASPECT_NAMES[bestF[0]] || bestF[0]} ({bestF[1] >= 0 ? "+" : ""}
+                      {bestF[1]})
+                    </span>
+                  )}
+                  {weakF && (
+                    <span className="inline-flex items-center gap-1 rounded-lg border border-[#FFA97B] bg-[#FFECCB]/65 px-2.5 py-1 font-semibold text-[#8A0000]">
+                      <TrendingDown className="h-3 w-3 text-[#E00000]" />
+                      Lowest: {SHORT_ASPECT_NAMES[weakF[0]] || weakF[0]} ({weakF[1] >= 0 ? "+" : ""}
+                      {weakF[1]})
+                    </span>
+                  )}
+                </div>
+              )}
             </div>
 
             <button
@@ -171,7 +280,8 @@ export default function OverviewPage({ onSelectApp, onNavigate, excludeLowQualit
               <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </article>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

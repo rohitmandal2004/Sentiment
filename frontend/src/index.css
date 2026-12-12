@@ -15,8 +15,8 @@
   }
 
   body {
-    overflow-x: hidden;
-    font-family: "Edu VIC WA NT Hand", cursive, system-ui, sans-serif;
+    overflow-x: clip;
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
     background-color: #FFECCB;
     background-image:
       radial-gradient(at 10% 0%, rgba(224, 0, 0, 0.08) 0px, transparent 44%),
@@ -30,6 +30,10 @@
   h3 {
     font-family: "Playfair Display", Georgia, serif;
   }
+}
+
+.font-hand {
+  font-family: "Edu VIC WA NT Hand", cursive, sans-serif;
 }
 
 .tabular-nums {

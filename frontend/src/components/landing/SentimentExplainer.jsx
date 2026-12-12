@@ -61,7 +61,7 @@ export default function SentimentExplainer() {
               <div className="text-[11px] font-bold uppercase tracking-wider text-stone-400">
                 Sample Customer Review
               </div>
-              <p className="mt-1 text-base font-medium text-stone-900">
+              <p className="font-hand mt-1 text-lg font-semibold text-stone-900">
                 “{current.review}”
               </p>
             </div>

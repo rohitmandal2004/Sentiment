@@ -19,6 +19,7 @@ import { AlertTriangle, ThumbsDown, ThumbsUp } from "lucide-react";
 import { api } from "../api/client";
 import {
   AppMonogram,
+  ChartTooltip,
   EmptyState,
   ErrorBanner,
   LoadingState,
@@ -236,10 +237,14 @@ export default function AppDetailPage({
                     <YAxis domain={[-100, 100]} tick={{ fontSize: 11, fill: "#78716c" }} />
                     <ReferenceLine y={0} stroke="#78716c" />
                     <Tooltip
-                      formatter={(value, _name, props) => [
-                        `${value > 0 ? "+" : ""}${value} (${props.payload.mentions} mentions · mostly ${props.payload.dominant_emotion})`,
-                        props.payload.fullFeature,
-                      ]}
+                      content={
+                        <ChartTooltip
+                          valueFormatter={(value, _name, props) => [
+                            `${value > 0 ? "+" : ""}${value} (${props.payload.mentions} mentions · mostly ${props.payload.dominant_emotion})`,
+                            props.payload.fullFeature,
+                          ]}
+                        />
+                      }
                     />
                     <Bar dataKey="score" radius={[6, 6, 0, 0]}>
                       {barData.map((entry, idx) => (
@@ -286,7 +291,13 @@ export default function AppDetailPage({
                       <CartesianGrid strokeDasharray="3 3" stroke="#e7e5e4" />
                       <XAxis dataKey="shortMonth" tick={{ fontSize: 11, fill: "#44403c" }} interval="preserveStartEnd" />
                       <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: "#78716c" }} unit="%" />
-                      <Tooltip />
+                      <Tooltip
+                        content={
+                          <ChartTooltip
+                            valueFormatter={(val, name) => [`${val}%`, name]}
+                          />
+                        }
+                      />
                       <Legend wrapperStyle={{ fontSize: 12 }} />
                       <Line
                         type="monotone"
@@ -384,7 +395,14 @@ export default function AppDetailPage({
                     <XAxis dataKey="emotion" tick={{ fontSize: 11, fill: "#44403c" }} interval={0} />
                     <YAxis unit="%" tick={{ fontSize: 11, fill: "#78716c" }} />
                     <Tooltip
-                      formatter={(val, _name, props) => [`${val}% (${props.payload.count} reviews)`, "Share"]}
+                      content={
+                        <ChartTooltip
+                          valueFormatter={(val, _name, props) => [
+                            `${val}% (${props.payload.count} reviews)`,
+                            "Share",
+                          ]}
+                        />
+                      }
                     />
                     <Bar dataKey="pct" radius={[6, 6, 0, 0]}>
                       {emotion_breakdown.map((entry) => (

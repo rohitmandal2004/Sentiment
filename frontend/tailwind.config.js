@@ -15,8 +15,9 @@ export default {
         },
       },
       fontFamily: {
-        sans: ['"Edu VIC WA NT Hand"', "cursive", "system-ui", "-apple-system", "sans-serif"],
+        sans: ['"Plus Jakarta Sans"', "system-ui", "-apple-system", "sans-serif"],
         serif: ['"Playfair Display"', "Georgia", "serif"],
+        hand: ['"Edu VIC WA NT Hand"', "cursive", "sans-serif"],
         mono: ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
       },
       boxShadow: {

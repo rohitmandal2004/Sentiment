@@ -12,6 +12,7 @@ import {
 import { api } from "../api/client";
 import {
   AppMonogram,
+  ChartTooltip,
   EmptyState,
   ErrorBanner,
   LoadingState,
@@ -135,11 +136,11 @@ export default function ComparePage({ allApps, excludeLowQuality = false }) {
                   <PolarAngleAxis dataKey="shortFeature" tick={{ fontSize: 11, fill: "#44403c" }} />
                   <PolarRadiusAxis angle={30} domain={[0, 100]} tick={{ fontSize: 10, fill: "#78716c" }} />
                   <Tooltip
-                    contentStyle={{
-                      borderRadius: "12px",
-                      border: "1px solid #e7e5e4",
-                      boxShadow: "0 8px 24px -8px rgba(0,0,0,0.12)",
-                    }}
+                    content={
+                      <ChartTooltip
+                        valueFormatter={(val, name) => [`${val} / 100`, name]}
+                      />
+                    }
                   />
                   <Legend wrapperStyle={{ fontSize: 11 }} />
                   {data.apps.map((app, idx) => (

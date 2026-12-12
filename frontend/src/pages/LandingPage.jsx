@@ -10,6 +10,7 @@ import WhyAndLimits from "../components/landing/WhyAndLimits";
 import FAQ from "../components/landing/FAQ";
 import FinalCTA from "../components/landing/FinalCTA";
 import LandingFooter from "../components/landing/LandingFooter";
+import { BackToTopButton } from "../components/CommonUI";
 
 export default function LandingPage() {
   useEffect(() => {
@@ -24,7 +25,7 @@ export default function LandingPage() {
   }, []);
 
   return (
-    <div className="min-h-screen flex flex-col overflow-x-hidden">
+    <div className="min-h-screen flex flex-col overflow-x-clip">
       <LandingHeader />
       <main className="flex-1">
         <Hero />
@@ -37,6 +38,7 @@ export default function LandingPage() {
         <FinalCTA />
       </main>
       <LandingFooter />
+      <BackToTopButton />
     </div>
   );
 }

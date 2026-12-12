@@ -36,7 +36,7 @@ export default function Hero() {
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
           {/* Left Column: Promise, Subheading, CTAs */}
           <div className="space-y-6 lg:col-span-6">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#FFA97B] bg-white/85 px-3.5 py-1.5 text-xs font-bold text-[#B80000] shadow-sm">
+            <span className="font-hand inline-flex items-center gap-2 rounded-full border border-[#FFA97B] bg-white/85 px-3.5 py-1 text-sm font-bold text-[#B80000] shadow-sm">
               <span className="h-2 w-2 rounded-full bg-[#9FED72] ring-2 ring-[#3ca80e]/30" />
               {HERO_CONTENT.badge}
             </span>
