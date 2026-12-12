@@ -42,7 +42,7 @@ export default function RankingPage({ onSelectApp, excludeLowQuality = false }) 
   return (
     <div className="space-y-5 md:space-y-6">
       <div>
-        <span className="text-[11px] font-bold uppercase tracking-widest text-teal-700">
+        <span className="text-[11px] font-bold uppercase tracking-widest text-[#E00000]">
           Weighted Score Leaderboard
         </span>
         <h1 className="mt-0.5 text-2xl font-extrabold tracking-tight text-stone-900 lg:text-3xl">
@@ -55,18 +55,18 @@ export default function RankingPage({ onSelectApp, excludeLowQuality = false }) 
 
       {/* Top Winner Callout */}
       {data.top_app && (
-        <section className="rounded-2xl border border-emerald-200/90 bg-gradient-to-br from-emerald-50/90 via-teal-50/70 to-white p-5 md:p-6 shadow-card">
+        <section className="rounded-2xl border border-[#E00000]/25 bg-gradient-to-br from-[#FFECCB]/80 via-white to-white p-5 md:p-6 shadow-card">
           <div className="flex items-start gap-3.5">
-            <div className="rounded-xl bg-emerald-600 p-2.5 text-white shadow-sm shrink-0">
+            <div className="rounded-xl bg-[#E00000] p-2.5 text-[#FFECCB] shadow-sm shrink-0">
               <Crown className="h-5 w-5" />
             </div>
             <div className="space-y-1 min-w-0">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#B80000]">
                 #1 Overall Sentiment Leader
               </span>
               <h2 className="text-xl font-extrabold tracking-tight text-stone-900">
                 {data.top_app}{" "}
-                <span className="block sm:inline sm:ml-1 font-mono text-sm font-bold tabular-nums text-emerald-700">
+                <span className="block sm:inline sm:ml-1 font-mono text-sm font-bold tabular-nums text-[#E00000]">
                   (Score: {data.rankings[0].final_score} · {data.rankings[0].total_reviews} reviews)
                 </span>
               </h2>
@@ -79,13 +79,13 @@ export default function RankingPage({ onSelectApp, excludeLowQuality = false }) 
       {/* Documented Formula Card */}
       <section className="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-card">
         <div className="flex items-start gap-3">
-          <div className="rounded-xl bg-teal-50 p-2 text-teal-700 shrink-0">
+          <div className="rounded-xl bg-[#FFECCB] p-2 text-[#E00000] shrink-0">
             <Calculator className="h-5 w-5" />
           </div>
           <div className="space-y-2 flex-1 min-w-0">
             <h3 className="text-sm font-bold text-stone-900">Documented Ranking Formula</h3>
             <div className="overflow-x-auto">
-              <code className="block rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2.5 font-mono text-xs font-semibold text-teal-900 whitespace-nowrap md:whitespace-normal">
+              <code className="block rounded-xl border border-[#E00000]/15 bg-[#FFECCB]/40 px-3.5 py-2.5 font-mono text-xs font-semibold text-[#8A0000] whitespace-nowrap md:whitespace-normal">
                 {data.formula}
               </code>
             </div>
@@ -124,7 +124,7 @@ export default function RankingPage({ onSelectApp, excludeLowQuality = false }) 
                 <div className="min-w-0">
                   <button
                     onClick={() => onSelectApp(item.app_name)}
-                    className="truncate text-lg font-bold text-stone-900 hover:text-teal-700"
+                    className="truncate text-lg font-bold text-stone-900 hover:text-[#E00000]"
                   >
                     {item.app_name}
                   </button>
@@ -151,7 +151,7 @@ export default function RankingPage({ onSelectApp, excludeLowQuality = false }) 
             <p className="text-base leading-snug text-stone-700">{item.reason}</p>
 
             {excludeLowQuality && (item.rank_change !== 0 || item.score_change !== 0) && (
-              <div className="rounded-lg border border-teal-200 bg-teal-50 px-3 py-1.5 font-mono text-xs font-semibold text-teal-800">
+              <div className="rounded-lg border border-[#E00000]/20 bg-[#FFECCB]/60 px-3 py-1.5 font-mono text-xs font-semibold text-[#8A0000]">
                 Rank {item.rank_change > 0 ? `↑${item.rank_change}` : item.rank_change < 0 ? `↓${Math.abs(item.rank_change)}` : "—"} · Score {item.score_change >= 0 ? "+" : ""}{item.score_change}
               </div>
             )}
@@ -197,7 +197,7 @@ export default function RankingPage({ onSelectApp, excludeLowQuality = false }) 
                   <td className="py-4 px-3 align-top whitespace-nowrap">
                     <button
                       onClick={() => onSelectApp(item.app_name)}
-                      className="flex items-center gap-2.5 font-bold text-stone-900 hover:text-teal-700 hover:underline"
+                      className="flex items-center gap-2.5 font-bold text-stone-900 hover:text-[#E00000] hover:underline"
                     >
                       <AppMonogram name={item.app_name} />
                       <span>{item.app_name}</span>
@@ -235,7 +235,7 @@ export default function RankingPage({ onSelectApp, excludeLowQuality = false }) 
                       {item.final_score}
                     </div>
                     {excludeLowQuality && (item.rank_change !== 0 || item.score_change !== 0) && (
-                      <div className="font-mono text-[11px] font-semibold text-teal-700">
+                      <div className="font-mono text-[11px] font-semibold text-[#B80000]">
                         {item.rank_change > 0 ? `↑${item.rank_change}` : item.rank_change < 0 ? `↓${Math.abs(item.rank_change)}` : "—"} ({item.score_change >= 0 ? "+" : ""}{item.score_change})
                       </div>
                     )}

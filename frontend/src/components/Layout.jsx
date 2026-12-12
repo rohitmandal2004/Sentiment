@@ -34,7 +34,7 @@ export default function Layout({
 
       <PageContainer routeKey={location.pathname}>{children}</PageContainer>
 
-      <footer className="border-t border-stone-200/80 bg-white/80 px-4 pt-5 pb-28 md:pb-6 text-center text-xs text-stone-500">
+      <footer className="border-t border-[#E00000]/15 bg-[#FFECCB]/80 px-4 pt-5 pb-28 md:pb-6 text-center text-xs text-stone-700">
         AppSense · NLP College Project · VADER + Hugging Face RoBERTa + DistilRoBERTa Emotions + Aspect Analysis
       </footer>
 

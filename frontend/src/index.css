@@ -11,10 +11,10 @@
   body {
     overflow-x: hidden;
     font-family: "Edu VIC WA NT Hand", cursive, system-ui, sans-serif;
-    background-color: #faf9f6;
+    background-color: #FFECCB;
     background-image:
-      radial-gradient(at 12% 0%, rgba(20, 184, 166, 0.08) 0px, transparent 48%),
-      radial-gradient(at 88% 8%, rgba(245, 158, 11, 0.07) 0px, transparent 42%);
+      radial-gradient(at 14% 0%, rgba(224, 0, 0, 0.09) 0px, transparent 48%),
+      radial-gradient(at 88% 12%, rgba(255, 255, 255, 0.55) 0px, transparent 50%);
     color: #1c1917;
   }
 

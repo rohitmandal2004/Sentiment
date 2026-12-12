@@ -29,7 +29,7 @@ export default function BottomNav({ moreOpen, onToggleMore }) {
       className="fixed bottom-3 left-3 right-3 z-40 mx-auto max-w-[calc(100vw-24px)] md:hidden"
       style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
     >
-      <div className="rounded-2xl border border-white/75 bg-white/75 px-1.5 py-1.5 backdrop-blur-xl shadow-[0_12px_36px_-8px_rgba(15,118,110,0.22),0_4px_16px_rgba(28,25,23,0.10),inset_0_1px_0_rgba(255,255,255,0.9)]">
+      <div className="rounded-2xl border border-white/80 bg-white/80 px-1.5 py-1.5 backdrop-blur-xl shadow-[0_12px_36px_-8px_rgba(224,0,0,0.22),0_4px_16px_rgba(28,25,23,0.10),inset_0_1px_0_rgba(255,255,255,0.9)]">
         <div className="grid grid-cols-5 items-center gap-0.5">
           {PRIMARY_NAV_PAGES.map((item) => {
             const Icon = item.icon;
@@ -42,8 +42,8 @@ export default function BottomNav({ moreOpen, onToggleMore }) {
                   const active = checkActive(item.path, isActive);
                   return `relative flex min-h-[46px] min-w-[44px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-[11px] font-semibold transition-all duration-150 active:scale-95 ${
                     active
-                      ? "bg-teal-700/12 text-teal-800"
-                      : "text-stone-500 hover:bg-stone-900/5 hover:text-stone-800"
+                      ? "bg-[#FFECCB] text-[#E00000]"
+                      : "text-stone-600 hover:bg-[#FFECCB]/50 hover:text-[#8A0000]"
                   }`;
                 }}
               >
@@ -51,9 +51,9 @@ export default function BottomNav({ moreOpen, onToggleMore }) {
                   const active = checkActive(item.path, isActive);
                   return (
                     <>
-                      <Icon className={`h-4 w-4 ${active ? "text-teal-700" : ""}`} />
+                      <Icon className={`h-4 w-4 ${active ? "text-[#E00000]" : ""}`} />
                       <span className="truncate max-w-full leading-tight">{item.name}</span>
-                      {active && <span className="h-1 w-1 rounded-full bg-teal-700" />}
+                      {active && <span className="h-1 w-1 rounded-full bg-[#E00000]" />}
                     </>
                   );
                 }}
@@ -67,14 +67,14 @@ export default function BottomNav({ moreOpen, onToggleMore }) {
             aria-expanded={moreOpen}
             className={`relative flex min-h-[46px] min-w-[44px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-[11px] font-semibold transition-all duration-150 active:scale-95 ${
               moreOpen || isMoreRouteActive
-                ? "bg-teal-700/12 text-teal-800"
-                : "text-stone-500 hover:bg-stone-900/5 hover:text-stone-800"
+                ? "bg-[#FFECCB] text-[#E00000]"
+                : "text-stone-600 hover:bg-[#FFECCB]/50 hover:text-[#8A0000]"
             }`}
           >
             <MoreHorizontal className="h-4 w-4" />
             <span className="leading-tight">More</span>
             {(moreOpen || isMoreRouteActive) && (
-              <span className="h-1 w-1 rounded-full bg-teal-700" />
+              <span className="h-1 w-1 rounded-full bg-[#E00000]" />
             )}
           </button>
         </div>

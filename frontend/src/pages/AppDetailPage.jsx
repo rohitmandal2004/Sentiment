@@ -144,8 +144,8 @@ export default function AppDetailPage({
               onClick={() => onSelectApp(appName)}
               className={`min-h-[44px] md:min-h-[36px] rounded-xl px-3.5 py-2 text-xs font-semibold transition duration-150 active:scale-[0.98] ${
                 appName === summary.app_name
-                  ? "bg-teal-700 text-white shadow-sm"
-                  : "border border-stone-200 bg-stone-50 text-stone-700 hover:bg-stone-100"
+                  ? "bg-[#E00000] text-[#FFECCB] shadow-sm"
+                  : "border border-stone-200 bg-[#FFECCB]/40 text-stone-800 hover:bg-[#FFECCB]"
               }`}
             >
               {appName}
@@ -198,7 +198,7 @@ export default function AppDetailPage({
               onClick={() => setMobileTab(sec.id)}
               className={`min-h-[44px] shrink-0 rounded-xl px-4 py-2 text-xs font-semibold transition duration-150 ${
                 active
-                  ? "bg-teal-700 text-white shadow-sm"
+                  ? "bg-[#E00000] text-[#FFECCB] shadow-sm"
                   : "border border-stone-200 bg-white text-stone-700"
               }`}
             >
@@ -256,7 +256,7 @@ export default function AppDetailPage({
                   >
                     <strong className="capitalize">{SHORT_FEATURE_LABELS[f.aspect] || f.aspect}:</strong>{" "}
                     mostly{" "}
-                    <span className="font-semibold capitalize text-teal-800">
+                    <span className="font-semibold capitalize text-[#B80000]">
                       {f.dominant_emotion || "neutral"}
                     </span>
                   </span>
@@ -387,7 +387,7 @@ export default function AppDetailPage({
                     />
                     <Bar dataKey="pct" radius={[6, 6, 0, 0]}>
                       {emotion_breakdown.map((entry) => (
-                        <Cell key={entry.emotion} fill={EMOTION_COLORS[entry.emotion] || "#0f766e"} />
+                        <Cell key={entry.emotion} fill={EMOTION_COLORS[entry.emotion] || "#E00000"} />
                       ))}
                     </Bar>
                   </BarChart>
@@ -422,8 +422,8 @@ export default function AppDetailPage({
                       onClick={() => setSelectedTopic(active ? null : topic)}
                       className={`text-left rounded-xl border p-4 transition duration-150 active:scale-[0.99] ${
                         active
-                          ? "border-teal-600 bg-teal-50/70 ring-2 ring-teal-500/20"
-                          : "border-stone-200 bg-stone-50/80 hover:border-teal-300"
+                          ? "border-[#E00000] bg-[#FFECCB]/60 ring-2 ring-[#E00000]/20"
+                          : "border-stone-200 bg-stone-50/80 hover:border-[#E00000]/40"
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
@@ -439,7 +439,7 @@ export default function AppDetailPage({
                           </p>
                         ))}
                       </div>
-                      <div className="mt-2 text-[11px] font-semibold text-teal-800">
+                      <div className="mt-2 text-[11px] font-semibold text-[#B80000]">
                         {active ? "Tap to collapse" : "Tap to view all reviews →"}
                       </div>
                     </button>
@@ -448,21 +448,21 @@ export default function AppDetailPage({
               </div>
 
               {selectedTopic && (
-                <div className="rounded-xl border border-teal-200 bg-teal-50/50 p-4 space-y-2.5">
+                <div className="rounded-xl border border-[#E00000]/25 bg-[#FFECCB]/45 p-4 space-y-2.5">
                   <div className="flex items-center justify-between">
                     <h3 className="text-sm font-bold text-stone-900">
                       All {selectedTopic.review_count} reviews in “{selectedTopic.label}”
                     </h3>
                     <button
                       onClick={() => setSelectedTopic(null)}
-                      className="min-h-[36px] px-2 text-xs font-semibold text-teal-800 hover:underline"
+                      className="min-h-[36px] px-2 text-xs font-semibold text-[#B80000] hover:underline"
                     >
                       Close
                     </button>
                   </div>
                   <div className="max-h-72 space-y-2 overflow-y-auto pr-1">
                     {selectedTopic.all_reviews.map((rev) => (
-                      <div key={rev.id} className="rounded-lg border border-teal-100 bg-white p-3 text-xs text-stone-800">
+                      <div key={rev.id} className="rounded-lg border border-[#E00000]/15 bg-white p-3 text-xs text-stone-800">
                         <p>{rev.text}</p>
                         <div className="mt-1 flex flex-wrap gap-3 text-[11px] text-stone-500">
                           <span>Date: {rev.date}</span>

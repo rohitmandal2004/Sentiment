@@ -49,7 +49,7 @@ export default function TryItPage() {
   return (
     <div className="space-y-5 md:space-y-6">
       <div>
-        <span className="text-[11px] font-bold uppercase tracking-widest text-teal-700">
+        <span className="text-[11px] font-bold uppercase tracking-widest text-[#E00000]">
           Interactive Inference
         </span>
         <h1 className="mt-0.5 text-2xl font-extrabold tracking-tight text-stone-900 lg:text-3xl">
@@ -74,7 +74,7 @@ export default function TryItPage() {
                 type="button"
                 key={ex.label}
                 onClick={() => setText(ex.text)}
-                className="min-h-[38px] rounded-lg border border-stone-200 bg-stone-50 px-3 py-1.5 text-xs font-semibold text-stone-700 transition duration-150 hover:bg-teal-50 hover:border-teal-200 hover:text-teal-800 active:scale-[0.98]"
+                className="min-h-[38px] rounded-lg border border-stone-200 bg-[#FFECCB]/45 px-3 py-1.5 text-xs font-semibold text-stone-800 transition duration-150 hover:bg-[#FFECCB] hover:border-[#E00000]/30 hover:text-[#8A0000] active:scale-[0.98]"
               >
                 {ex.label}
               </button>
@@ -86,7 +86,7 @@ export default function TryItPage() {
             value={text}
             onChange={(e) => setText(e.target.value)}
             placeholder="Type or paste a food delivery review..."
-            className="w-full rounded-xl border border-stone-300 bg-stone-50/40 p-4 text-base md:text-sm text-stone-900 transition focus:border-teal-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+            className="w-full rounded-xl border border-stone-300 bg-stone-50/40 p-4 text-base md:text-sm text-stone-900 transition focus:border-[#E00000] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#E00000]/20"
           />
 
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -96,7 +96,7 @@ export default function TryItPage() {
             <button
               type="submit"
               disabled={loading}
-              className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-teal-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition duration-150 hover:bg-teal-800 active:scale-[0.98] disabled:opacity-60"
+              className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-[#E00000] px-5 py-2.5 text-sm font-semibold text-[#FFECCB] shadow-sm transition duration-150 hover:bg-[#B80000] active:scale-[0.98] disabled:opacity-60"
             >
               {loading ? (
                 <>
@@ -128,7 +128,7 @@ export default function TryItPage() {
               <div className="flex flex-wrap items-center gap-2 text-xs">
                 <span className="rounded-full border border-stone-200 bg-white px-3 py-1 font-semibold text-stone-700">
                   Detected Language:{" "}
-                  <span className="capitalize text-teal-800">{result.language_detected || "english"}</span>
+                  <span className="capitalize text-[#B80000]">{result.language_detected || "english"}</span>
                 </span>
                 {result.multilingual_sentiment && (
                   <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 font-semibold text-emerald-800">
@@ -140,9 +140,9 @@ export default function TryItPage() {
 
               {/* Model comparison row */}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                <div className="rounded-2xl border border-teal-200 bg-white p-5 shadow-card">
+                <div className="rounded-2xl border border-[#E00000]/25 bg-white p-5 shadow-card">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-teal-700">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#E00000]">
                       Hugging Face
                     </span>
                     <SentimentPill label={result.sentiment} />
@@ -224,7 +224,7 @@ export default function TryItPage() {
               {/* Detected Features */}
               <div className="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-card">
                 <div className="mb-3 flex items-center gap-2">
-                  <Sparkles className="h-4 w-4 text-teal-700" />
+                  <Sparkles className="h-4 w-4 text-[#E00000]" />
                   <h2 className="text-base font-bold text-stone-900">
                     Detected Feature Sentiments
                   </h2>

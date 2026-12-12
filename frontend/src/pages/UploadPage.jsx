@@ -100,7 +100,7 @@ export default function UploadPage({ onDatasetUpdated, onNavigate }) {
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-4 rounded-2xl border border-stone-200/90 bg-white p-6 shadow-card md:flex-row md:items-center">
         <div>
-          <span className="text-[11px] font-bold uppercase tracking-widest text-teal-700">
+          <span className="text-[11px] font-bold uppercase tracking-widest text-[#E00000]">
             Custom Dataset Import
           </span>
           <h1 className="mt-0.5 text-2xl font-extrabold tracking-tight text-stone-900 sm:text-3xl">
@@ -126,8 +126,8 @@ export default function UploadPage({ onDatasetUpdated, onNavigate }) {
       </div>
 
       {/* File Drop / Picker */}
-      <div className="rounded-2xl border-2 border-dashed border-stone-300 bg-white/80 p-8 md:p-10 text-center shadow-card">
-        <UploadCloud className="mx-auto h-11 w-11 text-teal-600" />
+      <div className="rounded-2xl border-2 border-dashed border-[#E00000]/30 bg-white/85 p-8 md:p-10 text-center shadow-card">
+        <UploadCloud className="mx-auto h-11 w-11 text-[#E00000]" />
         <p className="mt-3 text-base font-bold text-stone-900">
           Choose a CSV file (max {MAX_FILE_MB} MB)
         </p>
@@ -136,7 +136,7 @@ export default function UploadPage({ onDatasetUpdated, onNavigate }) {
           <code className="font-mono">review_text</code>, <code className="font-mono">rating</code> (optional),{" "}
           <code className="font-mono">date</code> (optional)
         </p>
-        <label className="mt-5 inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl bg-teal-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-800 active:scale-[0.98]">
+        <label className="mt-5 inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl bg-[#E00000] px-5 py-2.5 text-sm font-semibold text-[#FFECCB] shadow-sm transition hover:bg-[#B80000] active:scale-[0.98]">
           <FileSpreadsheet className="h-4 w-4" />
           Select CSV File
           <input type="file" accept=".csv" onChange={handleFileChange} className="hidden" />

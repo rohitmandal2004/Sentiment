@@ -3,14 +3,23 @@ export default {
   content: ["./index.html", "./src/**/*.{js,jsx}"],
   theme: {
     extend: {
+      colors: {
+        brand: {
+          red: "#E00000",
+          redDark: "#B80000",
+          ink: "#8A0000",
+          cream: "#FFECCB",
+          creamLight: "#FFF6E5",
+        },
+      },
       fontFamily: {
         sans: ['"Edu VIC WA NT Hand"', "cursive", "system-ui", "-apple-system", "sans-serif"],
         serif: ['"Playfair Display"', "Georgia", "serif"],
         mono: ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
       },
       boxShadow: {
-        card: "0 1px 2px rgba(28, 25, 23, 0.04), 0 8px 24px -12px rgba(15, 118, 110, 0.10)",
-        "card-hover": "0 4px 12px rgba(28, 25, 23, 0.06), 0 16px 32px -12px rgba(15, 118, 110, 0.16)",
+        card: "0 1px 3px rgba(28, 25, 23, 0.05), 0 10px 26px -12px rgba(224, 0, 0, 0.14)",
+        "card-hover": "0 6px 16px rgba(28, 25, 23, 0.07), 0 18px 34px -12px rgba(224, 0, 0, 0.22)",
       },
     },
   },

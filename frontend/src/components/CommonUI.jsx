@@ -26,15 +26,15 @@ export class ErrorBoundary extends React.Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen flex items-center justify-center bg-[#faf9f6] p-6">
-          <div className="max-w-lg w-full rounded-2xl border border-rose-200 bg-white p-6 shadow-card space-y-3">
-            <h1 className="text-lg font-bold text-rose-800">Something went wrong rendering AppSense</h1>
-            <p className="text-xs font-mono text-rose-700 bg-rose-50 p-3 rounded-xl">
+        <div className="min-h-screen flex items-center justify-center bg-[#FFECCB] p-6">
+          <div className="max-w-lg w-full rounded-2xl border border-[#E00000]/25 bg-white p-6 shadow-card space-y-3">
+            <h1 className="text-lg font-bold text-[#B80000]">Something went wrong rendering AppSense</h1>
+            <p className="text-xs font-mono text-[#8A0000] bg-[#FFECCB]/60 p-3 rounded-xl">
               {this.state.errorMessage}
             </p>
             <button
               onClick={() => window.location.reload()}
-              className="rounded-xl bg-teal-700 px-4 py-2 text-xs font-semibold text-white transition hover:bg-teal-800 active:scale-[0.98]"
+              className="rounded-xl bg-[#E00000] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#B80000] active:scale-[0.98]"
             >
               Reload Page
             </button>
@@ -56,7 +56,7 @@ const APP_BRAND_STYLES = {
 
 export function AppMonogram({ name }) {
   const key = (name || "").toLowerCase();
-  const palette = APP_BRAND_STYLES[key] || "bg-teal-100 text-teal-800 border-teal-200";
+  const palette = APP_BRAND_STYLES[key] || "bg-[#FFECCB] text-[#B80000] border-[#E00000]/30";
   const initial = (name || "?").charAt(0).toUpperCase();
   return (
     <span
@@ -165,8 +165,8 @@ export function SampleDataBanner({ isSample }) {
  */
 export function StarRatingNote() {
   return (
-    <div className="flex items-start gap-2.5 rounded-xl border border-teal-200/70 bg-teal-50/60 px-4 py-3 text-xs text-teal-950">
-      <Info className="mt-0.5 h-4 w-4 shrink-0 text-teal-700" />
+    <div className="flex items-start gap-2.5 rounded-xl border border-[#E00000]/20 bg-white/85 px-4 py-3 text-xs text-stone-800 shadow-sm">
+      <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#E00000]" />
       <p className="leading-relaxed">
         <strong>Approximate Labels Note:</strong> Star ratings (1–5) are only approximate labels of
         customer sentiment. Reviewers often leave 3 stars with positive comments or 4 stars while
@@ -183,9 +183,9 @@ export function LoadingState({ message = "Loading sentiment analytics..." }) {
   return (
     <div className="space-y-5 animate-pulse">
       <div className="rounded-2xl border border-stone-200/80 bg-white p-6 shadow-card">
-        <div className="h-6 w-64 rounded-lg bg-stone-200" />
+        <div className="h-6 w-64 rounded-lg bg-[#FFECCB]" />
         <div className="mt-2 h-4 w-96 max-w-full rounded-md bg-stone-100" />
-        <p className="mt-3 text-xs font-medium text-teal-700">{message}</p>
+        <p className="mt-3 text-xs font-medium text-[#E00000]">{message}</p>
       </div>
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
         {[1, 2, 3].map((idx) => (

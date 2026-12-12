@@ -38,7 +38,7 @@ export default function LimitationsPage() {
   return (
     <div className="space-y-6">
       <section className="rounded-2xl border border-stone-200/90 bg-white p-6 shadow-card">
-        <span className="text-[11px] font-bold uppercase tracking-widest text-teal-700">
+        <span className="text-[11px] font-bold uppercase tracking-widest text-[#E00000]">
           Responsible NLP
         </span>
         <h1 className="mt-0.5 text-2xl font-extrabold tracking-tight text-stone-900 sm:text-3xl">
@@ -73,7 +73,7 @@ export default function LimitationsPage() {
         })}
       </div>
 
-      <div className="rounded-2xl border border-teal-200/80 bg-teal-50/70 p-5 text-sm text-teal-950">
+      <div className="rounded-2xl border border-[#E00000]/25 bg-white/85 p-5 text-sm text-stone-800 shadow-card">
         <strong>Small-Sample Guardrail:</strong> Any app with fewer than <strong>50 reviews</strong>{" "}
         displays a warning badge across the dashboard and receives a proportional confidence penalty (
         <code className="font-mono text-xs">ReviewCount / 50</code>) in the final ranking formula.

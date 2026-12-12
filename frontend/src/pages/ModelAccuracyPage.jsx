@@ -122,7 +122,7 @@ export default function ModelAccuracyPage() {
     <div className="space-y-5 md:space-y-6">
       <div className="flex flex-col justify-between gap-3 rounded-2xl border border-stone-200/90 bg-white p-5 md:p-6 shadow-card md:flex-row md:items-center">
         <div>
-          <span className="text-[11px] font-bold uppercase tracking-widest text-teal-700">
+          <span className="text-[11px] font-bold uppercase tracking-widest text-[#E00000]">
             Benchmark &amp; Error Analysis
           </span>
           <h1 className="mt-0.5 text-2xl font-extrabold tracking-tight text-stone-900 lg:text-3xl">
@@ -188,7 +188,7 @@ export default function ModelAccuracyPage() {
                 </div>
                 <div className="flex justify-between">
                   <span className="text-stone-500">Macro F1</span>
-                  <strong className="font-mono text-teal-700">{(card.m.f1 * 100).toFixed(1)}%</strong>
+                  <strong className="font-mono text-[#E00000]">{(card.m.f1 * 100).toFixed(1)}%</strong>
                 </div>
               </div>
             </div>
@@ -208,7 +208,7 @@ export default function ModelAccuracyPage() {
                 <Tooltip />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
                 <Bar dataKey="VADER" fill="#a8a29e" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="Hugging Face" fill="#0f766e" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="Hugging Face" fill="#E00000" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -265,7 +265,7 @@ export default function ModelAccuracyPage() {
                     <td className="py-2.5 px-2 font-mono font-semibold text-stone-700">
                       {(row.vader_accuracy * 100).toFixed(1)}%
                     </td>
-                    <td className="py-2.5 px-2 font-mono font-semibold text-teal-800">
+                    <td className="py-2.5 px-2 font-mono font-semibold text-[#B80000]">
                       {(row.english_hf_accuracy * 100).toFixed(1)}%
                     </td>
                     <td className="py-2.5 px-2 font-mono font-semibold text-emerald-700">

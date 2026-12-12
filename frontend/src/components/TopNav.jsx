@@ -34,22 +34,22 @@ export default function TopNav({
   };
 
   return (
-    <header className="sticky top-0 z-30 border-b border-stone-200/70 bg-[#faf9f6]/80 backdrop-blur-md">
+    <header className="sticky top-0 z-30 border-b border-[#E00000]/15 bg-[#FFECCB]/80 backdrop-blur-md">
       <div className="mx-auto max-w-[1280px] px-4 py-3 md:px-6 space-y-3">
         {/* Top Row: Brand Logo + Desktop/Tablet Tools */}
         <div className="flex items-center justify-between gap-4">
           <Link
             to="/"
-            className="group flex items-center gap-2.5 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
+            className="group flex items-center gap-2.5 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E00000]"
           >
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-700 text-base font-extrabold text-white shadow-sm transition duration-150 group-hover:bg-teal-800 group-active:scale-95">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#E00000] text-base font-extrabold text-[#FFECCB] shadow-sm transition duration-150 group-hover:bg-[#B80000] group-active:scale-95">
               A
             </div>
             <div>
               <div className="text-base font-extrabold tracking-tight text-stone-900 leading-tight font-serif">
                 AppSense
               </div>
-              <div className="hidden text-[11px] font-medium text-stone-500 sm:block">
+              <div className="hidden text-[11px] font-medium text-stone-700 sm:block">
                 Food Delivery NLP &amp; Aspect Intelligence
               </div>
             </div>
@@ -57,12 +57,12 @@ export default function TopNav({
 
           {/* Tablet & Laptop utilities (hidden on mobile; mobile uses MoreSheet) */}
           <div className="hidden items-center gap-3 md:flex">
-            <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-stone-200/90 bg-white/80 px-3 py-1.5 text-xs text-stone-700 select-none transition hover:bg-stone-100/80">
+            <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#E00000]/20 bg-white/85 px-3 py-1.5 text-xs text-stone-800 select-none transition hover:bg-white">
               <input
                 type="checkbox"
                 checked={excludeLowQuality}
                 onChange={(e) => onToggleLowQuality(e.target.checked)}
-                className="h-3.5 w-3.5 rounded border-stone-300 text-teal-700 focus:ring-teal-600"
+                className="h-3.5 w-3.5 rounded border-stone-300 text-[#E00000] focus:ring-[#E00000]"
               />
               <span>
                 Hide low-quality{" "}
@@ -76,7 +76,7 @@ export default function TopNav({
               <a
                 href={api.getExportCsvUrl(excludeLowQuality)}
                 download="appsense_analysis.csv"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-stone-700 transition duration-150 hover:bg-stone-50 active:scale-[0.98]"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#E00000]/25 bg-white/90 px-3 py-1.5 text-xs font-semibold text-stone-800 transition duration-150 hover:bg-white active:scale-[0.98]"
               >
                 <Download className="h-3.5 w-3.5" />
                 CSV
@@ -84,7 +84,7 @@ export default function TopNav({
               <a
                 href={api.getExportPdfUrl(excludeLowQuality)}
                 download="appsense_report.pdf"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-stone-900 px-3 py-1.5 text-xs font-semibold text-white transition duration-150 hover:bg-stone-800 active:scale-[0.98]"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#E00000] px-3 py-1.5 text-xs font-semibold text-[#FFECCB] transition duration-150 hover:bg-[#B80000] active:scale-[0.98]"
               >
                 <FileText className="h-3.5 w-3.5" />
                 PDF
@@ -95,7 +95,7 @@ export default function TopNav({
 
         {/* Tablet & Desktop Floating Glassmorphism Hero Navigation Pill */}
         <nav aria-label="Primary Navigation" className="hidden md:flex justify-center">
-          <div className="rounded-full border border-white/80 bg-white/75 px-2 py-1.5 backdrop-blur-xl shadow-[0_10px_30px_-8px_rgba(15,118,110,0.18),0_4px_12px_rgba(28,25,23,0.06),inset_0_1px_0_rgba(255,255,255,0.95)]">
+          <div className="rounded-full border border-white/80 bg-white/75 px-2 py-1.5 backdrop-blur-xl shadow-[0_10px_30px_-8px_rgba(224,0,0,0.20),0_4px_12px_rgba(28,25,23,0.06),inset_0_1px_0_rgba(255,255,255,0.95)]">
             {/* Tablet (768px-1023px): 4 primary links + More popup trigger */}
             <div className="flex items-center gap-1 lg:hidden">
               {PRIMARY_NAV_PAGES.map((item) => {
@@ -109,8 +109,8 @@ export default function TopNav({
                       const active = checkActive(item.path, isActive);
                       return `inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all duration-150 active:scale-95 ${
                         active
-                          ? "bg-teal-700 text-white shadow-sm"
-                          : "text-stone-700 hover:bg-stone-900/5 hover:text-stone-950"
+                          ? "bg-[#E00000] text-[#FFECCB] shadow-sm"
+                          : "text-stone-700 hover:bg-[#FFECCB]/70 hover:text-[#8A0000]"
                       }`;
                     }}
                   >
@@ -126,8 +126,8 @@ export default function TopNav({
                 aria-expanded={moreOpen}
                 className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all duration-150 active:scale-95 ${
                   moreOpen || isMoreRouteActive
-                    ? "bg-teal-700 text-white shadow-sm"
-                    : "text-stone-700 hover:bg-stone-900/5 hover:text-stone-950"
+                    ? "bg-[#E00000] text-[#FFECCB] shadow-sm"
+                    : "text-stone-700 hover:bg-[#FFECCB]/70 hover:text-[#8A0000]"
                 }`}
               >
                 <MoreHorizontal className="h-3.5 w-3.5 shrink-0" />
@@ -148,8 +148,8 @@ export default function TopNav({
                       const active = checkActive(item.path, isActive);
                       return `inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all duration-150 active:scale-95 ${
                         active
-                          ? "bg-teal-700 text-white shadow-sm"
-                          : "text-stone-700 hover:bg-stone-900/5 hover:text-stone-950"
+                          ? "bg-[#E00000] text-[#FFECCB] shadow-sm"
+                          : "text-stone-700 hover:bg-[#FFECCB]/70 hover:text-[#8A0000]"
                       }`;
                     }}
                   >
