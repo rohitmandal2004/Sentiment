@@ -21,6 +21,7 @@ import pandas as pd
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DB_PATH = PROJECT_ROOT / "data" / "appsense.db"
+PIPELINE_SCHEMA_VERSION = "v2_emotion"
 
 
 def get_connection(db_path: Path = DB_PATH) -> sqlite3.Connection:
@@ -53,7 +54,9 @@ def init_db(db_path: Path = DB_PATH) -> None:
                 vader_compound REAL NOT NULL,
                 hf_label TEXT NOT NULL,
                 hf_confidence REAL NOT NULL,
-                hf_signed_score REAL NOT NULL
+                hf_signed_score REAL NOT NULL,
+                emotion_label TEXT NOT NULL DEFAULT 'neutral',
+                emotion_confidence REAL NOT NULL DEFAULT 0.0
             );
 
             CREATE INDEX IF NOT EXISTS idx_reviews_app ON reviews(app_name);
@@ -68,6 +71,7 @@ def init_db(db_path: Path = DB_PATH) -> None:
                 sentiment_label TEXT NOT NULL,
                 sentiment_score REAL NOT NULL,
                 confidence REAL NOT NULL,
+                emotion_label TEXT NOT NULL DEFAULT 'neutral',
                 FOREIGN KEY (review_id) REFERENCES reviews(id)
             );
 
@@ -81,6 +85,21 @@ def init_db(db_path: Path = DB_PATH) -> None:
             );
             """
         )
+
+        # Lightweight schema migration for existing SQLite databases
+        review_cols = {
+            row["name"] for row in conn.execute("PRAGMA table_info(reviews)").fetchall()
+        }
+        if "emotion_label" not in review_cols:
+            conn.execute("ALTER TABLE reviews ADD COLUMN emotion_label TEXT NOT NULL DEFAULT 'neutral'")
+        if "emotion_confidence" not in review_cols:
+            conn.execute("ALTER TABLE reviews ADD COLUMN emotion_confidence REAL NOT NULL DEFAULT 0.0")
+
+        aspect_cols = {
+            row["name"] for row in conn.execute("PRAGMA table_info(aspect_sentiments)").fetchall()
+        }
+        if "emotion_label" not in aspect_cols:
+            conn.execute("ALTER TABLE aspect_sentiments ADD COLUMN emotion_label TEXT NOT NULL DEFAULT 'neutral'")
 
 
 def get_metadata(key: str, default: str | None = None, db_path: Path = DB_PATH) -> str | None:
@@ -105,12 +124,13 @@ def set_metadata(key: str, value: str, db_path: Path = DB_PATH) -> None:
 def is_cache_valid(dataset_hash: str, db_path: Path = DB_PATH) -> bool:
     """
     Check if SQLite already holds results for the exact current CSV file
-    (matched by SHA-256 hash) and has at least one review stored.
+    (matched by SHA-256 hash) and schema version, with at least one review stored.
     """
     if not db_path.exists():
         return False
     stored_hash = get_metadata("dataset_sha256", db_path=db_path)
-    if stored_hash != dataset_hash:
+    stored_ver = get_metadata("pipeline_schema_version", db_path=db_path)
+    if stored_hash != dataset_hash or stored_ver != PIPELINE_SCHEMA_VERSION:
         return False
     with get_connection(db_path) as conn:
         count_row = conn.execute("SELECT COUNT(*) AS cnt FROM reviews").fetchone()
@@ -145,6 +165,8 @@ def save_pipeline_results(
             "hf_label",
             "hf_confidence",
             "hf_signed_score",
+            "emotion_label",
+            "emotion_confidence",
         ]
         review_rows = reviews_df[review_cols].itertuples(index=False, name=None)
         conn.executemany(
@@ -152,8 +174,8 @@ def save_pipeline_results(
             INSERT INTO reviews (
                 id, app_name, original_text, cleaned_text, preprocessed_tokens,
                 rating, date, vader_label, vader_compound, hf_label,
-                hf_confidence, hf_signed_score
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                hf_confidence, hf_signed_score, emotion_label, emotion_confidence
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             review_rows,
         )
@@ -167,14 +189,15 @@ def save_pipeline_results(
                 "sentiment_label",
                 "sentiment_score",
                 "confidence",
+                "emotion_label",
             ]
             aspect_rows = aspects_df[aspect_cols].itertuples(index=False, name=None)
             conn.executemany(
                 """
                 INSERT INTO aspect_sentiments (
                     review_id, app_name, aspect, sentence_text,
-                    sentiment_label, sentiment_score, confidence
-                ) VALUES (?, ?, ?, ?, ?, ?, ?)
+                    sentiment_label, sentiment_score, confidence, emotion_label
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 aspect_rows,
             )

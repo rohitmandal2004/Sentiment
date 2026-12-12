@@ -29,6 +29,7 @@ from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer
 
 from backend.database import (
     DB_PATH,
+    PIPELINE_SCHEMA_VERSION,
     get_connection,
     get_metadata,
     is_cache_valid,
@@ -49,6 +50,8 @@ from data.load_data import (
 
 PRIMARY_HF_MODEL = "cardiffnlp/twitter-roberta-base-sentiment-latest"
 FALLBACK_HF_MODEL = "distilbert-base-uncased-finetuned-sst-2-english"
+EMOTION_HF_MODEL = "j-hartmann/emotion-english-distilroberta-base"
+EMOTION_LABELS = ["anger", "disgust", "fear", "joy", "neutral", "sadness", "surprise"]
 
 ASPECT_KEYWORDS: dict[str, list[str]] = {
     "delivery": ["delivery", "late", "delay", "rider", "partner", "time", "fast", "slow", "arrived"],
@@ -271,6 +274,71 @@ def get_hf_model() -> HFSentimentModel:
     return _HF_MODEL_INSTANCE
 
 
+class HFEmotionModel:
+    """
+    Wrapper around `j-hartmann/emotion-english-distilroberta-base` predicting
+    7 emotions: anger, disgust, fear, joy, neutral, sadness, surprise.
+    """
+
+    def __init__(self, model_name: str = EMOTION_HF_MODEL) -> None:
+        self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        self.model_name = model_name
+        self.tokenizer = AutoTokenizer.from_pretrained(model_name)
+        self.model = AutoModelForSequenceClassification.from_pretrained(model_name)
+        self.model.to(self.device)
+        self.model.eval()
+        self.id2label = {
+            int(k): str(v).lower() for k, v in self.model.config.id2label.items()
+        }
+
+    def predict_batch(self, texts: list[str], batch_size: int = 32) -> list[dict[str, Any]]:
+        """Run batched emotion detection with automatic deduplication."""
+        if not texts:
+            return []
+
+        unique_texts = list(dict.fromkeys(texts))
+        unique_results: dict[str, dict[str, Any]] = {}
+
+        with torch.no_grad():
+            for start in range(0, len(unique_texts), batch_size):
+                batch = unique_texts[start : start + batch_size]
+                encoded = self.tokenizer(
+                    batch,
+                    padding=True,
+                    truncation=True,
+                    max_length=256,
+                    return_tensors="pt",
+                )
+                encoded = {k: v.to(self.device) for k, v in encoded.items()}
+                logits = self.model(**encoded).logits
+                probs_batch = torch.softmax(logits, dim=-1).cpu().numpy()
+
+                for txt, probs in zip(batch, probs_batch):
+                    scores = {
+                        self.id2label.get(i, f"label_{i}"): round(float(p), 4)
+                        for i, p in enumerate(probs)
+                    }
+                    top_label = max(scores, key=scores.get)
+                    unique_results[txt] = {
+                        "label": top_label,
+                        "confidence": scores[top_label],
+                        "scores": scores,
+                    }
+
+        return [unique_results[t] for t in texts]
+
+
+_EMOTION_MODEL_INSTANCE: HFEmotionModel | None = None
+
+
+def get_emotion_model() -> HFEmotionModel:
+    """Lazy-load and reuse the emotion detection model across requests."""
+    global _EMOTION_MODEL_INSTANCE
+    if _EMOTION_MODEL_INSTANCE is None:
+        _EMOTION_MODEL_INSTANCE = HFEmotionModel()
+    return _EMOTION_MODEL_INSTANCE
+
+
 # ---------------------------------------------------------------------------
 # 4. Aspect-Based Sentiment Analysis
 # ---------------------------------------------------------------------------
@@ -377,26 +445,35 @@ def run_or_load_pipeline(
     cleaned_df["vader_compound"] = [r["compound"] for r in vader_results]
 
     # 3. Hugging Face main model (batched)
-    _report(55, "Running Hugging Face Transformer model...")
+    _report(50, "Running Hugging Face sentiment model...")
     hf_model = get_hf_model()
     hf_results = hf_model.predict_batch(cleaned_df["cleaned_text"].tolist(), batch_size=32)
     cleaned_df["hf_label"] = [r["label"] for r in hf_results]
     cleaned_df["hf_confidence"] = [r["confidence"] for r in hf_results]
     cleaned_df["hf_signed_score"] = [r["signed_score"] for r in hf_results]
 
+    # 4. Emotion detection model (batched)
+    _report(68, "Detecting customer emotions (DistilRoBERTa)...")
+    emotion_model = get_emotion_model()
+    emotion_results = emotion_model.predict_batch(cleaned_df["cleaned_text"].tolist(), batch_size=32)
+    cleaned_df["emotion_label"] = [r["label"] for r in emotion_results]
+    cleaned_df["emotion_confidence"] = [r["confidence"] for r in emotion_results]
+
     # Rename review_id -> id for database schema
     reviews_to_save = cleaned_df.rename(columns={"review_id": "id"}).copy()
 
-    # 4. Aspect-based sentiment analysis on feature-mentioning clauses
-    _report(80, "Running aspect-based sentiment analysis...")
+    # 5. Aspect-based sentiment & emotion analysis on feature-mentioning clauses
+    _report(82, "Running aspect-based sentiment & emotion analysis...")
     clause_entries = extract_aspect_clauses(reviews_to_save.to_dict(orient="records"))
     if clause_entries:
         clause_texts = [c["sentence_text"] for c in clause_entries]
         clause_preds = hf_model.predict_batch(clause_texts, batch_size=32)
-        for entry, pred in zip(clause_entries, clause_preds):
+        clause_emotions = emotion_model.predict_batch(clause_texts, batch_size=32)
+        for entry, pred, emo in zip(clause_entries, clause_preds, clause_emotions):
             entry["sentiment_label"] = pred["label"]
             entry["sentiment_score"] = pred["signed_score"]
             entry["confidence"] = pred["confidence"]
+            entry["emotion_label"] = emo["label"]
         aspects_df = pd.DataFrame(clause_entries)
     else:
         aspects_df = pd.DataFrame(
@@ -408,13 +485,16 @@ def run_or_load_pipeline(
                 "sentiment_label",
                 "sentiment_score",
                 "confidence",
+                "emotion_label",
             ]
         )
 
     meta_to_save = {
         "dataset_sha256": dataset_hash,
+        "pipeline_schema_version": PIPELINE_SCHEMA_VERSION,
         "is_sample_data": str(clean_stats["is_sample_data"]),
         "hf_model_name": hf_model.model_name,
+        "emotion_model_name": emotion_model.model_name,
         "raw_count": str(clean_stats["raw_count"]),
         "cleaned_count": str(clean_stats["cleaned_count"]),
         "duplicates_removed": str(clean_stats["duplicates_removed"]),
@@ -484,9 +564,21 @@ def compute_feature_breakdown(
             pos_count = int((sub["sentiment_label"] == "positive").sum())
             neg_count = int((sub["sentiment_label"] == "negative").sum())
             neu_count = int((sub["sentiment_label"] == "neutral").sum())
+            if "emotion_label" in sub.columns:
+                emo_counts = sub["emotion_label"].value_counts().to_dict()
+                # Prefer non-neutral emotion if meaningful, otherwise top emotion
+                non_neu = {k: v for k, v in emo_counts.items() if k != "neutral"}
+                dominant_emotion = (
+                    max(non_neu, key=non_neu.get)
+                    if non_neu
+                    else max(emo_counts, key=emo_counts.get)
+                )
+            else:
+                dominant_emotion = "neutral"
         else:
             mean_signed = 0.0
             pos_count = neg_count = neu_count = 0
+            dominant_emotion = "neutral"
 
         breakdown[aspect] = {
             "aspect": aspect,
@@ -496,8 +588,32 @@ def compute_feature_breakdown(
             "positive_mentions": pos_count,
             "neutral_mentions": neu_count,
             "negative_mentions": neg_count,
+            "dominant_emotion": dominant_emotion,
         }
     return breakdown
+
+
+def compute_emotion_breakdown(
+    reviews_df: pd.DataFrame,
+    app_name: str,
+) -> list[dict[str, Any]]:
+    """Compute counts and percentages across all 7 emotions for a given app."""
+    app_df = reviews_df[reviews_df["app_name"].str.lower() == app_name.lower()]
+    total = int(len(app_df))
+    if total == 0 or "emotion_label" not in app_df.columns:
+        return [{"emotion": e, "count": 0, "pct": 0.0} for e in EMOTION_LABELS]
+
+    counts = app_df["emotion_label"].value_counts().to_dict()
+    result = [
+        {
+            "emotion": emo,
+            "count": int(counts.get(emo, 0)),
+            "pct": round(float(counts.get(emo, 0) / total * 100), 1),
+        }
+        for emo in EMOTION_LABELS
+    ]
+    result.sort(key=lambda x: x["count"], reverse=True)
+    return result
 
 
 def compute_ranking(
@@ -611,12 +727,11 @@ def extract_complaint_keywords(
 def analyze_single_review(text: str, db_path: Path = DB_PATH) -> dict[str, Any]:
     """
     Analyze any user-entered review on the Try-It page / `POST /analyze`.
-    Returns Hugging Face result, VADER baseline for comparison, preprocessing
-    tokens, and per-feature sentiment breakdown. Uses `live_analysis_cache` in
-    SQLite so repeated requests for identical text return immediately.
+    Returns Hugging Face result, Emotion Detection result, VADER baseline for
+    comparison, preprocessing tokens, and per-feature sentiment + emotion.
     """
     cleaned = " ".join(text.strip().split())
-    text_hash = hashlib.sha256(cleaned.encode("utf-8")).hexdigest()
+    text_hash = hashlib.sha256(f"v2:{cleaned}".encode("utf-8")).hexdigest()
 
     with get_connection(db_path) as conn:
         cached = conn.execute(
@@ -627,7 +742,9 @@ def analyze_single_review(text: str, db_path: Path = DB_PATH) -> dict[str, Any]:
             return json.loads(cached["payload_json"])
 
     hf_model = get_hf_model()
+    emotion_model = get_emotion_model()
     hf_pred = hf_model.predict_batch([cleaned])[0]
+    emo_pred = emotion_model.predict_batch([cleaned])[0]
     vader_pred = analyze_vader(cleaned)
     tokens = preprocess_text_steps(cleaned)["lemmatized"]
 
@@ -642,9 +759,11 @@ def analyze_single_review(text: str, db_path: Path = DB_PATH) -> dict[str, Any]:
     if aspect_hits:
         all_aspect_clauses = [c for clist in aspect_hits.values() for c in clist]
         clause_preds = hf_model.predict_batch(all_aspect_clauses)
+        clause_emos = emotion_model.predict_batch(all_aspect_clauses)
         idx = 0
         for aspect, clist in aspect_hits.items():
             preds_for_aspect = clause_preds[idx : idx + len(clist)]
+            emos_for_aspect = clause_emos[idx : idx + len(clist)]
             idx += len(clist)
             avg_score = float(np.mean([p["signed_score"] for p in preds_for_aspect]))
             avg_conf = float(np.mean([p["confidence"] for p in preds_for_aspect]))
@@ -660,6 +779,7 @@ def analyze_single_review(text: str, db_path: Path = DB_PATH) -> dict[str, Any]:
                     "sentiment": lbl,
                     "score": round(avg_score, 3),
                     "confidence": round(avg_conf, 3),
+                    "dominant_emotion": emos_for_aspect[0]["label"],
                     "matched_clauses": clist,
                 }
             )
@@ -668,9 +788,11 @@ def analyze_single_review(text: str, db_path: Path = DB_PATH) -> dict[str, Any]:
         "input_text": text,
         "cleaned_text": cleaned,
         "model_used": hf_model.model_name,
+        "emotion_model_used": emotion_model.model_name,
         "sentiment": hf_pred["label"],
         "confidence": hf_pred["confidence"],
         "signed_score": hf_pred["signed_score"],
+        "emotion": emo_pred,
         "vader": vader_pred,
         "models_agree": hf_pred["label"] == vader_pred["label"],
         "detected_features": detected_features,

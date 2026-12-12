@@ -18,7 +18,8 @@ AppSense is a beginner-friendly, full-stack NLP project that analyzes customer r
 - **NLP:**
   - Classical preprocessing: **NLTK** (tokenization, lowercasing, stop-word removal, WordNet lemmatization)
   - Baseline model: **VADER** (`vaderSentiment`)
-  - Main model: **Hugging Face Transformers** (`cardiffnlp/twitter-roberta-base-sentiment-latest`, with automatic fallback to `distilbert-base-uncased-finetuned-sst-2-english`)
+  - Main sentiment model: **Hugging Face Transformers** (`cardiffnlp/twitter-roberta-base-sentiment-latest`, with automatic fallback to `distilbert-base-uncased-finetuned-sst-2-english`)
+  - Emotion detection model: **Hugging Face** (`j-hartmann/emotion-english-distilroberta-base` across 7 emotions: `anger`, `disgust`, `fear`, `joy`, `neutral`, `sadness`, `surprise`)
 - **Data & Storage:** `pandas`, CSV files (no web scraping), **SQLite** (`data/appsense.db`)
 
 ---
@@ -133,7 +134,10 @@ Open `notebooks/appsense_pipeline.ipynb` in VS Code or Jupyter (`pip install jup
 - **VADER (Baseline):** A fast, rule-based dictionary method that looks up positive/negative words and adds scores for punctuation (`!`) and capitalization. It outputs a `compound` score from `-1` to `+1` (`>= 0.05` = positive, `<= -0.05` = negative, otherwise neutral).
 - **Hugging Face Transformer (Main Model):** Uses `cardiffnlp/twitter-roberta-base-sentiment-latest` (with `distilbert-base-uncased-finetuned-sst-2-english` as a fallback). Because Transformers read words in context rather than counting isolated keywords, they handle negation (*"not bad at all"*) and mixed sentences much better. Results are run in batches and cached in SQLite so the model never recomputes already-seen dataset reviews.
 
-### 3. Aspect-Based Sentiment Analysis
+### 3. Emotion Detection (`j-hartmann/emotion-english-distilroberta-base`)
+Beyond positive/neutral/negative polarity, AppSense predicts **7 fine-grained emotions** (`anger`, `disgust`, `fear`, `joy`, `neutral`, `sadness`, `surprise`) for every review and every feature clause—showing both an app-level emotion chart and the dominant emotion per feature (e.g., *"delivery: mostly anger"*).
+
+### 4. Aspect-Based Sentiment Analysis
 Overall review sentiment hides *why* users are happy or upset. A review like:
 > *"Food was great but delivery was late"*
 

@@ -54,13 +54,32 @@ export default function AppDetailPage({ selectedApp, allApps, onSelectApp }) {
   if (error) return <ErrorBanner error={error} onRetry={() => fetchDetail(activeApp)} />;
   if (!detail) return <EmptyState title="Select an app to inspect" />;
 
-  const { summary, features, monthly_trend, top_positive_reviews, top_negative_reviews, complaint_keywords } = detail;
+  const {
+    summary,
+    features,
+    emotion_breakdown = [],
+    monthly_trend,
+    top_positive_reviews,
+    top_negative_reviews,
+    complaint_keywords,
+  } = detail;
 
   const barData = features.map((f) => ({
     feature: f.aspect.replace(/\b\w/g, (c) => c.toUpperCase()),
     score: f.score_100,
     mentions: f.mentions,
+    dominant_emotion: f.dominant_emotion || "neutral",
   }));
+
+  const emotionColors = {
+    joy: "#10b981",
+    anger: "#ef4444",
+    sadness: "#3b82f6",
+    disgust: "#a855f7",
+    fear: "#f59e0b",
+    surprise: "#06b6d4",
+    neutral: "#94a3b8",
+  };
 
   return (
     <div className="space-y-6">
@@ -144,7 +163,7 @@ export default function AppDetailPage({ selectedApp, allApps, onSelectApp }) {
                 <ReferenceLine y={0} stroke="#64748b" />
                 <Tooltip
                   formatter={(value, _name, props) => [
-                    `${value > 0 ? "+" : ""}${value} (${props.payload.mentions} mentions)`,
+                    `${value > 0 ? "+" : ""}${value} (${props.payload.mentions} mentions · mostly ${props.payload.dominant_emotion})`,
                     "Score",
                   ]}
                 />
@@ -155,6 +174,19 @@ export default function AppDetailPage({ selectedApp, allApps, onSelectApp }) {
                 </Bar>
               </BarChart>
             </ResponsiveContainer>
+          </div>
+          <div className="mt-3 flex flex-wrap gap-1.5 border-t border-slate-100 pt-3">
+            {features.map((f) => (
+              <span
+                key={f.aspect}
+                className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] text-slate-700"
+              >
+                <strong className="capitalize">{f.aspect}:</strong> mostly{" "}
+                <span className="font-semibold capitalize text-indigo-700">
+                  {f.dominant_emotion || "neutral"}
+                </span>
+              </span>
+            ))}
           </div>
         </div>
 
@@ -199,6 +231,35 @@ export default function AppDetailPage({ selectedApp, allApps, onSelectApp }) {
           )}
         </div>
       </div>
+
+      {/* Emotion Breakdown Chart */}
+      {emotion_breakdown.length > 0 && (
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <h2 className="text-base font-bold text-slate-900">
+            Emotion Detection Breakdown (7 Emotions)
+          </h2>
+          <p className="mb-4 text-xs text-slate-500">
+            Detected via <code>j-hartmann/emotion-english-distilroberta-base</code> across {summary.total_reviews} reviews.
+          </p>
+          <div className="h-64 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={emotion_breakdown} margin={{ top: 5, right: 15, left: 0, bottom: 5 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                <XAxis dataKey="emotion" tick={{ fontSize: 11 }} />
+                <YAxis unit="%" tick={{ fontSize: 11 }} />
+                <Tooltip
+                  formatter={(val, _name, props) => [`${val}% (${props.payload.count} reviews)`, "Share"]}
+                />
+                <Bar dataKey="pct" radius={[6, 6, 0, 0]}>
+                  {emotion_breakdown.map((entry) => (
+                    <Cell key={entry.emotion} fill={emotionColors[entry.emotion] || "#6366f1"} />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      )}
 
       {/* Complaint Keywords */}
       <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">

@@ -111,11 +111,11 @@ export default function TryItPage() {
       {result && (
         <div className="space-y-5">
           {/* Model comparison row */}
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             <div className="rounded-2xl border border-indigo-200 bg-white p-5 shadow-sm">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold uppercase tracking-wider text-indigo-600">
-                  Hugging Face (Main Model)
+                  Hugging Face (Main)
                 </span>
                 <SentimentPill label={result.sentiment} />
               </div>
@@ -136,6 +136,28 @@ export default function TryItPage() {
               </div>
               <p className="mt-2 text-[11px] text-slate-500">Model: {result.model_used}</p>
             </div>
+
+            {result.emotion && (
+              <div className="rounded-2xl border border-purple-200 bg-white p-5 shadow-sm">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold uppercase tracking-wider text-purple-600">
+                    Emotion Detection
+                  </span>
+                  <span className="rounded-full border border-purple-200 bg-purple-50 px-2.5 py-0.5 text-xs font-semibold capitalize text-purple-800">
+                    {result.emotion.label}
+                  </span>
+                </div>
+                <div className="mt-3">
+                  <div className="text-xs text-slate-500">Top Emotion Confidence</div>
+                  <div className="text-2xl font-extrabold text-slate-900">
+                    {(result.emotion.confidence * 100).toFixed(1)}%
+                  </div>
+                </div>
+                <p className="mt-2 text-[11px] text-slate-500">
+                  Model: {result.emotion_model_used}
+                </p>
+              </div>
+            )}
 
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
               <div className="flex items-center justify-between">
@@ -190,11 +212,18 @@ export default function TryItPage() {
                     key={feat.feature}
                     className="rounded-xl border border-slate-200 bg-slate-50 p-3.5"
                   >
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between gap-2">
                       <span className="text-sm font-bold capitalize text-slate-900">
                         {feat.feature}
                       </span>
-                      <SentimentPill label={feat.sentiment} />
+                      <div className="flex items-center gap-1.5">
+                        {feat.dominant_emotion && (
+                          <span className="rounded-full bg-purple-100 px-2 py-0.5 text-[11px] font-medium capitalize text-purple-800">
+                            {feat.dominant_emotion}
+                          </span>
+                        )}
+                        <SentimentPill label={feat.sentiment} />
+                      </div>
                     </div>
                     <p className="mt-1.5 text-xs text-slate-600">
                       Clause: <em>“{feat.matched_clauses.join(" / ")}”</em>
