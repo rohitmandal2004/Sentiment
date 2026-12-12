@@ -7,13 +7,14 @@ import {
   Legend,
   Line,
   LineChart,
+  ReferenceDot,
   ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from "recharts";
-import { ThumbsDown, ThumbsUp } from "lucide-react";
+import { AlertTriangle, ThumbsDown, ThumbsUp } from "lucide-react";
 import { api } from "../api/client";
 import {
   EmptyState,
@@ -61,6 +62,7 @@ export default function AppDetailPage({ selectedApp, allApps, onSelectApp }) {
     features,
     emotion_breakdown = [],
     monthly_trend,
+    spike_alerts = { mean_negative_pct: 0, std_negative_pct: 0, threshold_pct: 0, alerts: [] },
     top_positive_reviews,
     top_negative_reviews,
     complaint_keywords,
@@ -228,10 +230,67 @@ export default function AppDetailPage({ selectedApp, allApps, onSelectApp }) {
                     strokeWidth={2.5}
                     dot={{ r: 3 }}
                   />
+                  {spike_alerts.threshold_pct > 0 && (
+                    <ReferenceLine
+                      y={spike_alerts.threshold_pct}
+                      stroke="#dc2626"
+                      strokeDasharray="4 4"
+                    />
+                  )}
+                  {(spike_alerts.alerts || []).map((alert) => (
+                    <ReferenceDot
+                      key={alert.month}
+                      x={alert.month}
+                      y={alert.negative_pct}
+                      r={7}
+                      fill="#dc2626"
+                      stroke="#ffffff"
+                      strokeWidth={2}
+                    />
+                  ))}
                 </LineChart>
               </ResponsiveContainer>
             </div>
           )}
+
+          {/* Spike Alert Summary */}
+          <div className="mt-3 border-t border-slate-100 pt-3">
+            {spike_alerts.alerts && spike_alerts.alerts.length > 0 ? (
+              <div className="space-y-2">
+                {spike_alerts.alerts.map((alert) => (
+                  <div
+                    key={alert.month}
+                    className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-900"
+                  >
+                    <div className="flex items-center gap-1.5 font-bold">
+                      <AlertTriangle className="h-4 w-4 text-rose-600 shrink-0" />
+                      Spike Alert in {alert.month}: {alert.negative_pct}% negative (+
+                      {alert.delta_above_avg}% above {spike_alerts.mean_negative_pct}% avg,
+                      threshold {spike_alerts.threshold_pct}%)
+                    </div>
+                    {alert.top_complaint_words && alert.top_complaint_words.length > 0 && (
+                      <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                        <span className="font-semibold">Top complaint words:</span>
+                        {alert.top_complaint_words.map((w) => (
+                          <span
+                            key={w.word}
+                            className="rounded bg-white px-2 py-0.5 text-[11px] font-medium text-rose-800 border border-rose-200"
+                          >
+                            {w.word} ({w.count})
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-xs text-slate-500">
+                No abnormal negative spike detected (alert threshold: &gt;{" "}
+                {spike_alerts.threshold_pct}% = mean + 1.5&sigma;).
+              </p>
+            )}
+          </div>
         </div>
       </div>
 

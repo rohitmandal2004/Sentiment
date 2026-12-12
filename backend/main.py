@@ -44,6 +44,7 @@ from backend.nlp_pipeline import (
     compute_app_summaries,
     compute_emotion_breakdown,
     compute_feature_breakdown,
+    compute_monthly_trend_with_spikes,
     compute_ranking,
     extract_complaint_keywords,
     extract_complaint_topics,
@@ -204,21 +205,9 @@ def app_detail(name: str) -> dict[str, Any]:
     features_dict = compute_feature_breakdown(canonical_name, state.aspects_df)
     features_list = [features_dict[a] for a in ASPECT_ORDER]
 
-    # Monthly sentiment trend
-    app_reviews["month"] = app_reviews["date"].str.slice(0, 7)
-    monthly_trend: list[dict[str, Any]] = []
-    for month, grp in app_reviews.groupby("month"):
-        monthly_trend.append(
-            {
-                "month": month,
-                "review_count": int(len(grp)),
-                "positive_pct": round(float((grp["hf_label"] == "positive").mean() * 100), 1),
-                "neutral_pct": round(float((grp["hf_label"] == "neutral").mean() * 100), 1),
-                "negative_pct": round(float((grp["hf_label"] == "negative").mean() * 100), 1),
-                "avg_sentiment_score": round(float(grp["hf_signed_score"].mean()), 3),
-            }
-        )
-    monthly_trend.sort(key=lambda x: x["month"])
+    monthly_trend, spike_summary = compute_monthly_trend_with_spikes(
+        state.reviews_df, canonical_name
+    )
 
     # Top 5 positive & top 5 negative reviews (using original_text for display)
     def _serialize_review(row: pd.Series) -> dict[str, Any]:
@@ -254,6 +243,7 @@ def app_detail(name: str) -> dict[str, Any]:
         "features": features_list,
         "emotion_breakdown": emotion_breakdown,
         "monthly_trend": monthly_trend,
+        "spike_alerts": spike_summary,
         "top_positive_reviews": top_positive,
         "top_negative_reviews": top_negative,
         "complaint_keywords": complaint_keywords,

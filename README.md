@@ -150,6 +150,9 @@ Each of the 5 features (**delivery**, **food quality**, **app experience**, **cu
 ### 5. Complaint Topic Finder (TF-IDF + KMeans)
 For negative reviews only, AppSense converts cleaned tokens into **TF-IDF** vectors and groups complaints into themes using **KMeans** clustering. Each theme displays a short keyword label, review count, and 3 example reviews—and clicking a theme shows every complaint inside that cluster.
 
+### 6. Sentiment Spike Alerts
+AppSense calculates the monthly negative-review percentage for each app and flags any month that exceeds `mean + 1.5 × standard deviation` as a **Spike Alert**. Flagged months are highlighted on the trend chart with red markers along with the top complaint words from that month.
+
 ### 4. Final Ranking Formula
 Each app receives a score from `-100` to `+100`:
 

@@ -831,6 +831,77 @@ def extract_complaint_topics(
     return topics
 
 
+def compute_monthly_trend_with_spikes(
+    reviews_df: pd.DataFrame,
+    app_name: str,
+    std_multiplier: float = 1.5,
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """
+    Compute monthly sentiment trend per app and flag sentiment spike alerts
+    where negative_pct > mean + 1.5 * std across months.
+    For each flagged month, extract top complaint words in that month.
+    """
+    app_reviews = reviews_df[reviews_df["app_name"].str.lower() == app_name.lower()].copy()
+    if len(app_reviews) == 0:
+        return [], {"mean_negative_pct": 0.0, "std_negative_pct": 0.0, "threshold_pct": 0.0, "alerts": []}
+
+    app_reviews["month"] = app_reviews["date"].str.slice(0, 7)
+    app_lower = app_name.lower()
+
+    trend: list[dict[str, Any]] = []
+    for month, grp in app_reviews.groupby("month"):
+        trend.append(
+            {
+                "month": month,
+                "review_count": int(len(grp)),
+                "positive_pct": round(float((grp["hf_label"] == "positive").mean() * 100), 1),
+                "neutral_pct": round(float((grp["hf_label"] == "neutral").mean() * 100), 1),
+                "negative_pct": round(float((grp["hf_label"] == "negative").mean() * 100), 1),
+                "avg_sentiment_score": round(float(grp["hf_signed_score"].mean()), 3),
+                "is_spike": False,
+            }
+        )
+    trend.sort(key=lambda x: x["month"])
+
+    neg_series = [m["negative_pct"] for m in trend]
+    mean_neg = float(np.mean(neg_series))
+    std_neg = float(np.std(neg_series, ddof=0))
+    threshold = mean_neg + std_multiplier * std_neg
+
+    alerts: list[dict[str, Any]] = []
+    if len(trend) >= 3 and std_neg > 0:
+        for entry in trend:
+            if entry["negative_pct"] > threshold:
+                entry["is_spike"] = True
+                month_neg = app_reviews[
+                    (app_reviews["month"] == entry["month"])
+                    & (app_reviews["hf_label"] == "negative")
+                ]
+                counter: Counter[str] = Counter()
+                for tok_str in month_neg["preprocessed_tokens"].tolist():
+                    for tok in str(tok_str).split():
+                        if len(tok) > 2 and tok != app_lower and tok not in COMPLAINT_STOP_EXTRAS:
+                            counter[tok] += 1
+                top_words = [{"word": w, "count": c} for w, c in counter.most_common(6)]
+                alerts.append(
+                    {
+                        "month": entry["month"],
+                        "negative_pct": entry["negative_pct"],
+                        "review_count": entry["review_count"],
+                        "delta_above_avg": round(entry["negative_pct"] - mean_neg, 1),
+                        "top_complaint_words": top_words,
+                    }
+                )
+
+    spike_meta = {
+        "mean_negative_pct": round(mean_neg, 1),
+        "std_negative_pct": round(std_neg, 1),
+        "threshold_pct": round(threshold, 1),
+        "alerts": alerts,
+    }
+    return trend, spike_meta
+
+
 def analyze_single_review(text: str, db_path: Path = DB_PATH) -> dict[str, Any]:
     """
     Analyze any user-entered review on the Try-It page / `POST /analyze`.
