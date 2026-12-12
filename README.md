@@ -78,11 +78,11 @@ Sentiment/
 
 AppSense uses a **mobile-first** Tailwind CSS layout (`hidden`, `flex`, `md:`, `lg:`—zero JavaScript viewport listeners) driven by a single shared route array in `frontend/src/config/navigation.js` and `react-router-dom`:
 
-| Breakpoint | Screen Width | Top Header (`TopNav`) | Floating Glassmorphism Bottom Dock (`BottomNav`) | Page Layouts |
+| Breakpoint | Screen Width | Top Header / Hero Nav (`TopNav`) | Mobile Bottom Dock (`BottomNav`) | Page Layouts |
 | :--- | :--- | :--- | :--- | :--- |
-| **Mobile** | `< 768px` | AppSense logo & title only (clean top edge) | 5 items (`Home`, `Ranking`, `Compare`, `Try it`, `More`) with `≥44×44px` tap targets, safe-area padding (`env(safe-area-inset-bottom)`), and `MoreSheet` popup | 1-col cards, stacked ranking cards, tabbed App Detail sections, `240–260px` charts, `pb-28` dock clearance |
-| **Tablet** | `768px – 1023px` (`md:`) | Logo left + quality filter & CSV/PDF export right | 4 primary links (`Home`, `Ranking`, `Compare`, `Try it`) + `More` popup trigger | 2-col Overview grid, full Ranking table, 2-col App Detail charts, side-by-side Compare |
-| **Laptop / Desktop** | `≥ 1024px` (`lg:`) | Logo left + quality filter & CSV/PDF export right | All 8 pages visible in one centered floating glassmorphism pill dock | 3-col Overview with top summary strip, 8/4-col App Detail split, 2-col Try-It split |
+| **Mobile** | `< 768px` | AppSense logo & title only (clean top edge) | Floating glassmorphism dock with 5 items (`Home`, `Ranking`, `Compare`, `Try it`, `More`), `≥44×44px` tap targets, safe-area padding, and `MoreSheet` popup | 1-col cards, stacked ranking cards, tabbed App Detail sections, `240–260px` charts, `pb-28` dock clearance |
+| **Tablet** | `768px – 1023px` (`md:`) | Logo + tools + centered top hero glassmorphism pill (4 primary links + `More` popup) | Hidden (`md:hidden`) | 2-col Overview grid, full Ranking table, 2-col App Detail charts, side-by-side Compare |
+| **Laptop / Desktop** | `≥ 1024px` (`lg:`) | Logo + tools + centered top hero glassmorphism pill with all 8 pages visible | Hidden (`md:hidden`) | 3-col Overview with top summary strip, 8/4-col App Detail split, 2-col Try-It split |
 
 ---
 

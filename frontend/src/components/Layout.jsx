@@ -26,13 +26,15 @@ export default function Layout({
         excludeLowQuality={excludeLowQuality}
         onToggleLowQuality={onToggleLowQuality}
         lowQualityCount={lowQualityCount}
+        moreOpen={moreOpen}
+        onToggleMore={() => setMoreOpen((prev) => !prev)}
       />
 
       <SampleDataBanner isSample={isSampleData} />
 
       <PageContainer routeKey={location.pathname}>{children}</PageContainer>
 
-      <footer className="border-t border-stone-200/80 bg-white/80 px-4 pt-5 pb-28 text-center text-xs text-stone-500">
+      <footer className="border-t border-stone-200/80 bg-white/80 px-4 pt-5 pb-28 md:pb-6 text-center text-xs text-stone-500">
         AppSense · NLP College Project · VADER + Hugging Face RoBERTa + DistilRoBERTa Emotions + Aspect Analysis
       </footer>
 

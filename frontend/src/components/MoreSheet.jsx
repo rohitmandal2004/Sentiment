@@ -28,11 +28,11 @@ export default function MoreSheet({
         className="fixed inset-0 bg-stone-900/25 backdrop-blur-[2px] transition-opacity duration-150"
       />
 
-      {/* Glassmorphic floating sheet positioned just above the bottom dock */}
+      {/* Glassmorphic floating sheet: bottom-anchored on Mobile, top-anchored under hero nav on Tablet */}
       <div
         role="dialog"
         aria-label="More navigation and tools"
-        className="fixed bottom-24 left-3 right-3 mx-auto max-w-md rounded-2xl border border-white/80 bg-white/85 p-4 backdrop-blur-xl shadow-[0_18px_48px_-12px_rgba(15,118,110,0.28),inset_0_1px_0_rgba(255,255,255,0.95)] animate-fade-in"
+        className="fixed bottom-24 left-3 right-3 md:bottom-auto md:top-32 mx-auto max-w-md rounded-2xl border border-white/80 bg-white/85 p-4 backdrop-blur-xl shadow-[0_18px_48px_-12px_rgba(15,118,110,0.28),inset_0_1px_0_rgba(255,255,255,0.95)] animate-fade-in"
       >
         <div className="mb-3 flex items-center justify-between">
           <span className="text-xs font-bold uppercase tracking-wider text-stone-500">
