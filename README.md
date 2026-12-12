@@ -147,6 +147,9 @@ gets split at sentence boundaries and contrast words (`but`, `however`, `althoug
 
 Each of the 5 features (**delivery**, **food quality**, **app experience**, **customer support**, **price**) has its own keyword list, and scores are aggregated per app per feature.
 
+### 5. Complaint Topic Finder (TF-IDF + KMeans)
+For negative reviews only, AppSense converts cleaned tokens into **TF-IDF** vectors and groups complaints into themes using **KMeans** clustering. Each theme displays a short keyword label, review count, and 3 example reviews—and clicking a theme shows every complaint inside that cluster.
+
 ### 4. Final Ranking Formula
 Each app receives a score from `-100` to `+100`:
 

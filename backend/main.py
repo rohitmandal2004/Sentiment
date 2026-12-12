@@ -46,6 +46,7 @@ from backend.nlp_pipeline import (
     compute_feature_breakdown,
     compute_ranking,
     extract_complaint_keywords,
+    extract_complaint_topics,
     run_or_load_pipeline,
 )
 
@@ -243,6 +244,7 @@ def app_detail(name: str) -> dict[str, Any]:
     top_negative = [_serialize_review(r) for _, r in neg_subset.head(5).iterrows()]
 
     complaint_keywords = extract_complaint_keywords(state.reviews_df, canonical_name, top_n=12)
+    complaint_topics = extract_complaint_topics(state.reviews_df, canonical_name, max_topics=4)
     emotion_breakdown = compute_emotion_breakdown(state.reviews_df, canonical_name)
 
     return {
@@ -255,6 +257,7 @@ def app_detail(name: str) -> dict[str, Any]:
         "top_positive_reviews": top_positive,
         "top_negative_reviews": top_negative,
         "complaint_keywords": complaint_keywords,
+        "complaint_topics": complaint_topics,
     }
 
 

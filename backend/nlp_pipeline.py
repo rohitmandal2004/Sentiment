@@ -24,6 +24,8 @@ import pandas as pd
 import torch
 from nltk.corpus import stopwords
 from nltk.stem import WordNetLemmatizer
+from sklearn.cluster import KMeans
+from sklearn.feature_extraction.text import TfidfVectorizer
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
 from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer
 
@@ -722,6 +724,111 @@ def extract_complaint_keywords(
             if len(tok) > 2 and tok not in COMPLAINT_STOP_EXTRAS:
                 counter[tok] += 1
     return [{"word": w, "count": c} for w, c in counter.most_common(top_n)]
+
+
+def extract_complaint_topics(
+    reviews_df: pd.DataFrame,
+    app_name: str,
+    max_topics: int = 4,
+) -> list[dict[str, Any]]:
+    """
+    Cluster negative reviews for an app into complaint themes using
+    TF-IDF + KMeans. Each theme returns a readable short label, top keywords,
+    review count, 3 example reviews, and the full list of reviews in that cluster.
+    """
+    neg_rows = reviews_df[
+        (reviews_df["app_name"].str.lower() == app_name.lower())
+        & (reviews_df["hf_label"] == "negative")
+    ].copy()
+
+    if len(neg_rows) == 0:
+        return []
+
+    def _serialize(row: pd.Series) -> dict[str, Any]:
+        return {
+            "id": int(row["id"]),
+            "text": row["original_text"],
+            "rating": int(row["rating"]),
+            "date": row["date"],
+            "emotion_label": str(row.get("emotion_label", "neutral")),
+        }
+
+    # If very few negative reviews exist, group them into one theme cleanly
+    if len(neg_rows) < 4:
+        all_revs = [_serialize(r) for _, r in neg_rows.iterrows()]
+        return [
+            {
+                "topic_id": 0,
+                "label": "General Complaints",
+                "keywords": [k["word"] for k in extract_complaint_keywords(reviews_df, app_name, top_n=4)],
+                "review_count": len(all_revs),
+                "example_reviews": all_revs[:3],
+                "all_reviews": all_revs,
+            }
+        ]
+
+    # Filter generic filler words from preprocessed tokens before clustering
+    app_lower = app_name.lower()
+    docs = [
+        " ".join(
+            w for w in str(tok_str).split()
+            if w != app_lower and w not in COMPLAINT_STOP_EXTRAS and len(w) > 2
+        )
+        for tok_str in neg_rows["preprocessed_tokens"].tolist()
+    ]
+    # Fallback to cleaned_text if any document became empty after stopword filtering
+    docs = [d if d.strip() else str(c).lower() for d, c in zip(docs, neg_rows["cleaned_text"].tolist())]
+
+    n_clusters = min(max_topics, max(2, len(neg_rows) // 8))
+    vectorizer = TfidfVectorizer(max_features=300, ngram_range=(1, 2))
+    tfidf_matrix = vectorizer.fit_transform(docs)
+    feature_names = vectorizer.get_feature_names_out()
+
+    if tfidf_matrix.shape[1] < 2 or n_clusters >= tfidf_matrix.shape[0]:
+        all_revs = [_serialize(r) for _, r in neg_rows.iterrows()]
+        return [
+            {
+                "topic_id": 0,
+                "label": "General Complaints",
+                "keywords": list(feature_names[:4]),
+                "review_count": len(all_revs),
+                "example_reviews": all_revs[:3],
+                "all_reviews": all_revs,
+            }
+        ]
+
+    kmeans = KMeans(n_clusters=n_clusters, random_state=42, n_init=10)
+    neg_rows["cluster"] = kmeans.fit_predict(tfidf_matrix)
+
+    topics: list[dict[str, Any]] = []
+    centroids = kmeans.cluster_centers_
+    for cluster_id in range(n_clusters):
+        cluster_df = neg_rows[neg_rows["cluster"] == cluster_id]
+        if len(cluster_df) == 0:
+            continue
+        top_indices = centroids[cluster_id].argsort()[::-1][:4]
+        top_words = [str(feature_names[i]) for i in top_indices if centroids[cluster_id][i] > 0]
+        if not top_words:
+            top_words = ["service", "issue"]
+
+        # Readable 2-3 keyword theme label (e.g., "Crash & Payment / Bug")
+        label_words = [w.title() for w in top_words[:3]]
+        theme_label = " · ".join(label_words)
+
+        all_revs = [_serialize(r) for _, r in cluster_df.iterrows()]
+        topics.append(
+            {
+                "topic_id": int(cluster_id),
+                "label": theme_label,
+                "keywords": top_words,
+                "review_count": len(all_revs),
+                "example_reviews": all_revs[:3],
+                "all_reviews": all_revs,
+            }
+        )
+
+    topics.sort(key=lambda t: t["review_count"], reverse=True)
+    return topics
 
 
 def analyze_single_review(text: str, db_path: Path = DB_PATH) -> dict[str, Any]:

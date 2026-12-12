@@ -29,6 +29,7 @@ export default function AppDetailPage({ selectedApp, allApps, onSelectApp }) {
   const [detail, setDetail] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [selectedTopic, setSelectedTopic] = useState(null);
 
   const activeApp = selectedApp || (allApps && allApps[0]) || "Swiggy";
 
@@ -36,6 +37,7 @@ export default function AppDetailPage({ selectedApp, allApps, onSelectApp }) {
     if (!appName) return;
     setLoading(true);
     setError("");
+    setSelectedTopic(null);
     try {
       const res = await api.getAppDetail(appName);
       setDetail(res);
@@ -62,6 +64,7 @@ export default function AppDetailPage({ selectedApp, allApps, onSelectApp }) {
     top_positive_reviews,
     top_negative_reviews,
     complaint_keywords,
+    complaint_topics = [],
   } = detail;
 
   const barData = features.map((f) => ({
@@ -285,6 +288,83 @@ export default function AppDetailPage({ selectedApp, allApps, onSelectApp }) {
           </div>
         )}
       </div>
+
+      {/* Complaint Topics (TF-IDF + KMeans) */}
+      {complaint_topics.length > 0 && (
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
+          <div>
+            <h2 className="text-base font-bold text-slate-900">
+              Complaint Themes (TF-IDF + KMeans Clustering)
+            </h2>
+            <p className="text-xs text-slate-500">
+              Click any theme to view all negative reviews grouped into that complaint cluster.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            {complaint_topics.map((topic) => {
+              const active = selectedTopic?.topic_id === topic.topic_id;
+              return (
+                <button
+                  type="button"
+                  key={topic.topic_id}
+                  onClick={() => setSelectedTopic(active ? null : topic)}
+                  className={`text-left rounded-xl border p-4 transition ${
+                    active
+                      ? "border-indigo-500 bg-indigo-50/70 ring-2 ring-indigo-200"
+                      : "border-slate-200 bg-slate-50 hover:border-indigo-300"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-sm font-bold text-slate-900">{topic.label}</h3>
+                    <span className="rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-semibold text-rose-800">
+                      {topic.review_count} reviews
+                    </span>
+                  </div>
+                  <div className="mt-2 space-y-1.5">
+                    {topic.example_reviews.map((ex) => (
+                      <p key={ex.id} className="text-xs text-slate-600 line-clamp-2">
+                        • {ex.text}
+                      </p>
+                    ))}
+                  </div>
+                  <div className="mt-2 text-[11px] font-semibold text-indigo-700">
+                    {active ? "Click to collapse full list" : "Click to see all reviews in this theme →"}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          {selectedTopic && (
+            <div className="rounded-xl border border-indigo-200 bg-indigo-50/40 p-4 space-y-2.5">
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-bold text-indigo-950">
+                  All {selectedTopic.review_count} reviews in “{selectedTopic.label}”
+                </h3>
+                <button
+                  onClick={() => setSelectedTopic(null)}
+                  className="text-xs font-semibold text-indigo-700 hover:underline"
+                >
+                  Close
+                </button>
+              </div>
+              <div className="max-h-72 space-y-2 overflow-y-auto pr-1">
+                {selectedTopic.all_reviews.map((rev) => (
+                  <div key={rev.id} className="rounded-lg border border-indigo-100 bg-white p-3 text-xs text-slate-800">
+                    <p>{rev.text}</p>
+                    <div className="mt-1 flex gap-3 text-[11px] text-slate-500">
+                      <span>Date: {rev.date}</span>
+                      <span>Rating: {rev.rating}★</span>
+                      <span className="capitalize">Emotion: {rev.emotion_label}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Top 5 Positive & Top 5 Negative Reviews */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
