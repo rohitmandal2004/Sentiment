@@ -139,21 +139,14 @@ export default function TopNav({
         <div className="flex items-center justify-between gap-4">
           <Link
             to="/"
-            className="group flex items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E00000]"
+            aria-label="AppSense Home"
+            className="group flex items-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E00000]"
           >
             <img
               src="/appsense-logo.png"
-              alt="AppSense Food Delivery Sentiment Analysis logo"
+              alt="SpiceMeter Sentiment Analysis logo"
               className="smooth-btn h-16 md:h-20 w-auto shrink-0 object-contain transition-transform duration-200 group-hover:scale-[1.03] group-active:scale-95"
             />
-            <div>
-              <div className="text-lg font-extrabold tracking-tight text-stone-900 leading-tight font-serif">
-                AppSense
-              </div>
-              <div className="hidden text-[11px] font-medium text-stone-700 sm:block">
-                Food Delivery NLP &amp; Aspect Intelligence
-              </div>
-            </div>
           </Link>
 
           {/* Tablet & Laptop utilities (hidden on mobile; mobile uses MoreSheet) */}

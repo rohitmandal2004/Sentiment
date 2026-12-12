@@ -10,24 +10,17 @@ export default function LandingHeader() {
     <header className="sticky top-0 z-40 border-b border-[#FFA97B]/50 bg-[#FFECCB]/85 backdrop-blur-md">
       <div className="mx-auto max-w-[1200px] px-4 py-3 md:px-6">
         <div className="flex items-center justify-between gap-4">
-          {/* Logo & Brand Name */}
+          {/* Logo */}
           <a
             href="#top"
-            className="group flex items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E00000]"
+            aria-label="AppSense Home"
+            className="group flex items-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E00000]"
           >
             <img
               src="/appsense-logo.png"
-              alt="AppSense SpiceMeter Sentiment Analysis logo"
+              alt="SpiceMeter Sentiment Analysis logo"
               className="h-14 md:h-16 w-auto shrink-0 object-contain transition-transform duration-200 group-hover:scale-[1.03]"
             />
-            <div>
-              <div className="font-serif text-lg font-extrabold tracking-tight text-stone-900 leading-tight">
-                AppSense
-              </div>
-              <div className="hidden text-[11px] font-medium text-stone-700 sm:block">
-                Food Delivery Sentiment &amp; NLP
-              </div>
-            </div>
           </a>
 
           {/* Tablet & Desktop Anchor Links + Get Started */}
