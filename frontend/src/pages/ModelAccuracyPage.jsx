@@ -57,6 +57,7 @@ function ConfusionMatrixTable({ title, matrix, labels }) {
 
 export default function ModelAccuracyPage() {
   const [data, setData] = useState(null);
+  const [mismatchData, setMismatchData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [modelFilter, setModelFilter] = useState("all");
@@ -66,8 +67,12 @@ export default function ModelAccuracyPage() {
     setLoading(true);
     setError("");
     try {
-      const res = await api.getModelEvaluation(refresh);
+      const [res, mm] = await Promise.all([
+        api.getModelEvaluation(refresh),
+        api.getMismatches(),
+      ]);
       setData(res);
+      setMismatchData(mm);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -336,6 +341,67 @@ export default function ModelAccuracyPage() {
           </div>
         )}
       </div>
+
+      {/* Rating vs Text Mismatch Table */}
+      {mismatchData && (
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
+          <div className="flex flex-col justify-between gap-3 md:flex-row md:items-center">
+            <div>
+              <h2 className="text-base font-bold text-slate-900">
+                Suspicious or Mislabeled Reviews (Rating vs Text Mismatch)
+              </h2>
+              <p className="text-xs text-slate-600">{mismatchData.reliability_summary}</p>
+            </div>
+            <div className="flex flex-wrap gap-2 shrink-0 text-xs">
+              <span className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 font-semibold text-slate-700">
+                Exact Agreement: {mismatchData.exact_agreement_pct}%
+              </span>
+              <span className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 font-semibold text-rose-800">
+                Strong Disagreements: {mismatchData.strong_mismatch_count} ({mismatchData.strong_mismatch_pct}%)
+              </span>
+            </div>
+          </div>
+
+          {mismatchData.mismatches.length === 0 ? (
+            <p className="text-xs text-slate-500">
+              No strong rating-vs-text mismatches found in this dataset.
+            </p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="border-b border-slate-200 text-slate-500 uppercase">
+                    <th className="py-2 pr-3">App</th>
+                    <th className="py-2 px-2">Star Rating</th>
+                    <th className="py-2 px-2">Predicted Sentiment</th>
+                    <th className="py-2 px-2">Mismatch Type</th>
+                    <th className="py-2 pl-2">Review Text</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {mismatchData.mismatches.slice(0, 20).map((m) => (
+                    <tr key={m.id}>
+                      <td className="py-2.5 pr-3 font-semibold text-slate-800 whitespace-nowrap">
+                        {m.app_name}
+                      </td>
+                      <td className="py-2.5 px-2 font-bold text-amber-700 whitespace-nowrap">
+                        {m.rating} ★
+                      </td>
+                      <td className="py-2.5 px-2 whitespace-nowrap">
+                        <SentimentPill label={m.predicted_sentiment} />
+                      </td>
+                      <td className="py-2.5 px-2 whitespace-nowrap text-rose-700 font-medium">
+                        {m.mismatch_type}
+                      </td>
+                      <td className="py-2.5 pl-2 text-slate-700">{m.text}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

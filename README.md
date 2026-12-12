@@ -156,6 +156,9 @@ AppSense calculates the monthly negative-review percentage for each app and flag
 ### 7. Hinglish / Hindi Support
 AppSense detects Hinglish and Hindi reviews using a Romanized-Hindi keyword heuristic, Devanagari script detection, and the `langdetect` library. Detected Hinglish reviews are scored with the multilingual Transformer `cardiffnlp/twitter-xlm-roberta-base-sentiment`, and the **Model Accuracy** page includes a direct English vs. Hinglish accuracy comparison table showing how English-only models degrade on code-mixed Hinglish text.
 
+### 8. Rating vs. Text Mismatch Detector
+AppSense finds reviews where the numeric star rating strongly contradicts the predicted review sentiment (e.g., 4–5 stars with negative text, or 1–2 stars with positive text), lists them in a **Suspicious or Mislabeled Reviews** table on the Model Accuracy page, and computes exact agreement vs. mismatch percentages to quantify how noisy star ratings are as labels.
+
 ### 4. Final Ranking Formula
 Each app receives a score from `-100` to `+100`:
 

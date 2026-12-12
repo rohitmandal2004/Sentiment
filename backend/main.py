@@ -46,6 +46,7 @@ from backend.nlp_pipeline import (
     compute_feature_breakdown,
     compute_monthly_trend_with_spikes,
     compute_ranking,
+    compute_rating_mismatches,
     extract_complaint_keywords,
     extract_complaint_topics,
     run_or_load_pipeline,
@@ -370,6 +371,16 @@ def get_model_evaluation(refresh: bool = False) -> dict[str, Any]:
         "hf_model_name": state.meta.get("hf_model_name", ""),
         **state.eval_cache,
     }
+
+
+@app.get("/mismatches")
+def get_rating_mismatches(limit: int = Query(default=50, ge=1, le=200)) -> dict[str, Any]:
+    """
+    Return reviews where star ratings strongly disagree with predicted sentiment
+    (5/4 stars with negative text or 1/2 stars with positive text) + reliability stats.
+    """
+    _ensure_loaded()
+    return compute_rating_mismatches(state.reviews_df, limit=limit)
 
 
 # ---------------------------------------------------------------------------

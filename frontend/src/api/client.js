@@ -44,6 +44,7 @@ export const api = {
   },
   getModelEvaluation: (refresh = false) =>
     request(`/model-evaluation${refresh ? "?refresh=true" : ""}`),
+  getMismatches: () => request("/mismatches"),
   analyzeReview: (reviewText) =>
     request("/analyze", {
       method: "POST",

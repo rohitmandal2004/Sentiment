@@ -972,6 +972,77 @@ def compute_monthly_trend_with_spikes(
     return trend, spike_meta
 
 
+def compute_rating_mismatches(
+    reviews_df: pd.DataFrame,
+    limit: int = 50,
+) -> dict[str, Any]:
+    """
+    Find reviews where the star rating and predicted sentiment strongly disagree
+    (e.g., 4-5 stars with negative text, or 1-2 stars with positive text) and
+    calculate overall star-rating label reliability across the dataset.
+    """
+    total = int(len(reviews_df))
+    if total == 0:
+        return {
+            "total_reviews": 0,
+            "strong_mismatch_count": 0,
+            "strong_mismatch_pct": 0.0,
+            "exact_agreement_pct": 0.0,
+            "reliability_summary": "No reviews available.",
+            "mismatches": [],
+        }
+
+    def _approx(r: int) -> str:
+        return "positive" if r >= 4 else ("negative" if r <= 2 else "neutral")
+
+    approx_labels = reviews_df["rating"].astype(int).apply(_approx)
+    exact_agree = int((approx_labels == reviews_df["hf_label"]).sum())
+    exact_agree_pct = round(float(exact_agree / total * 100), 1)
+
+    high_star_neg = (reviews_df["rating"] >= 4) & (reviews_df["hf_label"] == "negative")
+    low_star_pos = (reviews_df["rating"] <= 2) & (reviews_df["hf_label"] == "positive")
+    mismatch_df = reviews_df[high_star_neg | low_star_pos].copy()
+    mismatch_df = mismatch_df.sort_values(by="hf_confidence", ascending=False)
+
+    strong_count = int(len(mismatch_df))
+    strong_pct = round(float(strong_count / total * 100), 1)
+
+    rows: list[dict[str, Any]] = []
+    for _, r in mismatch_df.head(limit).iterrows():
+        m_type = (
+            "High Rating / Negative Text"
+            if int(r["rating"]) >= 4
+            else "Low Rating / Positive Text"
+        )
+        rows.append(
+            {
+                "id": int(r["id"]),
+                "app_name": r["app_name"],
+                "rating": int(r["rating"]),
+                "predicted_sentiment": r["hf_label"],
+                "confidence": round(float(r["hf_confidence"]), 3),
+                "mismatch_type": m_type,
+                "text": r["original_text"],
+                "date": r["date"],
+            }
+        )
+
+    reliability_summary = (
+        f"Star ratings match predicted text sentiment in {exact_agree_pct}% of {total} reviews, "
+        f"while {strong_count} reviews ({strong_pct}%) strongly disagree (4–5★ with negative text "
+        f"or 1–2★ with positive text). This shows star ratings are only approximate labels."
+    )
+
+    return {
+        "total_reviews": total,
+        "strong_mismatch_count": strong_count,
+        "strong_mismatch_pct": strong_pct,
+        "exact_agreement_pct": exact_agree_pct,
+        "reliability_summary": reliability_summary,
+        "mismatches": rows,
+    }
+
+
 def analyze_single_review(text: str, db_path: Path = DB_PATH) -> dict[str, Any]:
     """
     Analyze any user-entered review on the Try-It page / `POST /analyze`.
