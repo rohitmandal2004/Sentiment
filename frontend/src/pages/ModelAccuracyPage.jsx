@@ -1,0 +1,291 @@
+import React, { useEffect, useState } from "react";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Legend,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+import { Info, RefreshCw } from "lucide-react";
+import { api } from "../api/client";
+import { ErrorBanner, LoadingState, SentimentPill } from "../components/CommonUI";
+
+function ConfusionMatrixTable({ title, matrix, labels }) {
+  return (
+    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm overflow-x-auto">
+      <h3 className="mb-3 text-sm font-bold text-slate-900">{title}</h3>
+      <table className="w-full text-center text-xs">
+        <thead>
+          <tr className="border-b border-slate-200 text-slate-500">
+            <th className="py-2 text-left">Actual \ Predicted</th>
+            {labels.map((lbl) => (
+              <th key={lbl} className="py-2 capitalize">
+                {lbl}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-slate-100">
+          {matrix.map((row, rIdx) => (
+            <tr key={labels[rIdx]}>
+              <td className="py-2.5 text-left font-semibold capitalize text-slate-700">
+                {labels[rIdx]}
+              </td>
+              {row.map((val, cIdx) => {
+                const isDiag = rIdx === cIdx;
+                return (
+                  <td
+                    key={cIdx}
+                    className={`py-2.5 font-bold ${
+                      isDiag ? "bg-emerald-50 text-emerald-800" : "text-slate-600"
+                    }`}
+                  >
+                    {val}
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+export default function ModelAccuracyPage() {
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [modelFilter, setModelFilter] = useState("all");
+  const [errorFilter, setErrorFilter] = useState("all");
+
+  const fetchEval = async (refresh = false) => {
+    setLoading(true);
+    setError("");
+    try {
+      const res = await api.getModelEvaluation(refresh);
+      setData(res);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchEval(false);
+  }, []);
+
+  if (loading) return <LoadingState message="Running VADER vs Hugging Face evaluation..." />;
+  if (error) return <ErrorBanner error={error} onRetry={() => fetchEval(false)} />;
+  if (!data) return null;
+
+  const chartData = [
+    {
+      metric: "Accuracy",
+      VADER: Number((data.vader.accuracy * 100).toFixed(1)),
+      "Hugging Face": Number((data.huggingface.accuracy * 100).toFixed(1)),
+    },
+    {
+      metric: "Precision",
+      VADER: Number((data.vader.precision * 100).toFixed(1)),
+      "Hugging Face": Number((data.huggingface.precision * 100).toFixed(1)),
+    },
+    {
+      metric: "Recall",
+      VADER: Number((data.vader.recall * 100).toFixed(1)),
+      "Hugging Face": Number((data.huggingface.recall * 100).toFixed(1)),
+    },
+    {
+      metric: "F1 Score",
+      VADER: Number((data.vader.f1 * 100).toFixed(1)),
+      "Hugging Face": Number((data.huggingface.f1 * 100).toFixed(1)),
+    },
+  ];
+
+  const allFailures = [
+    ...(modelFilter === "hf" ? [] : data.vader_failures),
+    ...(modelFilter === "vader" ? [] : data.huggingface_failures),
+  ].filter((item) => errorFilter === "all" || item.error_type === errorFilter);
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col justify-between gap-3 md:flex-row md:items-center">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+            Model Accuracy: VADER vs Hugging Face
+          </h1>
+          <p className="mt-1 text-sm text-slate-600">
+            Evaluated on {data.evaluated_count} reviews from <code>data/labeled_sample.csv</code>.
+          </p>
+        </div>
+        <button
+          onClick={() => fetchEval(true)}
+          className="inline-flex items-center gap-1.5 self-start rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+        >
+          <RefreshCw className="h-3.5 w-3.5" />
+          Re-check labeled_sample.csv
+        </button>
+      </div>
+
+      {/* Source Banner */}
+      <div
+        className={`flex items-start gap-2.5 rounded-xl border p-4 text-xs ${
+          data.evaluation_source === "human_labels"
+            ? "border-emerald-200 bg-emerald-50 text-emerald-900"
+            : "border-amber-200 bg-amber-50 text-amber-900"
+        }`}
+      >
+        <Info className="mt-0.5 h-4 w-4 shrink-0" />
+        <div>
+          <strong>
+            {data.evaluation_source === "human_labels"
+              ? "Using Manual Human Labels"
+              : "Using Approximate Star-Rating Proxy (human_label is empty)"}
+          </strong>
+          <p className="mt-0.5">{data.source_note}</p>
+        </div>
+      </div>
+
+      {/* Metrics Summary + Chart */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div className="grid grid-cols-2 gap-4">
+          {[
+            { name: "VADER (Baseline)", m: data.vader, color: "slate" },
+            { name: "Hugging Face", m: data.huggingface, color: "indigo" },
+          ].map((card) => (
+            <div
+              key={card.name}
+              className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3"
+            >
+              <h2 className="text-sm font-bold text-slate-900">{card.name}</h2>
+              <div className="space-y-2 text-xs">
+                <div className="flex justify-between">
+                  <span className="text-slate-500">Accuracy</span>
+                  <strong className="text-slate-900">{(card.m.accuracy * 100).toFixed(1)}%</strong>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-slate-500">Macro Precision</span>
+                  <strong className="text-slate-900">{(card.m.precision * 100).toFixed(1)}%</strong>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-slate-500">Macro Recall</span>
+                  <strong className="text-slate-900">{(card.m.recall * 100).toFixed(1)}%</strong>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-slate-500">Macro F1</span>
+                  <strong className="text-indigo-700">{(card.m.f1 * 100).toFixed(1)}%</strong>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <h2 className="mb-3 text-sm font-bold text-slate-900">
+            Metric Comparison (%)
+          </h2>
+          <div className="h-56 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={chartData}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                <XAxis dataKey="metric" tick={{ fontSize: 11 }} />
+                <YAxis domain={[0, 100]} unit="%" tick={{ fontSize: 11 }} />
+                <Tooltip />
+                <Legend wrapperStyle={{ fontSize: 12 }} />
+                <Bar dataKey="VADER" fill="#94a3b8" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="Hugging Face" fill="#4f46e5" radius={[4, 4, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      </div>
+
+      {/* Confusion Matrices */}
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <ConfusionMatrixTable
+          title="VADER Confusion Matrix"
+          matrix={data.vader.confusion_matrix}
+          labels={data.vader.labels_order}
+        />
+        <ConfusionMatrixTable
+          title="Hugging Face Confusion Matrix"
+          matrix={data.huggingface.confusion_matrix}
+          labels={data.huggingface.labels_order}
+        />
+      </div>
+
+      {/* Failure Examples */}
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
+        <div className="flex flex-col justify-between gap-3 md:flex-row md:items-center">
+          <div>
+            <h2 className="text-base font-bold text-slate-900">
+              Where Each Model Got It Wrong (Error Analysis)
+            </h2>
+            <p className="text-xs text-slate-500">
+              Failure examples tagged by NLP challenge: sarcasm, negation, and mixed opinion.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            <select
+              value={modelFilter}
+              onChange={(e) => setModelFilter(e.target.value)}
+              className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium"
+            >
+              <option value="all">Both Models</option>
+              <option value="vader">VADER Only</option>
+              <option value="hf">Hugging Face Only</option>
+            </select>
+            <select
+              value={errorFilter}
+              onChange={(e) => setErrorFilter(e.target.value)}
+              className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium"
+            >
+              <option value="all">All Error Types</option>
+              <option value="sarcasm">Sarcasm</option>
+              <option value="negation">Negation</option>
+              <option value="mixed opinion">Mixed Opinion</option>
+            </select>
+          </div>
+        </div>
+
+        {allFailures.length === 0 ? (
+          <p className="text-sm text-slate-500">
+            No failure examples match the selected filter.
+          </p>
+        ) : (
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            {allFailures.map((ex, idx) => (
+              <div
+                key={`${ex.model}-${idx}`}
+                className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-2"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-slate-800">
+                    {ex.model} · {ex.app_name}
+                  </span>
+                  <span className="rounded-full bg-purple-100 px-2.5 py-0.5 text-[11px] font-semibold capitalize text-purple-800">
+                    {ex.error_type}
+                  </span>
+                </div>
+                <p className="text-xs text-slate-700">{ex.review_text}</p>
+                <div className="flex flex-wrap items-center gap-3 text-[11px]">
+                  <span className="text-slate-500">
+                    Expected: <SentimentPill label={ex.true_label} />
+                  </span>
+                  <span className="text-slate-500">
+                    Predicted: <SentimentPill label={ex.predicted_label} />
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

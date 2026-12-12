@@ -1,0 +1,12 @@
+{
+  "is_sample": true,
+  "generated_sha256": "e0df0ac27429eab0c8f2b63805b274050918c7b888d10599fea40f36ec655b73",
+  "apps": [
+    "Swiggy",
+    "Blinkit",
+    "Zomato",
+    "Zepto",
+    "BigBasket"
+  ],
+  "reviews_per_app": 150
+}

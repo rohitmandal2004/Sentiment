@@ -1,0 +1,160 @@
+# AppSense — Food Delivery Sentiment & Feature Comparison Dashboard
+
+AppSense is a beginner-friendly, full-stack NLP project that analyzes customer reviews for food and grocery delivery apps (**Swiggy, Blinkit, Zomato, Zepto, BigBasket**) to answer two questions:
+
+1. **Which app are customers most positive about?**
+2. **Why?** — broken down across **delivery**, **food quality**, **app experience**, **customer support**, and **price**.
+
+> **SAMPLE DATA NOTICE:** When no custom CSV is placed at `data/reviews.csv`, AppSense automatically generates a realistic **SAMPLE DATA** dataset (5 apps × 150 reviews = 750 reviews) containing positive, negative, neutral, mixed-opinion, sarcastic, and negation examples. A clear `SAMPLE DATA` banner is shown across the UI.
+>
+> **STAR RATING DISCLAIMER:** Star ratings (1–5) are only **approximate labels** of review sentiment. Reviewers frequently leave 3 stars with positive text or 4 stars alongside complaints about delivery fees.
+
+---
+
+## Tech Stack
+
+- **Frontend:** React (Vite) + Tailwind CSS + Recharts + Lucide Icons
+- **Backend:** Python FastAPI + Pydantic + Uvicorn
+- **NLP:**
+  - Classical preprocessing: **NLTK** (tokenization, lowercasing, stop-word removal, WordNet lemmatization)
+  - Baseline model: **VADER** (`vaderSentiment`)
+  - Main model: **Hugging Face Transformers** (`cardiffnlp/twitter-roberta-base-sentiment-latest`, with automatic fallback to `distilbert-base-uncased-finetuned-sst-2-english`)
+- **Data & Storage:** `pandas`, CSV files (no web scraping), **SQLite** (`data/appsense.db`)
+
+---
+
+## Folder Structure
+
+```text
+Sentiment/
+├── README.md
+├── requirements.txt
+├── data/
+│   ├── load_data.py                # CSV loader, text cleaner, sample generator & labeled_sample.csv creator
+│   ├── reviews.csv                 # Auto-generated sample dataset (or drop your own public CSV here)
+│   ├── labeled_sample.csv          # 200 reviews with empty `human_label` column for manual evaluation
+│   └── appsense.db                 # SQLite database caching reviews, HF predictions & aspect scores
+├── backend/
+│   ├── __init__.py
+│   ├── database.py                 # SQLite schema & cache read/write helpers
+│   ├── nlp_pipeline.py             # Preprocessing, VADER, batched HF inference, aspect analysis & ranking
+│   ├── evaluation.py               # Accuracy, precision, recall, F1, confusion matrices & error tagging
+│   └── main.py                     # FastAPI server (CORS, validation, 6 core endpoints + /health)
+├── notebooks/
+│   └── appsense_pipeline.ipynb     # Step-by-step viva walkthrough notebook
+├── tests/
+│   ├── test_pipeline.py            # Data & NLP pipeline unit/integration tests
+│   └── test_api.py                 # FastAPI endpoint tests
+└── frontend/
+    ├── package.json
+    ├── vite.config.js
+    ├── tailwind.config.js
+    └── src/
+        ├── App.jsx
+        ├── api/client.js
+        ├── components/CommonUI.jsx
+        └── pages/
+            ├── OverviewPage.jsx
+            ├── RankingPage.jsx
+            ├── AppDetailPage.jsx
+            ├── ComparePage.jsx
+            ├── TryItPage.jsx
+            ├── ModelAccuracyPage.jsx
+            └── LimitationsPage.jsx
+```
+
+---
+
+## Setup & Running Locally
+
+### 1. Python Backend Setup
+
+From the project root (`Sentiment/`):
+
+```powershell
+# Create and activate virtual environment (Windows PowerShell)
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+
+# Install Python dependencies
+pip install -r requirements.txt
+```
+
+Start the FastAPI backend (the first startup computes predictions and caches them in `data/appsense.db`; subsequent startups load from SQLite almost instantly):
+
+```powershell
+uvicorn backend.main:app --reload --port 8000
+```
+
+The interactive API docs will be available at `http://127.0.0.1:8000/docs`.
+
+### 2. React Frontend Setup
+
+In a second terminal:
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Open `http://localhost:5173` in your browser.
+
+### 3. Run Tests
+
+```powershell
+.\.venv\Scripts\pytest.exe -v tests/
+```
+
+### 4. Open the Viva Walkthrough Notebook
+
+Open `notebooks/appsense_pipeline.ipynb` in VS Code or Jupyter (`pip install jupyter` if needed) using the `.venv` Python kernel.
+
+---
+
+## Using Your Own Public CSV Dataset & Manual Evaluation
+
+1. **Custom Dataset:** Place a CSV at `data/reviews.csv` with columns `app_name, review_text, rating, date` (and delete `data/labeled_sample.csv` if you want a fresh 200-row sample generated from your new CSV). Restart the backend—AppSense detects the new file hash, removes the `SAMPLE DATA` banner, cleans the data, and caches the new predictions in SQLite.
+2. **Manual Evaluation (`data/labeled_sample.csv`):** Open `data/labeled_sample.csv` in Excel or Google Sheets and fill the `human_label` column with `positive`, `neutral`, or `negative`. Refresh the **Model Accuracy** page in the UI (or call `GET /model-evaluation?refresh=true`) to evaluate VADER vs Hugging Face against your hand-labeled ground truth.
+
+---
+
+## Plain-English Guide: How the Sentiment Analysis Works
+
+### 1. Data Cleaning & Preprocessing
+- **Cleaning (`data/load_data.py`):** Removes duplicate reviews, drops empty or very short reviews (< 5 words), strips URLs (`http://...`) and emojis, and normalizes whitespace. The untouched text is kept in `original_text` for display.
+- **NLTK Preprocessing (`backend/nlp_pipeline.py`):** Splits text into words (**tokenization**), converts to lowercase (**lowercasing**), removes filler words like *the*, *is*, *and* (**stop-word removal**), and reduces words to their base dictionary form like *riders* → *rider* (**lemmatization**). These clean tokens power the **Most Common Complaint Keywords** chart.
+
+### 2. Two Sentiment Approaches Compared
+- **VADER (Baseline):** A fast, rule-based dictionary method that looks up positive/negative words and adds scores for punctuation (`!`) and capitalization. It outputs a `compound` score from `-1` to `+1` (`>= 0.05` = positive, `<= -0.05` = negative, otherwise neutral).
+- **Hugging Face Transformer (Main Model):** Uses `cardiffnlp/twitter-roberta-base-sentiment-latest` (with `distilbert-base-uncased-finetuned-sst-2-english` as a fallback). Because Transformers read words in context rather than counting isolated keywords, they handle negation (*"not bad at all"*) and mixed sentences much better. Results are run in batches and cached in SQLite so the model never recomputes already-seen dataset reviews.
+
+### 3. Aspect-Based Sentiment Analysis
+Overall review sentiment hides *why* users are happy or upset. A review like:
+> *"Food was great but delivery was late"*
+
+gets split at sentence boundaries and contrast words (`but`, `however`, `although`, `though`, `yet`) into clauses:
+- *"Food was great"* → matches **food quality** → **Positive**
+- *"delivery was late"* → matches **delivery** → **Negative**
+
+Each of the 5 features (**delivery**, **food quality**, **app experience**, **customer support**, **price**) has its own keyword list, and scores are aggregated per app per feature.
+
+### 4. Final Ranking Formula
+Each app receives a score from `-100` to `+100`:
+
+```text
+Net Sentiment     = %Positive - %Negative
+Avg Feature Score = Mean of the 5 feature scores (each scaled -100 to +100)
+Confidence Factor = min(1.0, ReviewCount / 50)
+
+Final Score       = (0.6 * Net Sentiment + 0.4 * Avg Feature Score) * Confidence Factor
+```
+
+Apps with **fewer than 50 reviews** automatically get a warning badge in the UI and a proportional confidence penalty so a tiny sample cannot unfairly outrank well-reviewed apps.
+
+### 5. Limitations
+- Reviews can contain spam, fake endorsements, or promotional bias.
+- Extremity bias: usually only very happy or very angry customers leave reviews.
+- Sarcasm (*"Oh great, ice cold food after 90 minutes!"*) and complex negation can still fool NLP models.
+- Sentiment measures what reviewers *feel* and choose to complain about, not the objective service quality.
+- Star ratings are only approximate labels.

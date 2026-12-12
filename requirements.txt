@@ -1,0 +1,26 @@
+# Web API framework & server
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+pydantic>=2.0.0
+python-multipart>=0.0.9
+
+# Data manipulation & scientific computing
+pandas>=2.2.0
+numpy>=1.26.0
+
+# Classical NLP & VADER baseline
+nltk>=3.9.0
+vaderSentiment>=3.3.2
+langdetect>=1.0.9
+
+# Transformer (Hugging Face) model & evaluation metrics
+transformers>=4.45.0
+torch>=2.5.0
+scikit-learn>=1.5.0
+
+# Notebook visualization, PDF export & testing
+matplotlib>=3.9.0
+seaborn>=0.13.0
+fpdf2>=2.8.0
+httpx>=0.27.0
+pytest>=8.0.0
