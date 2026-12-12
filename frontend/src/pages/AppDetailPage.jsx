@@ -142,7 +142,7 @@ export default function AppDetailPage({
             <button
               key={appName}
               onClick={() => onSelectApp(appName)}
-              className={`min-h-[44px] md:min-h-[36px] rounded-xl px-3.5 py-2 text-xs font-semibold transition duration-150 active:scale-[0.98] ${
+              className={`smooth-btn min-h-[44px] md:min-h-[36px] rounded-xl px-3.5 py-2 text-xs font-semibold ${
                 appName === summary.app_name
                   ? "bg-[#E00000] text-[#FFECCB] shadow-sm"
                   : "border border-stone-200 bg-[#FFECCB]/40 text-stone-800 hover:bg-[#FFECCB]"
@@ -420,7 +420,7 @@ export default function AppDetailPage({
                       type="button"
                       key={topic.topic_id}
                       onClick={() => setSelectedTopic(active ? null : topic)}
-                      className={`text-left rounded-xl border p-4 transition duration-150 active:scale-[0.99] ${
+                      className={`smooth-btn text-left rounded-xl border p-4 ${
                         active
                           ? "border-[#E00000] bg-[#FFECCB]/60 ring-2 ring-[#E00000]/20"
                           : "border-stone-200 bg-stone-50/80 hover:border-[#E00000]/40"
@@ -448,7 +448,7 @@ export default function AppDetailPage({
               </div>
 
               {selectedTopic && (
-                <div className="rounded-xl border border-[#E00000]/25 bg-[#FFECCB]/45 p-4 space-y-2.5">
+                <div className="animate-fade-in rounded-xl border border-[#E00000]/25 bg-[#FFECCB]/45 p-4 space-y-2.5">
                   <div className="flex items-center justify-between">
                     <h3 className="text-sm font-bold text-stone-900">
                       All {selectedTopic.review_count} reviews in “{selectedTopic.label}”

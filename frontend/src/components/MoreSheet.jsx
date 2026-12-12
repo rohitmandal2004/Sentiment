@@ -5,8 +5,9 @@ import { MORE_NAV_PAGES } from "../config/navigation";
 import { api } from "../api/client";
 
 /**
- * Floating glassmorphism popup sheet opened by the "More" button on
- * Mobile (<768px) and Tablet (768px-1023px).
+ * Interruptible floating glassmorphism popup sheet opened by the "More" button on
+ * Mobile (<768px) and Tablet (768px-1023px). Kept mounted with pointer-events &
+ * GPU opacity/transform transitions so both opening and closing feel silky smooth.
  */
 export default function MoreSheet({
   open,
@@ -16,23 +17,34 @@ export default function MoreSheet({
   lowQualityCount,
 }) {
   const location = useLocation();
-  if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 lg:hidden">
+    <div
+      className={`fixed inset-0 z-50 lg:hidden transition-[visibility] duration-200 ${
+        open ? "visible pointer-events-auto" : "invisible pointer-events-none"
+      }`}
+      aria-hidden={!open}
+    >
       {/* Backdrop */}
       <button
         type="button"
+        tabIndex={open ? 0 : -1}
         aria-label="Close menu"
         onClick={onClose}
-        className="fixed inset-0 bg-stone-900/25 backdrop-blur-[2px] transition-opacity duration-150"
+        className={`fixed inset-0 bg-stone-900/25 backdrop-blur-[2px] transition-opacity duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] ${
+          open ? "opacity-100" : "opacity-0"
+        }`}
       />
 
       {/* Glassmorphic floating sheet: bottom-anchored on Mobile, top-anchored under hero nav on Tablet */}
       <div
         role="dialog"
         aria-label="More navigation and tools"
-        className="fixed bottom-24 left-3 right-3 md:bottom-auto md:top-32 mx-auto max-w-md rounded-2xl border border-white/80 bg-white/90 p-4 backdrop-blur-xl shadow-[0_18px_48px_-12px_rgba(224,0,0,0.28),inset_0_1px_0_rgba(255,255,255,0.95)] animate-fade-in"
+        className={`fixed bottom-24 left-3 right-3 md:bottom-auto md:top-32 mx-auto max-w-md rounded-2xl border border-white/80 bg-white/90 p-4 backdrop-blur-xl shadow-[0_18px_48px_-12px_rgba(224,0,0,0.28),inset_0_1px_0_rgba(255,255,255,0.95)] transition-[transform,opacity] duration-250 ease-[cubic-bezier(0.32,0.72,0,1)] ${
+          open
+            ? "opacity-100 translate-y-0 scale-100"
+            : "opacity-0 translate-y-3 md:-translate-y-3 scale-[0.96]"
+        }`}
       >
         <div className="mb-3 flex items-center justify-between">
           <span className="text-xs font-bold uppercase tracking-wider text-stone-500">
@@ -42,7 +54,7 @@ export default function MoreSheet({
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-stone-500 hover:bg-stone-100 hover:text-stone-800"
+            className="smooth-btn inline-flex h-9 w-9 items-center justify-center rounded-xl text-stone-500 hover:bg-stone-100 hover:text-stone-800"
           >
             <X className="h-4 w-4" />
           </button>
@@ -60,7 +72,7 @@ export default function MoreSheet({
                 onClick={onClose}
                 className={({ isActive }) => {
                   const active = isActive || isDetailActive;
-                  return `flex min-h-[48px] items-center gap-2.5 rounded-xl border px-3 py-2.5 text-sm font-semibold transition duration-150 active:scale-[0.98] ${
+                  return `smooth-btn flex min-h-[48px] items-center gap-2.5 rounded-xl border px-3 py-2.5 text-sm font-semibold ${
                     active
                       ? "border-[#E00000] bg-[#E00000] text-[#FFECCB] shadow-sm"
                       : "border-stone-200/80 bg-white/80 text-stone-800 hover:bg-[#FFECCB]/60"
@@ -76,7 +88,7 @@ export default function MoreSheet({
 
         {/* Mobile quality toggle + export shortcuts */}
         <div className="mt-4 space-y-2.5 border-t border-stone-200/80 pt-3 md:hidden">
-          <label className="flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-xl border border-stone-200 bg-white/80 px-3 py-2 text-sm text-stone-800">
+          <label className="smooth-btn flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-xl border border-stone-200 bg-white/80 px-3 py-2 text-sm text-stone-800">
             <input
               type="checkbox"
               checked={excludeLowQuality}
@@ -93,7 +105,7 @@ export default function MoreSheet({
               href={api.getExportCsvUrl(excludeLowQuality)}
               download="appsense_analysis.csv"
               onClick={onClose}
-              className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm font-semibold text-stone-800 hover:bg-stone-50"
+              className="smooth-btn inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#FFA97B] bg-[#FFECCB] px-3 py-2 text-sm font-semibold text-stone-900 hover:bg-[#FFA97B]/50"
             >
               <Download className="h-4 w-4" />
               Export CSV
@@ -102,7 +114,7 @@ export default function MoreSheet({
               href={api.getExportPdfUrl(excludeLowQuality)}
               download="appsense_report.pdf"
               onClick={onClose}
-              className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-[#E00000] px-3 py-2 text-sm font-semibold text-[#FFECCB] hover:bg-[#B80000]"
+              className="smooth-btn inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-[#E00000] px-3 py-2 text-sm font-semibold text-[#FFECCB] hover:bg-[#B80000]"
             >
               <FileText className="h-4 w-4" />
               Export PDF

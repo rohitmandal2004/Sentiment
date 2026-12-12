@@ -1,8 +1,114 @@
-import React from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { Download, FileText, MoreHorizontal } from "lucide-react";
 import { MORE_NAV_PAGES, NAV_PAGES, PRIMARY_NAV_PAGES } from "../config/navigation";
 import { api } from "../api/client";
+
+/**
+ * Gliding glassmorphism pill row for a set of navigation items.
+ * Smoothly translates the active background pill across routes using GPU transform.
+ */
+function GlidingNavGroup({
+  items,
+  extraButton = null,
+  className = "",
+}) {
+  const location = useLocation();
+  const containerRef = useRef(null);
+  const [pill, setPill] = useState({ x: 0, w: 0, ready: false });
+
+  const updatePill = () => {
+    const container = containerRef.current;
+    if (!container) return;
+    const activeEl = container.querySelector('[data-active="true"]');
+    if (!activeEl || activeEl.offsetWidth === 0) {
+      setPill((prev) => ({ ...prev, ready: false }));
+      return;
+    }
+    setPill({
+      x: activeEl.offsetLeft,
+      w: activeEl.offsetWidth,
+      ready: true,
+    });
+  };
+
+  useLayoutEffect(() => {
+    updatePill();
+  }, [location.pathname, extraButton?.active]);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container || typeof ResizeObserver === "undefined") return;
+    const obs = new ResizeObserver(() => updatePill());
+    obs.observe(container);
+    return () => obs.disconnect();
+  }, []);
+
+  const checkActive = (pagePath) => {
+    if (pagePath === "/apps") {
+      return location.pathname.startsWith("/apps");
+    }
+    if (pagePath === "/") {
+      return location.pathname === "/";
+    }
+    return location.pathname === pagePath;
+  };
+
+  return (
+    <div ref={containerRef} className={`relative flex items-center gap-1 ${className}`}>
+      {/* Gliding active pill backdrop */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute top-0 bottom-0 left-0 rounded-full bg-[#E00000] shadow-sm"
+        style={{
+          width: `${pill.w}px`,
+          transform: `translate3d(${pill.x}px, 0, 0)`,
+          opacity: pill.ready ? 1 : 0,
+          transition:
+            "transform 260ms cubic-bezier(0.23, 1, 0.32, 1), width 260ms cubic-bezier(0.23, 1, 0.32, 1), opacity 160ms ease",
+        }}
+      />
+
+      {items.map((item) => {
+        const Icon = item.icon;
+        const active = checkActive(item.path);
+        return (
+          <NavLink
+            key={item.id}
+            to={item.path}
+            end={item.path === "/"}
+            data-active={active ? "true" : "false"}
+            className={`relative z-10 inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors duration-200 active:scale-[0.97] ${
+              active
+                ? "text-[#FFECCB]"
+                : "text-stone-700 hover:text-[#8A0000]"
+            }`}
+          >
+            <Icon className="h-3.5 w-3.5 shrink-0" />
+            <span className="whitespace-nowrap">{item.name}</span>
+          </NavLink>
+        );
+      })}
+
+      {extraButton && (
+        <button
+          type="button"
+          onClick={extraButton.onClick}
+          aria-expanded={extraButton.expanded}
+          data-active={extraButton.active ? "true" : "false"}
+          className={`relative z-10 inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors duration-200 active:scale-[0.97] ${
+            extraButton.active
+              ? "text-[#FFECCB]"
+              : "text-stone-700 hover:text-[#8A0000]"
+          }`}
+        >
+          <MoreHorizontal className="h-3.5 w-3.5 shrink-0" />
+          <span>More</span>
+        </button>
+      )}
+    </div>
+  );
+}
 
 /**
  * Top Header & Tablet/Desktop Hero Floating Glassmorphism Navigation Bar:
@@ -26,13 +132,6 @@ export default function TopNav({
       : location.pathname === p.path
   );
 
-  const checkActive = (pagePath, navIsActive) => {
-    if (pagePath === "/apps") {
-      return location.pathname.startsWith("/apps");
-    }
-    return navIsActive;
-  };
-
   return (
     <header className="sticky top-0 z-30 border-b border-[#FFA97B]/50 bg-[#FFECCB]/85 backdrop-blur-md">
       <div className="mx-auto max-w-[1280px] px-4 py-3 md:px-6 space-y-3">
@@ -42,7 +141,7 @@ export default function TopNav({
             to="/"
             className="group flex items-center gap-2.5 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E00000]"
           >
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#E00000] text-base font-extrabold text-[#FFECCB] shadow-sm transition duration-150 group-hover:bg-[#B80000] group-active:scale-95">
+            <div className="smooth-btn flex h-9 w-9 items-center justify-center rounded-xl bg-[#E00000] text-base font-extrabold text-[#FFECCB] shadow-sm group-hover:bg-[#B80000] group-active:scale-95">
               A
             </div>
             <div>
@@ -57,7 +156,7 @@ export default function TopNav({
 
           {/* Tablet & Laptop utilities (hidden on mobile; mobile uses MoreSheet) */}
           <div className="hidden items-center gap-3 md:flex">
-            <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#FFA97B]/60 bg-white/85 px-3 py-1.5 text-xs text-stone-800 select-none transition hover:bg-white">
+            <label className="smooth-btn inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#FFA97B]/60 bg-white/85 px-3 py-1.5 text-xs text-stone-800 select-none hover:bg-white">
               <input
                 type="checkbox"
                 checked={excludeLowQuality}
@@ -76,7 +175,7 @@ export default function TopNav({
               <a
                 href={api.getExportCsvUrl(excludeLowQuality)}
                 download="appsense_analysis.csv"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#FFA97B] bg-[#FFECCB] px-3 py-1.5 text-xs font-semibold text-stone-900 transition duration-150 hover:bg-[#FFA97B]/50 active:scale-[0.98]"
+                className="smooth-btn inline-flex items-center gap-1.5 rounded-xl border border-[#FFA97B] bg-[#FFECCB] px-3 py-1.5 text-xs font-semibold text-stone-900 hover:bg-[#FFA97B]/50"
               >
                 <Download className="h-3.5 w-3.5" />
                 CSV
@@ -84,7 +183,7 @@ export default function TopNav({
               <a
                 href={api.getExportPdfUrl(excludeLowQuality)}
                 download="appsense_report.pdf"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#E00000] px-3 py-1.5 text-xs font-semibold text-[#FFECCB] transition duration-150 hover:bg-[#B80000] active:scale-[0.98]"
+                className="smooth-btn inline-flex items-center gap-1.5 rounded-xl bg-[#E00000] px-3 py-1.5 text-xs font-semibold text-[#FFECCB] hover:bg-[#B80000]"
               >
                 <FileText className="h-3.5 w-3.5" />
                 PDF
@@ -97,68 +196,18 @@ export default function TopNav({
         <nav aria-label="Primary Navigation" className="hidden md:flex justify-center">
           <div className="rounded-full border border-[#FFA97B]/50 bg-white/75 px-2 py-1.5 backdrop-blur-xl shadow-[0_10px_30px_-8px_rgba(224,0,0,0.20),0_4px_12px_rgba(28,25,23,0.06),inset_0_1px_0_rgba(255,255,255,0.95)]">
             {/* Tablet (768px-1023px): 4 primary links + More popup trigger */}
-            <div className="flex items-center gap-1 lg:hidden">
-              {PRIMARY_NAV_PAGES.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <NavLink
-                    key={item.id}
-                    to={item.path}
-                    end={item.path === "/"}
-                    className={({ isActive }) => {
-                      const active = checkActive(item.path, isActive);
-                      return `inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all duration-150 active:scale-95 ${
-                        active
-                          ? "bg-[#E00000] text-[#FFECCB] shadow-sm"
-                          : "text-stone-700 hover:bg-[#FFECCB]/70 hover:text-[#8A0000]"
-                      }`;
-                    }}
-                  >
-                    <Icon className="h-3.5 w-3.5 shrink-0" />
-                    <span className="whitespace-nowrap">{item.name}</span>
-                  </NavLink>
-                );
-              })}
-
-              <button
-                type="button"
-                onClick={onToggleMore}
-                aria-expanded={moreOpen}
-                className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all duration-150 active:scale-95 ${
-                  moreOpen || isMoreRouteActive
-                    ? "bg-[#E00000] text-[#FFECCB] shadow-sm"
-                    : "text-stone-700 hover:bg-[#FFECCB]/70 hover:text-[#8A0000]"
-                }`}
-              >
-                <MoreHorizontal className="h-3.5 w-3.5 shrink-0" />
-                <span>More</span>
-              </button>
-            </div>
+            <GlidingNavGroup
+              items={PRIMARY_NAV_PAGES}
+              className="lg:hidden"
+              extraButton={{
+                onClick: onToggleMore,
+                expanded: moreOpen,
+                active: moreOpen || isMoreRouteActive,
+              }}
+            />
 
             {/* Laptop / Desktop (>=1024px): All 8 pages visible */}
-            <div className="hidden items-center gap-1 lg:flex">
-              {NAV_PAGES.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <NavLink
-                    key={item.id}
-                    to={item.path}
-                    end={item.path === "/"}
-                    className={({ isActive }) => {
-                      const active = checkActive(item.path, isActive);
-                      return `inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all duration-150 active:scale-95 ${
-                        active
-                          ? "bg-[#E00000] text-[#FFECCB] shadow-sm"
-                          : "text-stone-700 hover:bg-[#FFECCB]/70 hover:text-[#8A0000]"
-                      }`;
-                    }}
-                  >
-                    <Icon className="h-3.5 w-3.5 shrink-0" />
-                    <span className="whitespace-nowrap">{item.name}</span>
-                  </NavLink>
-                );
-              })}
-            </div>
+            <GlidingNavGroup items={NAV_PAGES} className="hidden lg:flex" />
           </div>
         </nav>
       </div>

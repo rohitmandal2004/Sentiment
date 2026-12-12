@@ -231,8 +231,8 @@ export default function UploadPage({ onDatasetUpdated, onNavigate }) {
 
           <div className="h-3 w-full overflow-hidden rounded-full bg-indigo-100">
             <div
-              className={`h-full transition-all duration-300 ${
-                job.status === "completed" ? "bg-emerald-500" : "bg-indigo-600"
+              className={`h-full transition-[width] duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+                job.status === "completed" ? "bg-[#9FED72]" : "bg-[#E00000]"
               }`}
               style={{ width: `${job.progress}%` }}
             />

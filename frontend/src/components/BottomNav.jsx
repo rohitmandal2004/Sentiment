@@ -5,8 +5,7 @@ import { MORE_NAV_PAGES, PRIMARY_NAV_PAGES } from "../config/navigation";
 
 /**
  * Mobile-only (<768px) Floating Glassmorphism Bottom Navigation Bar.
- * Hidden completely on Tablet (768px+) and Laptop (1024px+), where navigation
- * sits in the top hero glassmorphism pill bar inside TopNav.
+ * Uses explicit GPU-composited transitions (`transform`, `background-color`, `color`, `opacity`).
  */
 export default function BottomNav({ moreOpen, onToggleMore }) {
   const location = useLocation();
@@ -40,7 +39,7 @@ export default function BottomNav({ moreOpen, onToggleMore }) {
                 end={item.path === "/"}
                 className={({ isActive }) => {
                   const active = checkActive(item.path, isActive);
-                  return `relative flex min-h-[46px] min-w-[44px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-[11px] font-semibold transition-all duration-150 active:scale-95 ${
+                  return `smooth-btn relative flex min-h-[46px] min-w-[44px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-[11px] font-semibold ${
                     active
                       ? "bg-[#FFECCB] text-[#E00000]"
                       : "text-stone-600 hover:bg-[#FFECCB]/50 hover:text-[#8A0000]"
@@ -51,9 +50,17 @@ export default function BottomNav({ moreOpen, onToggleMore }) {
                   const active = checkActive(item.path, isActive);
                   return (
                     <>
-                      <Icon className={`h-4 w-4 ${active ? "text-[#E00000]" : ""}`} />
+                      <Icon
+                        className={`h-4 w-4 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+                          active ? "scale-110 text-[#E00000]" : "scale-100"
+                        }`}
+                      />
                       <span className="truncate max-w-full leading-tight">{item.name}</span>
-                      {active && <span className="h-1 w-1 rounded-full bg-[#E00000]" />}
+                      <span
+                        className={`h-1 w-1 rounded-full bg-[#E00000] transition-[transform,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+                          active ? "scale-100 opacity-100" : "scale-0 opacity-0"
+                        }`}
+                      />
                     </>
                   );
                 }}
@@ -65,17 +72,23 @@ export default function BottomNav({ moreOpen, onToggleMore }) {
             type="button"
             onClick={onToggleMore}
             aria-expanded={moreOpen}
-            className={`relative flex min-h-[46px] min-w-[44px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-[11px] font-semibold transition-all duration-150 active:scale-95 ${
+            className={`smooth-btn relative flex min-h-[46px] min-w-[44px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-[11px] font-semibold ${
               moreOpen || isMoreRouteActive
                 ? "bg-[#FFECCB] text-[#E00000]"
                 : "text-stone-600 hover:bg-[#FFECCB]/50 hover:text-[#8A0000]"
             }`}
           >
-            <MoreHorizontal className="h-4 w-4" />
+            <MoreHorizontal
+              className={`h-4 w-4 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+                moreOpen || isMoreRouteActive ? "scale-110 text-[#E00000]" : "scale-100"
+              }`}
+            />
             <span className="leading-tight">More</span>
-            {(moreOpen || isMoreRouteActive) && (
-              <span className="h-1 w-1 rounded-full bg-[#E00000]" />
-            )}
+            <span
+              className={`h-1 w-1 rounded-full bg-[#E00000] transition-[transform,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+                moreOpen || isMoreRouteActive ? "scale-100 opacity-100" : "scale-0 opacity-0"
+              }`}
+            />
           </button>
         </div>
       </div>

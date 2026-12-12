@@ -124,7 +124,7 @@ export default function TryItPage() {
           )}
 
           {result && (
-            <div className="space-y-4">
+            <div className="space-y-4 animate-fade-in">
               <div className="flex flex-wrap items-center gap-2 text-xs">
                 <span className="rounded-full border border-stone-200 bg-white px-3 py-1 font-semibold text-stone-700">
                   Detected Language:{" "}

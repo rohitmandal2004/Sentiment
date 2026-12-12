@@ -98,7 +98,7 @@ export default function ComparePage({ allApps, excludeLowQuality = false }) {
               <button
                 key={appName}
                 onClick={() => toggleApp(appName)}
-                className={`min-h-[44px] md:min-h-[38px] rounded-xl px-4 py-2 text-sm md:text-xs font-semibold transition duration-150 active:scale-[0.98] ${
+                className={`smooth-btn min-h-[44px] md:min-h-[38px] rounded-xl px-4 py-2 text-sm md:text-xs font-semibold ${
                   active
                     ? "bg-[#E00000] text-[#FFECCB] shadow-sm"
                     : "border border-stone-200 bg-[#FFECCB]/40 text-stone-800 hover:bg-[#FFECCB]"

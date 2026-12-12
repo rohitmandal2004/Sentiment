@@ -76,17 +76,17 @@ export function SentimentBar({ positive, neutral, negative }) {
     <div className="space-y-2">
       <div className="flex h-3 w-full overflow-hidden rounded-full bg-[#FFECCB]">
         <div
-          className="bg-[#9FED72] transition-all duration-300"
+          className="bg-[#9FED72] transition-[width] duration-500 ease-[cubic-bezier(0.23,1,0.32,1)]"
           style={{ width: `${positive}%` }}
           title={`Positive: ${positive}%`}
         />
         <div
-          className="bg-[#FFA97B] transition-all duration-300"
+          className="bg-[#FFA97B] transition-[width] duration-500 ease-[cubic-bezier(0.23,1,0.32,1)]"
           style={{ width: `${neutral}%` }}
           title={`Neutral: ${neutral}%`}
         />
         <div
-          className="bg-[#E00000] transition-all duration-300"
+          className="bg-[#E00000] transition-[width] duration-500 ease-[cubic-bezier(0.23,1,0.32,1)]"
           style={{ width: `${negative}%` }}
           title={`Negative: ${negative}%`}
         />
