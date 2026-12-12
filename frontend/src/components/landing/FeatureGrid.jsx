@@ -40,10 +40,10 @@ export default function FeatureGrid() {
             Built-In Capabilities
           </span>
           <h2 className="text-2xl font-extrabold tracking-tight text-stone-900 md:text-3xl">
-            Everything Inside AppSense
+            Everything Inside SpiceMeter
           </h2>
           <p className="text-base text-stone-700">
-            Every card below corresponds to a working module in the AppSense backend and dashboard.
+            Every card below corresponds to a working module in the SpiceMeter backend and dashboard.
           </p>
         </div>
 

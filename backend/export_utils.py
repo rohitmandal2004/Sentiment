@@ -146,7 +146,7 @@ def build_pdf_report(
 
     # Header
     pdf.set_font("Helvetica", "B", 18)
-    pdf.cell(0, 10, "AppSense Sentiment & Feature Comparison Report", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
+    pdf.cell(0, 10, "SpiceMeter Sentiment & Feature Comparison Report", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
 
     pdf.set_font("Helvetica", "", 10)
     dataset_label = "SAMPLE DATA (auto-generated)" if is_sample_data else "Uploaded / Custom CSV Dataset"

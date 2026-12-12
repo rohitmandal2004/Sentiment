@@ -10,7 +10,7 @@ export default function LandingFooter() {
           <div className="flex items-center gap-2.5">
             <img
               src="/appsense-favicon.png"
-              alt="AppSense icon"
+              alt="SpiceMeter icon"
               loading="lazy"
               className="h-7 w-7 rounded-lg"
             />

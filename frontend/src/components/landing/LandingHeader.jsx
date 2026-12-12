@@ -13,7 +13,7 @@ export default function LandingHeader() {
           {/* Logo */}
           <a
             href="#top"
-            aria-label="AppSense Home"
+            aria-label="SpiceMeter Home"
             className="group flex items-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E00000]"
           >
             <img

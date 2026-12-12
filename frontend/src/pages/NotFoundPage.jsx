@@ -8,7 +8,7 @@ export default function NotFoundPage() {
       <div className="max-w-md w-full rounded-3xl border border-[#FFA97B]/60 bg-white p-8 shadow-card space-y-5 animate-fade-in">
         <img
           src="/appsense-logo.png"
-          alt="AppSense logo"
+          alt="SpiceMeter logo"
           className="mx-auto h-16 w-auto object-contain"
         />
         <div>
@@ -19,7 +19,7 @@ export default function NotFoundPage() {
             We couldn’t find that page
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-stone-600">
-            The link you opened does not match any AppSense landing or dashboard route.
+            The link you opened does not match any SpiceMeter landing or dashboard route.
           </p>
         </div>
 

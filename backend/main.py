@@ -112,7 +112,7 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(
-    title="AppSense API",
+    title="SpiceMeter API",
     description="Sentiment analysis & aspect-based comparison API for food delivery apps.",
     version="1.0.0",
     lifespan=lifespan,
@@ -604,7 +604,7 @@ def export_csv(exclude_low_quality: bool = Query(default=False)) -> Response:
     return Response(
         content=csv_bytes,
         media_type="text/csv; charset=utf-8",
-        headers={"Content-Disposition": 'attachment; filename="appsense_analysis.csv"'},
+        headers={"Content-Disposition": 'attachment; filename="spicemeter_analysis.csv"'},
     )
 
 
@@ -622,5 +622,5 @@ def export_pdf(exclude_low_quality: bool = Query(default=False)) -> Response:
     return Response(
         content=pdf_bytes,
         media_type="application/pdf",
-        headers={"Content-Disposition": 'attachment; filename="appsense_report.pdf"'},
+        headers={"Content-Disposition": 'attachment; filename="spicemeter_report.pdf"'},
     )

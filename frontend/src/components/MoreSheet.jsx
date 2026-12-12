@@ -103,7 +103,7 @@ export default function MoreSheet({
           <div className="grid grid-cols-2 gap-2">
             <a
               href={api.getExportCsvUrl(excludeLowQuality)}
-              download="appsense_analysis.csv"
+              download="spicemeter_analysis.csv"
               onClick={onClose}
               className="smooth-btn inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#FFA97B] bg-[#FFECCB] px-3 py-2 text-sm font-semibold text-stone-900 hover:bg-[#FFA97B]/50"
             >
@@ -112,7 +112,7 @@ export default function MoreSheet({
             </a>
             <a
               href={api.getExportPdfUrl(excludeLowQuality)}
-              download="appsense_report.pdf"
+              download="spicemeter_report.pdf"
               onClick={onClose}
               className="smooth-btn inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-[#E00000] px-3 py-2 text-sm font-semibold text-[#FFECCB] hover:bg-[#B80000]"
             >

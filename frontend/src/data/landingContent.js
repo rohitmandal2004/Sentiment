@@ -4,9 +4,9 @@
  */
 
 export const LANDING_SEO = {
-  title: "AppSense — Food Delivery Sentiment & Feature Analysis",
+  title: "SpiceMeter — Food Delivery Sentiment & Feature Analysis",
   description:
-    "AppSense analyzes customer reviews of food delivery apps (Swiggy, Zomato, Blinkit, Zepto, BigBasket) across delivery, food quality, app experience, support, and price.",
+    "SpiceMeter analyzes customer reviews of food delivery apps (Swiggy, Zomato, Blinkit, Zepto, BigBasket) across delivery, food quality, app experience, support, and price.",
 };
 
 export const LANDING_NAV_LINKS = [
@@ -20,7 +20,7 @@ export const HERO_CONTENT = {
   badge: "College NLP Project · Aspect-Based Sentiment Dashboard",
   headline: "Find out what people really think about food delivery apps.",
   subheading:
-    "AppSense reads hundreds of customer reviews and shows which app performs best on delivery, food quality, app experience, customer support, and price.",
+    "SpiceMeter reads hundreds of customer reviews and shows which app performs best on delivery, food quality, app experience, customer support, and price.",
   primaryCta: "Get Started",
   secondaryCta: "See how it works",
   sampleFallbackApps: [
@@ -62,7 +62,7 @@ export const EXPLAINER_CONTENT = {
   title: "What is Sentiment Analysis?",
   paragraphs: [
     "Sentiment analysis is a Natural Language Processing (NLP) technique where a computer reads human text and decides whether the writer feels positive, neutral, or negative.",
-    "Because one customer review often praises one part of an order while complaining about another, AppSense goes a step further with aspect-based sentiment—splitting each sentence by topic so mixed reviews are scored fairly.",
+    "Because one customer review often praises one part of an order while complaining about another, SpiceMeter goes a step further with aspect-based sentiment—splitting each sentence by topic so mixed reviews are scored fairly.",
   ],
   examples: [
     {
@@ -183,12 +183,12 @@ export const FAQ_ITEMS = [
   {
     question: "What is sentiment analysis?",
     answer:
-      "Sentiment analysis is a technique in Natural Language Processing (NLP) that classifies text as positive, neutral, or negative. AppSense pairs a fast lexicon baseline (VADER) with a deep-learning Transformer model (Hugging Face RoBERTa) cached in SQLite.",
+      "Sentiment analysis is a technique in Natural Language Processing (NLP) that classifies text as positive, neutral, or negative. SpiceMeter pairs a fast lexicon baseline (VADER) with a deep-learning Transformer model (Hugging Face RoBERTa) cached in SQLite.",
   },
   {
     question: "Where does the review data come from?",
     answer:
-      "AppSense loads CSV datasets locally (no web scraping). By default it includes a clearly labeled 750-review SAMPLE DATA file across 5 apps, and you can upload your own public CSV anytime on the Upload page.",
+      "SpiceMeter loads CSV datasets locally (no web scraping). By default it includes a clearly labeled 750-review SAMPLE DATA file across 5 apps, and you can upload your own public CSV anytime on the Upload page.",
   },
   {
     question: "How accurate is it?",
@@ -198,12 +198,12 @@ export const FAQ_ITEMS = [
   {
     question: "Does it understand Hindi or Hinglish reviews?",
     answer:
-      "Yes—AppSense includes a Hinglish/Hindi detector (Romanized Hindi keywords, Devanagari script check, and langdetect) and runs detected Hinglish reviews through the multilingual cardiffnlp/twitter-xlm-roberta-base-sentiment model, showing English vs Hinglish accuracy side by side.",
+      "Yes—SpiceMeter includes a Hinglish/Hindi detector (Romanized Hindi keywords, Devanagari script check, and langdetect) and runs detected Hinglish reviews through the multilingual cardiffnlp/twitter-xlm-roberta-base-sentiment model, showing English vs Hinglish accuracy side by side.",
   },
   {
     question: "Is this a real commercial product?",
     answer:
-      "No—AppSense is an educational college NLP project designed to be transparent, well-commented, and easy to explain in a project presentation or viva.",
+      "No—SpiceMeter is an educational college NLP project designed to be transparent, well-commented, and easy to explain in a project presentation or viva.",
   },
 ];
 
@@ -214,9 +214,9 @@ export const FINAL_CTA_CONTENT = {
 };
 
 export const FOOTER_CONTENT = {
-  projectName: "AppSense",
+  projectName: "SpiceMeter",
   tagline: "College project · Food Delivery Sentiment & Aspect Analysis",
   authorLabel: "Built by [Your Name]",
-  githubUrl: "https://github.com/your-username/appsense",
+  githubUrl: "https://github.com/your-username/spicemeter",
   githubLabel: "GitHub Repository",
 };

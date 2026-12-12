@@ -139,7 +139,7 @@ export default function TopNav({
         <div className="flex items-center justify-between gap-4">
           <Link
             to="/"
-            aria-label="AppSense Home"
+            aria-label="SpiceMeter Home"
             className="group flex items-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E00000]"
           >
             <img
@@ -169,7 +169,7 @@ export default function TopNav({
             <div className="flex items-center gap-1.5">
               <a
                 href={api.getExportCsvUrl(excludeLowQuality)}
-                download="appsense_analysis.csv"
+                download="spicemeter_analysis.csv"
                 className="smooth-btn inline-flex items-center gap-1.5 rounded-xl border border-[#FFA97B] bg-[#FFECCB] px-3 py-1.5 text-xs font-semibold text-stone-900 hover:bg-[#FFA97B]/50"
               >
                 <Download className="h-3.5 w-3.5" />
@@ -177,7 +177,7 @@ export default function TopNav({
               </a>
               <a
                 href={api.getExportPdfUrl(excludeLowQuality)}
-                download="appsense_report.pdf"
+                download="spicemeter_report.pdf"
                 className="smooth-btn inline-flex items-center gap-1.5 rounded-xl bg-[#E00000] px-3 py-1.5 text-xs font-semibold text-[#FFECCB] hover:bg-[#B80000]"
               >
                 <FileText className="h-3.5 w-3.5" />

@@ -19,7 +19,7 @@ export default function HowItWorks() {
             Simple 4-Step Pipeline
           </span>
           <h2 className="text-2xl font-extrabold tracking-tight text-stone-900 md:text-3xl">
-            How AppSense Works
+            How SpiceMeter Works
           </h2>
           <p className="text-base text-stone-700">
             From messy customer text to clear, feature-by-feature app comparisons.

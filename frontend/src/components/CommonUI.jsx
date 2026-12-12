@@ -28,7 +28,7 @@ export class ErrorBoundary extends React.Component {
       return (
         <div className="min-h-screen flex items-center justify-center bg-[#FFECCB] p-6">
           <div className="max-w-lg w-full rounded-2xl border border-[#E00000]/25 bg-white p-6 shadow-card space-y-3">
-            <h1 className="text-lg font-bold text-[#B80000]">Something went wrong rendering AppSense</h1>
+            <h1 className="text-lg font-bold text-[#B80000]">Something went wrong rendering SpiceMeter</h1>
             <p className="text-xs font-mono text-[#8A0000] bg-[#FFECCB]/60 p-3 rounded-xl">
               {this.state.errorMessage}
             </p>
