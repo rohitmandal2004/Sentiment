@@ -17,6 +17,7 @@ import {
 import { AlertTriangle, ThumbsDown, ThumbsUp } from "lucide-react";
 import { api } from "../api/client";
 import {
+  AppMonogram,
   EmptyState,
   ErrorBanner,
   LoadingState,
@@ -94,16 +95,21 @@ export default function AppDetailPage({
   return (
     <div className="space-y-6">
       {/* App selector bar */}
-      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:flex-row md:items-center">
-        <div>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-2xl font-bold text-slate-900">{summary.app_name} Deep Dive</h1>
-            <ReviewCountPill count={summary.total_reviews} />
-            <LowSampleBadge totalReviews={summary.total_reviews} />
+      <section className="flex flex-col justify-between gap-4 rounded-2xl border border-stone-200/90 bg-white p-6 shadow-card md:flex-row md:items-center">
+        <div className="flex items-start gap-3.5">
+          <AppMonogram name={summary.app_name} />
+          <div>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h1 className="text-2xl font-extrabold tracking-tight text-stone-900">
+                {summary.app_name} Deep Dive
+              </h1>
+              <ReviewCountPill count={summary.total_reviews} />
+              <LowSampleBadge totalReviews={summary.total_reviews} />
+            </div>
+            <p className="mt-1 text-sm text-stone-600">
+              Feature-level sentiment, emotions, monthly trend, complaint themes, and top reviews.
+            </p>
           </div>
-          <p className="mt-1 text-sm text-slate-600">
-            Feature-level sentiment, monthly trend, top positive/negative reviews, and common complaints.
-          </p>
         </div>
 
         <div className="flex flex-wrap gap-1.5">
@@ -111,28 +117,28 @@ export default function AppDetailPage({
             <button
               key={appName}
               onClick={() => onSelectApp(appName)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+              className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition active:scale-[0.98] ${
                 appName === summary.app_name
-                  ? "bg-indigo-600 text-white"
-                  : "border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
+                  ? "bg-teal-700 text-white shadow-sm"
+                  : "border border-stone-200 bg-stone-50 text-stone-700 hover:bg-stone-100"
               }`}
             >
               {appName}
             </button>
           ))}
         </div>
-      </div>
+      </section>
 
       <StarRatingNote />
 
       {/* Summary Bar */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:col-span-2">
-          <div className="mb-2 flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+        <div className="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-card md:col-span-2">
+          <div className="mb-2.5 flex items-center justify-between">
+            <span className="text-xs font-bold uppercase tracking-wider text-stone-500">
               Sentiment Distribution ({summary.total_reviews} reviews)
             </span>
-            <span className="text-sm font-bold text-slate-800">
+            <span className="font-mono text-sm font-bold tabular-nums text-stone-800">
               Avg Score: {summary.avg_sentiment_score >= 0 ? "+" : ""}
               {summary.avg_sentiment_score}
             </span>
@@ -143,14 +149,14 @@ export default function AppDetailPage({
             negative={summary.negative_pct}
           />
         </div>
-        <div className="flex flex-col justify-center rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-          <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+        <div className="flex flex-col justify-center rounded-2xl border border-stone-200/90 bg-white p-5 shadow-card">
+          <span className="text-xs font-bold uppercase tracking-wider text-stone-500">
             Approx. Star Rating ({summary.total_reviews} reviews)
           </span>
-          <span className="mt-1 text-2xl font-extrabold text-amber-600">
+          <span className="mt-1 font-mono text-2xl font-extrabold tabular-nums text-amber-600">
             {summary.avg_star_rating.toFixed(2)} / 5.0
           </span>
-          <span className="text-[11px] text-slate-500">Approximate label only</span>
+          <span className="text-[11px] text-stone-500">Approximate label only</span>
         </div>
       </div>
 

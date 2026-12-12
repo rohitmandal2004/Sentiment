@@ -49,28 +49,31 @@ export default function TryItPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+        <span className="text-[11px] font-bold uppercase tracking-widest text-teal-700">
+          Interactive Inference
+        </span>
+        <h1 className="mt-0.5 text-2xl font-extrabold tracking-tight text-stone-900 sm:text-3xl">
           Try It: Live Review Analyzer
         </h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Type any customer review below to compare the Hugging Face Transformer model against VADER
-          and inspect per-feature sentiment detection.
+        <p className="mt-1 max-w-2xl text-sm text-stone-600">
+          Type any customer review below to compare Hugging Face RoBERTa, DistilRoBERTa Emotions,
+          VADER, and per-feature sentiment detection.
         </p>
       </div>
 
       {/* Input Card */}
       <form
         onSubmit={handleAnalyze}
-        className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4"
+        className="rounded-2xl border border-stone-200/90 bg-white p-6 shadow-card space-y-4"
       >
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-semibold text-slate-500">Quick examples:</span>
+          <span className="text-xs font-semibold text-stone-500">Quick examples:</span>
           {EXAMPLE_REVIEWS.map((ex) => (
             <button
               type="button"
               key={ex.label}
               onClick={() => setText(ex.text)}
-              className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-700 hover:bg-indigo-50 hover:border-indigo-200 hover:text-indigo-700"
+              className="rounded-lg border border-stone-200 bg-stone-50 px-3 py-1.5 text-xs font-semibold text-stone-700 transition hover:bg-teal-50 hover:border-teal-200 hover:text-teal-800 active:scale-[0.98]"
             >
               {ex.label}
             </button>
@@ -82,17 +85,17 @@ export default function TryItPage() {
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder="Type or paste a food delivery review..."
-          className="w-full rounded-xl border border-slate-300 p-3.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+          className="w-full rounded-xl border border-stone-300 bg-stone-50/40 p-4 text-sm text-stone-900 transition focus:border-teal-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20"
         />
 
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="text-xs text-slate-500">
+          <span className="font-mono text-xs tabular-nums text-stone-500">
             {text.trim().length} characters
           </span>
           <button
             type="submit"
             disabled={loading}
-            className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-xl bg-teal-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-800 active:scale-[0.98] disabled:opacity-60"
           >
             {loading ? (
               <>

@@ -37,43 +37,46 @@ const LIMITATIONS = [
 export default function LimitationsPage() {
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-          Limitations & Responsible Interpretation
+      <section className="rounded-2xl border border-stone-200/90 bg-white p-6 shadow-card">
+        <span className="text-[11px] font-bold uppercase tracking-widest text-teal-700">
+          Responsible NLP
+        </span>
+        <h1 className="mt-0.5 text-2xl font-extrabold tracking-tight text-stone-900 sm:text-3xl">
+          Limitations &amp; Responsible Interpretation
         </h1>
-        <p className="mt-1 text-sm text-slate-600">
+        <p className="mt-1 max-w-2xl text-sm text-stone-600">
           Understanding what NLP sentiment scores can and cannot tell us about food delivery apps.
         </p>
-      </div>
+      </section>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {LIMITATIONS.map((item) => {
           const Icon = item.icon;
           return (
-            <div
+            <article
               key={item.title}
-              className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+              className="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-card transition hover:border-amber-200"
             >
-              <div className="flex items-start gap-3">
-                <div className="rounded-xl bg-amber-50 p-2.5 text-amber-700 shrink-0">
+              <div className="flex items-start gap-3.5">
+                <div className="rounded-xl bg-amber-50 p-2.5 text-amber-700 shrink-0 border border-amber-200/60">
                   <Icon className="h-5 w-5" />
                 </div>
                 <div>
-                  <h2 className="text-base font-bold text-slate-900">{item.title}</h2>
-                  <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
+                  <h2 className="text-base font-bold text-stone-900">{item.title}</h2>
+                  <p className="mt-1.5 text-sm leading-relaxed text-stone-600">
                     {item.description}
                   </p>
                 </div>
               </div>
-            </div>
+            </article>
           );
         })}
       </div>
 
-      <div className="rounded-2xl border border-indigo-200 bg-indigo-50/70 p-5 text-sm text-indigo-950">
+      <div className="rounded-2xl border border-teal-200/80 bg-teal-50/70 p-5 text-sm text-teal-950">
         <strong>Small-Sample Guardrail:</strong> Any app with fewer than <strong>50 reviews</strong>{" "}
         displays a warning badge across the dashboard and receives a proportional confidence penalty (
-        <code>ReviewCount / 50</code>) in the final ranking formula.
+        <code className="font-mono text-xs">ReviewCount / 50</code>) in the final ranking formula.
       </div>
     </div>
   );

@@ -1,5 +1,5 @@
 import React from "react";
-import { AlertTriangle, Database, Info, Loader2, RefreshCw } from "lucide-react";
+import { AlertTriangle, Database, Info, RefreshCw } from "lucide-react";
 
 /**
  * React ErrorBoundary so any unexpected runtime error shows a clear message
@@ -18,15 +18,15 @@ export class ErrorBoundary extends React.Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen flex items-center justify-center bg-slate-50 p-6">
-          <div className="max-w-lg w-full rounded-2xl border border-rose-200 bg-white p-6 shadow-sm space-y-3">
+        <div className="min-h-screen flex items-center justify-center bg-[#faf9f6] p-6">
+          <div className="max-w-lg w-full rounded-2xl border border-rose-200 bg-white p-6 shadow-card space-y-3">
             <h1 className="text-lg font-bold text-rose-800">Something went wrong rendering AppSense</h1>
-            <p className="text-xs font-mono text-rose-700 bg-rose-50 p-3 rounded-lg">
+            <p className="text-xs font-mono text-rose-700 bg-rose-50 p-3 rounded-xl">
               {this.state.errorMessage}
             </p>
             <button
               onClick={() => window.location.reload()}
-              className="rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+              className="rounded-xl bg-teal-700 px-4 py-2 text-xs font-semibold text-white transition hover:bg-teal-800 active:scale-[0.98]"
             >
               Reload Page
             </button>
@@ -38,39 +38,60 @@ export class ErrorBoundary extends React.Component {
   }
 }
 
+const APP_BRAND_STYLES = {
+  swiggy: "bg-orange-100 text-orange-800 border-orange-200",
+  zomato: "bg-rose-100 text-rose-800 border-rose-200",
+  blinkit: "bg-amber-100 text-amber-800 border-amber-200",
+  zepto: "bg-violet-100 text-violet-800 border-violet-200",
+  bigbasket: "bg-emerald-100 text-emerald-800 border-emerald-200",
+};
+
+export function AppMonogram({ name }) {
+  const key = (name || "").toLowerCase();
+  const palette = APP_BRAND_STYLES[key] || "bg-teal-100 text-teal-800 border-teal-200";
+  const initial = (name || "?").charAt(0).toUpperCase();
+  return (
+    <span
+      className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border text-base font-extrabold ${palette}`}
+    >
+      {initial}
+    </span>
+  );
+}
+
 /**
  * Stacked horizontal sentiment bar showing % positive / neutral / negative.
  */
 export function SentimentBar({ positive, neutral, negative }) {
   return (
-    <div className="space-y-1.5">
-      <div className="flex h-3 w-full overflow-hidden rounded-full bg-slate-200">
+    <div className="space-y-2">
+      <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-stone-200/80">
         <div
-          className="bg-emerald-500 transition-all"
+          className="bg-emerald-500 transition-all duration-300"
           style={{ width: `${positive}%` }}
           title={`Positive: ${positive}%`}
         />
         <div
-          className="bg-amber-400 transition-all"
+          className="bg-amber-400 transition-all duration-300"
           style={{ width: `${neutral}%` }}
           title={`Neutral: ${neutral}%`}
         />
         <div
-          className="bg-rose-500 transition-all"
+          className="bg-rose-500 transition-all duration-300"
           style={{ width: `${negative}%` }}
           title={`Negative: ${negative}%`}
         />
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
-        <span className="flex items-center gap-1">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs tabular-nums text-stone-600">
+        <span className="flex items-center gap-1.5 font-medium">
           <span className="h-2 w-2 rounded-full bg-emerald-500" />
           Pos {positive}%
         </span>
-        <span className="flex items-center gap-1">
+        <span className="flex items-center gap-1.5 font-medium">
           <span className="h-2 w-2 rounded-full bg-amber-400" />
           Neu {neutral}%
         </span>
-        <span className="flex items-center gap-1">
+        <span className="flex items-center gap-1.5 font-medium">
           <span className="h-2 w-2 rounded-full bg-rose-500" />
           Neg {negative}%
         </span>
@@ -86,11 +107,11 @@ export function LowSampleBadge({ totalReviews }) {
   if (totalReviews >= 50) return null;
   return (
     <span
-      className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-800"
+      className="inline-flex items-center gap-1 rounded-md border border-amber-300 bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800"
       title="Apps with fewer than 50 reviews receive a confidence penalty in the ranking formula."
     >
-      <AlertTriangle className="h-3.5 w-3.5" />
-      &lt;50 reviews (low sample)
+      <AlertTriangle className="h-3 w-3" />
+      &lt;50 reviews
     </span>
   );
 }
@@ -100,7 +121,7 @@ export function LowSampleBadge({ totalReviews }) {
  */
 export function ReviewCountPill({ count }) {
   return (
-    <span className="inline-flex items-center rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700">
+    <span className="inline-flex items-center rounded-md border border-stone-200 bg-stone-100/80 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-stone-700">
       {count} reviews
     </span>
   );
@@ -112,16 +133,17 @@ export function ReviewCountPill({ count }) {
 export function SampleDataBanner({ isSample }) {
   if (!isSample) return null;
   return (
-    <div className="border-b border-amber-200 bg-amber-50/90 px-4 py-2 text-xs text-amber-900">
+    <div className="border-b border-amber-200/80 bg-amber-50/75 px-4 py-2 text-xs text-amber-950">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 font-medium">
-          <Database className="h-4 w-4 text-amber-600 shrink-0" />
+          <Database className="h-3.5 w-3.5 text-amber-700 shrink-0" />
           <span>
-            <strong className="rounded bg-amber-200/80 px-1.5 py-0.5 text-[11px] uppercase tracking-wide">
+            <strong className="rounded bg-amber-200/80 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-950">
               SAMPLE DATA
             </strong>{" "}
-            Showing the built-in 750-review sample dataset (5 apps &times; 150 reviews). Drop your own CSV at{" "}
-            <code className="rounded bg-amber-100 px-1 py-0.5">data/reviews.csv</code> to analyze real public reviews.
+            Showing the built-in 750-review sample dataset (5 apps &times; 150 reviews). Upload your own CSV via{" "}
+            <strong>Upload CSV</strong> or replace{" "}
+            <code className="rounded bg-amber-100/90 px-1.5 py-0.5 font-mono text-[11px]">data/reviews.csv</code>.
           </span>
         </div>
       </div>
@@ -134,44 +156,69 @@ export function SampleDataBanner({ isSample }) {
  */
 export function StarRatingNote() {
   return (
-    <div className="flex items-start gap-2.5 rounded-lg border border-sky-200 bg-sky-50 px-3.5 py-2.5 text-xs text-sky-900">
-      <Info className="mt-0.5 h-4 w-4 shrink-0 text-sky-600" />
-      <p>
+    <div className="flex items-start gap-2.5 rounded-xl border border-teal-200/70 bg-teal-50/60 px-4 py-3 text-xs text-teal-950">
+      <Info className="mt-0.5 h-4 w-4 shrink-0 text-teal-700" />
+      <p className="leading-relaxed">
         <strong>Approximate Labels Note:</strong> Star ratings (1–5) are only approximate labels of
-        customer sentiment. Reviewers often give 3 stars with positive comments or 4 stars while
+        customer sentiment. Reviewers often leave 3 stars with positive comments or 4 stars while
         complaining about delivery fees.
       </p>
     </div>
   );
 }
 
+/**
+ * Skeleton loading layout matching the card grid.
+ */
 export function LoadingState({ message = "Loading sentiment analytics..." }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-white py-16 text-slate-600">
-      <Loader2 className="mb-3 h-7 w-7 animate-spin text-indigo-600" />
-      <p className="text-sm font-medium">{message}</p>
+    <div className="space-y-5 animate-pulse">
+      <div className="rounded-2xl border border-stone-200/80 bg-white p-6 shadow-card">
+        <div className="h-6 w-64 rounded-lg bg-stone-200" />
+        <div className="mt-2 h-4 w-96 max-w-full rounded-md bg-stone-100" />
+        <p className="mt-3 text-xs font-medium text-teal-700">{message}</p>
+      </div>
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+        {[1, 2, 3].map((idx) => (
+          <div
+            key={idx}
+            className="h-52 rounded-2xl border border-stone-200/80 bg-white p-5 shadow-card space-y-4"
+          >
+            <div className="flex items-center gap-3">
+              <div className="h-10 w-10 rounded-xl bg-stone-200" />
+              <div className="space-y-2">
+                <div className="h-4 w-24 rounded bg-stone-200" />
+                <div className="h-3 w-16 rounded bg-stone-100" />
+              </div>
+            </div>
+            <div className="h-16 rounded-xl bg-stone-100" />
+            <div className="h-8 rounded-lg bg-stone-100" />
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
 
 export function ErrorBanner({ error, onRetry }) {
   return (
-    <div className="rounded-xl border border-rose-200 bg-rose-50 p-5 text-rose-900">
+    <div className="rounded-2xl border border-rose-200 bg-rose-50/90 p-5 text-rose-950 shadow-sm">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-start gap-3">
           <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-rose-600" />
           <div>
-            <h3 className="text-sm font-semibold">Could not load data from the backend API</h3>
-            <p className="mt-1 text-xs text-rose-700">{error}</p>
-            <p className="mt-1 text-xs text-rose-600">
-              Make sure FastAPI is running on port 8000 (<code>uvicorn backend.main:app --reload</code>).
+            <h3 className="text-sm font-bold">Could not load data from the backend API</h3>
+            <p className="mt-1 text-xs text-rose-800">{error}</p>
+            <p className="mt-1 text-xs text-rose-700">
+              Ensure FastAPI is running on port 8000 (
+              <code className="font-mono">uvicorn backend.main:app --reload</code>).
             </p>
           </div>
         </div>
         {onRetry && (
           <button
             onClick={onRetry}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-rose-700"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-rose-700 active:scale-[0.98]"
           >
             <RefreshCw className="h-3.5 w-3.5" />
             Retry
@@ -184,22 +231,24 @@ export function ErrorBanner({ error, onRetry }) {
 
 export function EmptyState({ title = "No data available", subtitle = "" }) {
   return (
-    <div className="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
-      <p className="text-sm font-semibold text-slate-700">{title}</p>
-      {subtitle && <p className="mt-1 text-xs text-slate-500">{subtitle}</p>}
+    <div className="rounded-2xl border border-dashed border-stone-300 bg-white/80 px-6 py-12 text-center">
+      <p className="text-sm font-semibold text-stone-800">{title}</p>
+      {subtitle && <p className="mt-1 text-xs text-stone-500">{subtitle}</p>}
     </div>
   );
 }
 
 export function SentimentPill({ label }) {
   const styles = {
-    positive: "bg-emerald-100 text-emerald-800 border-emerald-200",
-    neutral: "bg-amber-100 text-amber-800 border-amber-200",
-    negative: "bg-rose-100 text-rose-800 border-rose-200",
+    positive: "bg-emerald-50 text-emerald-800 border-emerald-200",
+    neutral: "bg-amber-50 text-amber-800 border-amber-200",
+    negative: "bg-rose-50 text-rose-800 border-rose-200",
   };
-  const cls = styles[label] || "bg-slate-100 text-slate-700 border-slate-200";
+  const cls = styles[label] || "bg-stone-100 text-stone-700 border-stone-200";
   return (
-    <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold capitalize ${cls}`}>
+    <span
+      className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-semibold capitalize ${cls}`}
+    >
       {label}
     </span>
   );

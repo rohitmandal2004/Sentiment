@@ -98,21 +98,27 @@ export default function UploadPage({ onDatasetUpdated, onNavigate }) {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm md:flex-row md:items-center">
+      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-stone-200/90 bg-white p-6 shadow-card md:flex-row md:items-center">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          <span className="text-[11px] font-bold uppercase tracking-widest text-teal-700">
+            Custom Dataset Import
+          </span>
+          <h1 className="mt-0.5 text-2xl font-extrabold tracking-tight text-stone-900 sm:text-3xl">
             Upload Custom Review CSV
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Upload any CSV with <code>app_name</code> (or <code>product_name</code>) and{" "}
-            <code>review_text</code>. Optional columns: <code>rating</code> (1–5) and <code>date</code>.
+          <p className="mt-1 text-sm text-stone-600">
+            Upload any CSV with <code className="font-mono text-xs">app_name</code> (or{" "}
+            <code className="font-mono text-xs">product_name</code>) and{" "}
+            <code className="font-mono text-xs">review_text</code>. Optional columns:{" "}
+            <code className="font-mono text-xs">rating</code> (1–5) and{" "}
+            <code className="font-mono text-xs">date</code>.
           </p>
         </div>
 
         <button
           onClick={handleResetSample}
           disabled={resetting || job?.status === "processing"}
-          className="inline-flex items-center gap-1.5 self-start rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 self-start rounded-xl border border-stone-300 bg-white px-4 py-2 text-xs font-semibold text-stone-700 transition hover:bg-stone-50 active:scale-[0.98] disabled:opacity-50"
         >
           {resetting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RotateCcw className="h-3.5 w-3.5" />}
           Restore Sample Dataset
@@ -120,16 +126,17 @@ export default function UploadPage({ onDatasetUpdated, onNavigate }) {
       </div>
 
       {/* File Drop / Picker */}
-      <div className="rounded-2xl border-2 border-dashed border-slate-300 bg-white p-8 text-center shadow-sm">
-        <UploadCloud className="mx-auto h-10 w-10 text-indigo-500" />
-        <p className="mt-2 text-sm font-semibold text-slate-800">
+      <div className="rounded-2xl border-2 border-dashed border-stone-300 bg-white/80 p-10 text-center shadow-card">
+        <UploadCloud className="mx-auto h-11 w-11 text-teal-600" />
+        <p className="mt-3 text-sm font-bold text-stone-900">
           Choose a CSV file (max {MAX_FILE_MB} MB)
         </p>
-        <p className="mt-1 text-xs text-slate-500">
-          Columns: <code>app_name</code> or <code>product_name</code>, <code>review_text</code>,{" "}
-          <code>rating</code> (optional), <code>date</code> (optional)
+        <p className="mt-1 text-xs text-stone-500">
+          Columns: <code className="font-mono">app_name</code> or <code className="font-mono">product_name</code>,{" "}
+          <code className="font-mono">review_text</code>, <code className="font-mono">rating</code> (optional),{" "}
+          <code className="font-mono">date</code> (optional)
         </p>
-        <label className="mt-4 inline-flex cursor-pointer items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700">
+        <label className="mt-5 inline-flex cursor-pointer items-center gap-2 rounded-xl bg-teal-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-800 active:scale-[0.98]">
           <FileSpreadsheet className="h-4 w-4" />
           Select CSV File
           <input type="file" accept=".csv" onChange={handleFileChange} className="hidden" />
