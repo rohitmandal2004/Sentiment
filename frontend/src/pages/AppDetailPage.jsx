@@ -127,13 +127,13 @@ export default function AppDetailPage({
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-2xl font-extrabold tracking-tight text-stone-900">
-                {summary.app_name} Deep Dive
+                {summary.app_name}
               </h1>
               <ReviewCountPill count={summary.total_reviews} />
               <LowSampleBadge totalReviews={summary.total_reviews} />
             </div>
-            <p className="mt-1 text-base md:text-sm text-stone-600">
-              Feature-level sentiment, emotions, monthly trend, complaint themes, and top reviews.
+            <p className="mt-1 text-xs text-stone-500">
+              Feature scores, emotions, monthly trend &amp; top reviews
             </p>
           </div>
         </div>

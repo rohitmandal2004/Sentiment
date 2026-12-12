@@ -42,14 +42,11 @@ export default function RankingPage({ onSelectApp, excludeLowQuality = false }) 
   return (
     <div className="space-y-5 md:space-y-6">
       <div>
-        <span className="text-[11px] font-bold uppercase tracking-widest text-[#E00000]">
-          Weighted Score Leaderboard
-        </span>
-        <h1 className="mt-0.5 text-2xl font-extrabold tracking-tight text-stone-900 lg:text-3xl">
+        <h1 className="text-2xl font-extrabold tracking-tight text-stone-900 lg:text-3xl">
           App Sentiment Leaderboard
         </h1>
-        <p className="mt-1 max-w-2xl text-base md:text-sm text-stone-600">
-          Which food delivery app customers feel most positive about, and the feature-level reason why.
+        <p className="mt-1 text-sm text-stone-600">
+          Overall ranking combining net sentiment, feature scores, and sample size.
         </p>
       </div>
 
@@ -62,40 +59,40 @@ export default function RankingPage({ onSelectApp, excludeLowQuality = false }) 
             </div>
             <div className="space-y-1 min-w-0">
               <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-950">
-                #1 Overall Sentiment Leader
+                #1 Sentiment Leader
               </span>
               <h2 className="flex flex-wrap items-center gap-2 text-xl font-extrabold tracking-tight text-stone-900">
                 <AppMonogram name={data.top_app} size="sm" />
                 <span>{data.top_app}</span>
-                <span className="block sm:inline font-mono text-sm font-bold tabular-nums text-[#2c8206]">
-                  (Score: {data.rankings[0].final_score} · {data.rankings[0].total_reviews} reviews)
+                <span className="font-mono text-sm font-bold tabular-nums text-[#2c8206]">
+                  +{data.rankings[0].final_score} ({data.rankings[0].total_reviews} reviews)
                 </span>
               </h2>
-              <p className="text-base md:text-sm leading-relaxed text-stone-800">{data.top_reason}</p>
+              <p className="text-sm leading-relaxed text-stone-800">{data.top_reason}</p>
             </div>
           </div>
         </section>
       )}
 
-      {/* Documented Formula Card */}
-      <section className="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-card">
-        <div className="flex items-start gap-3">
-          <div className="rounded-xl bg-[#FFECCB] p-2 text-[#E00000] shrink-0">
-            <Calculator className="h-5 w-5" />
+      {/* Compact Collapsible Formula */}
+      <details className="rounded-2xl border border-stone-200/90 bg-white px-5 py-3.5 shadow-card group">
+        <summary className="flex cursor-pointer items-center justify-between gap-3 text-sm font-bold text-stone-900 list-none">
+          <span className="inline-flex items-center gap-2">
+            <Calculator className="h-4 w-4 text-[#E00000]" />
+            Ranking Formula
+          </span>
+          <span className="text-xs font-semibold text-[#E00000] group-open:hidden">Show formula</span>
+          <span className="text-xs font-semibold text-stone-500 hidden group-open:inline">Hide</span>
+        </summary>
+        <div className="mt-3 space-y-2 border-t border-stone-100 pt-3">
+          <div className="overflow-x-auto">
+            <code className="block rounded-xl border border-[#E00000]/15 bg-[#FFECCB]/40 px-3.5 py-2 font-mono text-xs font-semibold text-[#8A0000] whitespace-nowrap md:whitespace-normal">
+              {data.formula}
+            </code>
           </div>
-          <div className="space-y-2 flex-1 min-w-0">
-            <h3 className="text-sm font-bold text-stone-900">Documented Ranking Formula</h3>
-            <div className="overflow-x-auto">
-              <code className="block rounded-xl border border-[#E00000]/15 bg-[#FFECCB]/40 px-3.5 py-2.5 font-mono text-xs font-semibold text-[#8A0000] whitespace-nowrap md:whitespace-normal">
-                {data.formula}
-              </code>
-            </div>
-            <p className="text-xs leading-relaxed text-stone-600">
-              {data.formula_details?.explanation}
-            </p>
-          </div>
+          <p className="text-xs text-stone-600">{data.formula_details?.explanation}</p>
         </div>
-      </section>
+      </details>
 
       <StarRatingNote />
 

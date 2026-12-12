@@ -177,19 +177,15 @@ export function ReviewCountPill({ count }) {
 export function SampleDataBanner({ isSample }) {
   if (!isSample) return null;
   return (
-    <div className="border-b border-[#FFA97B]/60 bg-[#FFA97B]/30 px-4 py-2 text-xs text-stone-900">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2 font-medium">
-          <Database className="h-3.5 w-3.5 text-[#E00000] shrink-0" />
-          <span>
-            <strong className="rounded bg-[#E00000] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#FFECCB]">
-              SAMPLE DATA
-            </strong>{" "}
-            Showing the built-in 750-review sample dataset (5 apps &times; 150 reviews). Upload your own CSV via{" "}
-            <strong>Upload</strong> or replace{" "}
-            <code className="rounded bg-white/80 px-1.5 py-0.5 font-mono text-[11px]">data/reviews.csv</code>.
-          </span>
-        </div>
+    <div className="border-b border-[#FFA97B]/50 bg-[#FFA97B]/25 px-4 py-1.5 text-xs text-stone-800">
+      <div className="mx-auto flex max-w-7xl items-center justify-center gap-2 text-center">
+        <Database className="h-3.5 w-3.5 text-[#E00000] shrink-0" />
+        <span>
+          <strong className="rounded bg-[#E00000] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#FFECCB]">
+            SAMPLE DATA
+          </strong>{" "}
+          Showing 750 built-in sample reviews (5 apps). Upload a CSV anytime.
+        </span>
       </div>
     </div>
   );
@@ -200,13 +196,11 @@ export function SampleDataBanner({ isSample }) {
  */
 export function StarRatingNote() {
   return (
-    <div className="flex items-start gap-2.5 rounded-xl border border-[#FFA97B]/80 bg-white/90 px-4 py-3 text-xs text-stone-800 shadow-sm">
-      <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#E00000]" />
-      <p className="leading-relaxed">
-        <strong>Approximate Labels Note:</strong> Star ratings (1–5) are only approximate labels of
-        customer sentiment. Reviewers often leave 3 stars with positive comments or 4 stars while
-        complaining about delivery fees.
-      </p>
+    <div className="flex items-center gap-2 rounded-xl border border-[#FFA97B]/65 bg-white/85 px-3.5 py-2 text-xs text-stone-700">
+      <Info className="h-3.5 w-3.5 shrink-0 text-[#E00000]" />
+      <span>
+        <strong>Note:</strong> Star ratings (1–5) are approximate labels — text sentiment can differ.
+      </span>
     </div>
   );
 }

@@ -100,18 +100,14 @@ export default function UploadPage({ onDatasetUpdated, onNavigate }) {
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-4 rounded-2xl border border-stone-200/90 bg-white p-6 shadow-card md:flex-row md:items-center">
         <div>
-          <span className="text-[11px] font-bold uppercase tracking-widest text-[#E00000]">
-            Custom Dataset Import
-          </span>
-          <h1 className="mt-0.5 text-2xl font-extrabold tracking-tight text-stone-900 sm:text-3xl">
-            Upload Custom Review CSV
+          <h1 className="text-2xl font-extrabold tracking-tight text-stone-900 sm:text-3xl">
+            Upload Review CSV
           </h1>
           <p className="mt-1 text-sm text-stone-600">
-            Upload any CSV with <code className="font-mono text-xs">app_name</code> (or{" "}
-            <code className="font-mono text-xs">product_name</code>) and{" "}
-            <code className="font-mono text-xs">review_text</code>. Optional columns:{" "}
-            <code className="font-mono text-xs">rating</code> (1–5) and{" "}
-            <code className="font-mono text-xs">date</code>.
+            Required: <code className="font-mono text-xs">app_name</code>,{" "}
+            <code className="font-mono text-xs">review_text</code> · Optional:{" "}
+            <code className="font-mono text-xs">rating</code>,{" "}
+            <code className="font-mono text-xs">date</code>
           </p>
         </div>
 

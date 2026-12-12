@@ -83,14 +83,11 @@ export default function ComparePage({ allApps, excludeLowQuality = false }) {
   return (
     <div className="space-y-5 md:space-y-6">
       <section className="rounded-2xl border border-stone-200/90 bg-white p-5 md:p-6 shadow-card">
-        <span className="text-[11px] font-bold uppercase tracking-widest text-[#E00000]">
-          Head-to-Head Analysis
-        </span>
-        <h1 className="mt-0.5 text-2xl font-extrabold tracking-tight text-stone-900 lg:text-3xl">
-          Compare Apps Side-by-Side
+        <h1 className="text-2xl font-extrabold tracking-tight text-stone-900 lg:text-3xl">
+          Compare Apps
         </h1>
-        <p className="mt-1 text-base md:text-sm text-stone-600">
-          Select <strong>2 or 3 apps</strong> below to compare their feature-level sentiment radar and scores.
+        <p className="mt-1 text-sm text-stone-600">
+          Pick 2 or 3 apps to compare feature scores side by side.
         </p>
 
         <div className="mt-4 flex flex-wrap gap-2">

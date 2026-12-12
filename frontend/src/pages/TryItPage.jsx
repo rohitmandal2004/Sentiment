@@ -49,15 +49,11 @@ export default function TryItPage() {
   return (
     <div className="space-y-5 md:space-y-6">
       <div>
-        <span className="text-[11px] font-bold uppercase tracking-widest text-[#E00000]">
-          Interactive Inference
-        </span>
-        <h1 className="mt-0.5 text-2xl font-extrabold tracking-tight text-stone-900 lg:text-3xl">
-          Try It: Live Review Analyzer
+        <h1 className="text-2xl font-extrabold tracking-tight text-stone-900 lg:text-3xl">
+          Try It: Review Analyzer
         </h1>
-        <p className="mt-1 max-w-2xl text-base md:text-sm text-stone-600">
-          Type any customer review to compare Hugging Face RoBERTa, DistilRoBERTa Emotions,
-          VADER, and per-feature sentiment detection.
+        <p className="mt-1 text-sm text-stone-600">
+          Test any review across RoBERTa, VADER, emotions, and feature sentiment.
         </p>
       </div>
 

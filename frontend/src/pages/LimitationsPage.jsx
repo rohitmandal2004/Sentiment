@@ -6,31 +6,31 @@ const LIMITATIONS = [
     icon: ShieldAlert,
     title: "1. Reviews Can Be Biased or Fake",
     description:
-      "Public app store and food delivery reviews can include promotional spam, competitor down-voting, or incentivized 5-star ratings. Automated sentiment models treat every review as genuine unless filtered beforehand.",
+      "Public reviews may include promotional spam or fake ratings unless filtered beforehand.",
   },
   {
     icon: AlertCircle,
-    title: "2. Extremity / Selection Bias",
+    title: "2. Extremity Selection Bias",
     description:
-      "Most everyday customers who receive an ordinary, acceptable order never write a review. People usually post reviews only when they are very happy or very angry, which skews the sample toward extreme opinions.",
+      "Most ordinary orders go unreviewed; very happy or very angry customers post the most.",
   },
   {
     icon: Smile,
-    title: "3. Sarcasm and Negation Can Fool Models",
+    title: "3. Sarcasm & Negation Can Fool Models",
     description:
-      "Rule-based models like VADER count positive words such as 'great' or 'five star' even in sarcastic complaints ('Oh great, ice cold food after 90 minutes!'). Even transformer models can struggle with subtle double negations or regional slang.",
+      "Phrases like \"Oh great, ice cold food!\" or double negatives can still trip up sentiment models.",
   },
   {
     icon: Sparkles,
-    title: "4. Sentiment Measures Emotion, Not Objective Service Quality",
+    title: "4. Feelings, Not Objective Quality",
     description:
-      "A high sentiment score reflects what reviewers felt and chose to write about—not an objective audit of delivery speed, kitchen hygiene, or refund turnaround times.",
+      "Scores show what reviewers felt and wrote—not an objective audit of service speed or hygiene.",
   },
   {
     icon: Star,
-    title: "5. Star Ratings Are Only Approximate Labels",
+    title: "5. Star Ratings Are Approximate",
     description:
-      "Customers frequently leave 3 stars with glowing praise or 4 stars with a sharp complaint about packaging or surge fees. That is why manual human labels in data/labeled_sample.csv are essential for true model evaluation.",
+      "Ratings (1–5) often disagree with text; manual human labels in labeled_sample.csv give a truer check.",
   },
 ];
 
@@ -38,14 +38,11 @@ export default function LimitationsPage() {
   return (
     <div className="space-y-6">
       <section className="rounded-2xl border border-stone-200/90 bg-white p-6 shadow-card">
-        <span className="text-[11px] font-bold uppercase tracking-widest text-[#E00000]">
-          Responsible NLP
-        </span>
-        <h1 className="mt-0.5 text-2xl font-extrabold tracking-tight text-stone-900 sm:text-3xl">
-          Limitations &amp; Responsible Interpretation
+        <h1 className="text-2xl font-extrabold tracking-tight text-stone-900 sm:text-3xl">
+          Limitations
         </h1>
-        <p className="mt-1 max-w-2xl text-sm text-stone-600">
-          Understanding what NLP sentiment scores can and cannot tell us about food delivery apps.
+        <p className="mt-1 text-sm text-stone-600">
+          Key things to keep in mind when reading sentiment scores.
         </p>
       </section>
 

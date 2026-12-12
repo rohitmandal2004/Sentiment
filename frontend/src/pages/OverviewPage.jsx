@@ -93,64 +93,34 @@ export default function OverviewPage({ onSelectApp, onNavigate, excludeLowQualit
 
   return (
     <div className="space-y-5 md:space-y-6">
-      {/* Header + Laptop Summary Strip */}
-      <section className="rounded-2xl border border-stone-200/90 bg-white p-5 md:p-6 shadow-card space-y-5">
+      {/* Header */}
+      <section className="rounded-2xl border border-stone-200/90 bg-white p-5 md:p-6 shadow-card">
         <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
-          <div className="space-y-1.5">
-            <span className="text-[11px] font-bold uppercase tracking-widest text-[#E00000]">
-              Sentiment Landscape
-            </span>
+          <div className="space-y-1">
             <h1 className="text-2xl font-extrabold tracking-tight text-stone-900 lg:text-3xl">
               Food Delivery Sentiment Overview
             </h1>
-            <p className="max-w-2xl text-base md:text-sm leading-relaxed text-stone-600">
-              Comparing <strong className="tabular-nums text-stone-900">{data.apps.length}</strong> apps across{" "}
-              <strong className="tabular-nums text-stone-900">{data.total_reviews}</strong> cleaned customer reviews.
+            <p className="text-sm text-stone-600">
+              <strong className="tabular-nums text-stone-900">{data.apps.length}</strong> apps ·{" "}
+              <strong className="tabular-nums text-stone-900">{data.total_reviews}</strong> reviews ·{" "}
+              Model: <code className="font-mono text-xs text-stone-700">{data.hf_model_name}</code>
             </p>
           </div>
-          <div className="flex flex-col gap-2.5 sm:flex-row">
+          <div className="flex flex-col gap-2.5 sm:flex-row shrink-0">
             <button
               onClick={() => onNavigate("ranking")}
-              className="smooth-btn inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-[#E00000] px-4 py-2.5 text-sm md:text-xs font-semibold text-[#FFECCB] shadow-sm hover:bg-[#B80000]"
+              className="smooth-btn inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-[#E00000] px-4 py-2 text-xs font-semibold text-[#FFECCB] shadow-sm hover:bg-[#B80000]"
             >
               <Trophy className="h-4 w-4" />
               View Ranking
             </button>
             <button
               onClick={() => onNavigate("compare")}
-              className="smooth-btn inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#FFA97B] bg-[#FFECCB]/70 px-4 py-2.5 text-sm md:text-xs font-semibold text-stone-900 hover:bg-[#FFA97B]/45"
+              className="smooth-btn inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#FFA97B] bg-[#FFECCB]/70 px-4 py-2 text-xs font-semibold text-stone-900 hover:bg-[#FFA97B]/45"
             >
               <BarChart3 className="h-4 w-4" />
               Compare Apps
             </button>
-          </div>
-        </div>
-
-        {/* Summary Strip on Laptop (visible cleanly on lg+, compact 3-up on md+) */}
-        <div className="grid grid-cols-1 gap-3 border-t border-stone-100 pt-4 sm:grid-cols-3">
-          <div className="rounded-xl bg-[#FFECCB]/55 px-4 py-3 border border-[#FFA97B]/50">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-stone-600">
-              Apps Compared
-            </div>
-            <div className="mt-0.5 font-mono text-xl font-extrabold tabular-nums text-stone-900">
-              {data.apps.length}
-            </div>
-          </div>
-          <div className="rounded-xl bg-[#9FED72]/25 px-4 py-3 border border-[#9FED72]/70">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-stone-700">
-              Cleaned Reviews
-            </div>
-            <div className="mt-0.5 font-mono text-xl font-extrabold tabular-nums text-emerald-950">
-              {data.total_reviews}
-            </div>
-          </div>
-          <div className="rounded-xl bg-[#FFA97B]/25 px-4 py-3 border border-[#FFA97B]/60">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-stone-600">
-              Main Transformer Model
-            </div>
-            <div className="mt-1 truncate font-mono text-xs font-semibold text-stone-800" title={data.hf_model_name}>
-              {data.hf_model_name}
-            </div>
           </div>
         </div>
       </section>
