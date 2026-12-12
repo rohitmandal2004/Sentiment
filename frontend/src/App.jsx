@@ -7,6 +7,7 @@ import {
   LayoutGrid,
   Sparkles,
   Trophy,
+  UploadCloud,
 } from "lucide-react";
 import { api } from "./api/client";
 import { SampleDataBanner } from "./components/CommonUI";
@@ -17,6 +18,7 @@ import ComparePage from "./pages/ComparePage";
 import TryItPage from "./pages/TryItPage";
 import ModelAccuracyPage from "./pages/ModelAccuracyPage";
 import LimitationsPage from "./pages/LimitationsPage";
+import UploadPage from "./pages/UploadPage";
 
 const NAV_ITEMS = [
   { id: "overview", label: "Overview", icon: LayoutGrid },
@@ -24,6 +26,7 @@ const NAV_ITEMS = [
   { id: "detail", label: "App Detail", icon: BarChart2 },
   { id: "compare", label: "Compare", icon: GitCompare },
   { id: "try-it", label: "Try It", icon: Sparkles },
+  { id: "upload", label: "Upload CSV", icon: UploadCloud },
   { id: "accuracy", label: "Model Accuracy", icon: Activity },
   { id: "limitations", label: "Limitations", icon: AlertTriangle },
 ];
@@ -34,20 +37,22 @@ export default function App() {
   const [allApps, setAllApps] = useState([]);
   const [isSampleData, setIsSampleData] = useState(false);
 
+  const refreshAppList = async () => {
+    try {
+      const res = await api.getApps();
+      setIsSampleData(Boolean(res.is_sample_data));
+      const names = (res.apps || []).map((a) => a.app_name);
+      setAllApps(names);
+      if (names.length > 0 && !names.includes(selectedApp)) {
+        setSelectedApp(names[0]);
+      }
+    } catch {
+      // Individual pages handle and display API connectivity errors cleanly
+    }
+  };
+
   useEffect(() => {
-    api
-      .getApps()
-      .then((res) => {
-        setIsSampleData(Boolean(res.is_sample_data));
-        const names = (res.apps || []).map((a) => a.app_name);
-        setAllApps(names);
-        if (names.length > 0 && !names.includes(selectedApp)) {
-          setSelectedApp(names[0]);
-        }
-      })
-      .catch(() => {
-        // Individual pages handle and display API connectivity errors cleanly
-      });
+    refreshAppList();
   }, []);
 
   const handleSelectApp = (appName) => {
@@ -118,6 +123,9 @@ export default function App() {
         )}
         {page === "compare" && <ComparePage allApps={allApps} />}
         {page === "try-it" && <TryItPage />}
+        {page === "upload" && (
+          <UploadPage onDatasetUpdated={refreshAppList} onNavigate={setPage} />
+        )}
         {page === "accuracy" && <ModelAccuracyPage />}
         {page === "limitations" && <LimitationsPage />}
       </main>

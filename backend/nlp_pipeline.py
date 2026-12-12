@@ -337,16 +337,23 @@ def run_or_load_pipeline(
     csv_path: Path = DEFAULT_REVIEWS_CSV,
     db_path: Path = DB_PATH,
     force_recompute: bool = False,
+    progress_callback: Any = None,
 ) -> tuple[pd.DataFrame, pd.DataFrame, dict[str, Any]]:
     """
     Ensure the dataset is loaded, analyzed with VADER + Hugging Face + Aspects,
     and cached in SQLite. Returns `(reviews_df, aspects_df, meta_info)`.
     """
+    def _report(pct: int, msg: str) -> None:
+        if callable(progress_callback):
+            progress_callback(pct, msg)
+
+    _report(10, "Loading and cleaning CSV reviews...")
     cleaned_df, clean_stats = load_and_clean_reviews(csv_path=csv_path)
     create_labeled_sample(cleaned_df)
     dataset_hash = _sha256_file(csv_path)
 
     if not force_recompute and is_cache_valid(dataset_hash, db_path=db_path):
+        _report(100, "Loaded cached analysis from SQLite.")
         reviews_df = load_cached_reviews(db_path=db_path)
         aspects_df = load_cached_aspects(db_path=db_path)
         meta = {
@@ -360,14 +367,17 @@ def run_or_load_pipeline(
         return reviews_df, aspects_df, meta
 
     # 1. Classical preprocessing tokens
+    _report(25, "Tokenizing & lemmatizing text (NLTK)...")
     cleaned_df["preprocessed_tokens"] = cleaned_df["cleaned_text"].apply(preprocess_text)
 
     # 2. VADER baseline
+    _report(40, "Running VADER baseline sentiment...")
     vader_results = [analyze_vader(t) for t in cleaned_df["cleaned_text"].tolist()]
     cleaned_df["vader_label"] = [r["label"] for r in vader_results]
     cleaned_df["vader_compound"] = [r["compound"] for r in vader_results]
 
     # 3. Hugging Face main model (batched)
+    _report(55, "Running Hugging Face Transformer model...")
     hf_model = get_hf_model()
     hf_results = hf_model.predict_batch(cleaned_df["cleaned_text"].tolist(), batch_size=32)
     cleaned_df["hf_label"] = [r["label"] for r in hf_results]
@@ -378,6 +388,7 @@ def run_or_load_pipeline(
     reviews_to_save = cleaned_df.rename(columns={"review_id": "id"}).copy()
 
     # 4. Aspect-based sentiment analysis on feature-mentioning clauses
+    _report(80, "Running aspect-based sentiment analysis...")
     clause_entries = extract_aspect_clauses(reviews_to_save.to_dict(orient="records"))
     if clause_entries:
         clause_texts = [c["sentence_text"] for c in clause_entries]
@@ -408,7 +419,9 @@ def run_or_load_pipeline(
         "cleaned_count": str(clean_stats["cleaned_count"]),
         "duplicates_removed": str(clean_stats["duplicates_removed"]),
     }
+    _report(95, "Saving results to SQLite cache...")
     save_pipeline_results(reviews_to_save, aspects_df, meta_to_save, db_path=db_path)
+    _report(100, "Analysis complete!")
 
     meta_out = {
         **clean_stats,

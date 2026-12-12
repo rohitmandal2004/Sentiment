@@ -114,8 +114,12 @@ Open `notebooks/appsense_pipeline.ipynb` in VS Code or Jupyter (`pip install jup
 
 ## Using Your Own Public CSV Dataset & Manual Evaluation
 
-1. **Custom Dataset:** Place a CSV at `data/reviews.csv` with columns `app_name, review_text, rating, date` (and delete `data/labeled_sample.csv` if you want a fresh 200-row sample generated from your new CSV). Restart the backend—AppSense detects the new file hash, removes the `SAMPLE DATA` banner, cleans the data, and caches the new predictions in SQLite.
-2. **Manual Evaluation (`data/labeled_sample.csv`):** Open `data/labeled_sample.csv` in Excel or Google Sheets and fill the `human_label` column with `positive`, `neutral`, or `negative`. Refresh the **Model Accuracy** page in the UI (or call `GET /model-evaluation?refresh=true`) to evaluate VADER vs Hugging Face against your hand-labeled ground truth.
+1. **In-App CSV Upload (`Upload CSV` page):**
+   - Upload any `.csv` file (up to 10 MB) with `app_name` (or `product_name`) and `review_text` (`rating` and `date` are optional—defaulting to `3` and today's date if omitted).
+   - AppSense validates the columns, previews the first 10 rows, and runs the full cleaning + NLP pipeline in a background job with a live progress bar (`POST /upload-csv` + `GET /upload-status/{job_id}`).
+   - Click **Restore Sample Dataset** anytime to return to the 750-review sample data.
+2. **File-Based Custom Dataset:** You can also place a CSV directly at `data/reviews.csv` and restart the backend—AppSense detects the new file hash, removes the `SAMPLE DATA` banner, cleans the data, and caches the new predictions in SQLite.
+3. **Manual Evaluation (`data/labeled_sample.csv`):** Open `data/labeled_sample.csv` in Excel or Google Sheets and fill the `human_label` column with `positive`, `neutral`, or `negative`. Refresh the **Model Accuracy** page in the UI (or call `GET /model-evaluation?refresh=true`) to evaluate VADER vs Hugging Face against your hand-labeled ground truth.
 
 ---
 

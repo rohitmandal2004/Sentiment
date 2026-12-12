@@ -49,4 +49,32 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ review_text: reviewText }),
     }),
+  previewCsv: async (file) => {
+    const formData = new FormData();
+    formData.append("file", file);
+    const res = await fetch(`${BASE_URL}/upload-csv/preview`, {
+      method: "POST",
+      body: formData,
+    });
+    const payload = await res.json().catch(() => null);
+    if (!res.ok) {
+      throw new Error(payload?.detail || `Preview failed (${res.status})`);
+    }
+    return payload;
+  },
+  uploadCsv: async (file) => {
+    const formData = new FormData();
+    formData.append("file", file);
+    const res = await fetch(`${BASE_URL}/upload-csv`, {
+      method: "POST",
+      body: formData,
+    });
+    const payload = await res.json().catch(() => null);
+    if (!res.ok) {
+      throw new Error(payload?.detail || `Upload failed (${res.status})`);
+    }
+    return payload;
+  },
+  getUploadStatus: (jobId) => request(`/upload-status/${encodeURIComponent(jobId)}`),
+  resetSampleData: () => request("/reset-sample-data", { method: "POST" }),
 };

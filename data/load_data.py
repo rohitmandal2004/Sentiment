@@ -28,8 +28,37 @@ DEFAULT_REVIEWS_CSV = DATA_DIR / "reviews.csv"
 LABELED_SAMPLE_CSV = DATA_DIR / "labeled_sample.csv"
 DATASET_META_JSON = DATA_DIR / "dataset_meta.json"
 
-# Standard columns expected in any public app-review CSV
+# Standard columns expected in any public app-review CSV (`product_name` is accepted alias for `app_name`)
 REQUIRED_COLUMNS = ["app_name", "review_text", "rating", "date"]
+
+
+def normalize_uploaded_dataframe(raw_df: pd.DataFrame) -> pd.DataFrame:
+    """
+    Normalize a user-uploaded CSV DataFrame:
+      - Accept `product_name` as an alias for `app_name`
+      - Require `app_name` (or `product_name`) and `review_text`
+      - Fill optional `rating` (default 3) and optional `date` (default today)
+    """
+    df = raw_df.copy()
+    df.columns = [str(c).strip() for c in df.columns]
+
+    if "app_name" not in df.columns and "product_name" in df.columns:
+        df = df.rename(columns={"product_name": "app_name"})
+
+    missing = [c for c in ("app_name", "review_text") if c not in df.columns]
+    if missing:
+        raise ValueError(
+            f"CSV is missing required column(s): {missing}. "
+            "Required: app_name (or product_name) and review_text. "
+            "Optional: rating, date."
+        )
+
+    if "rating" not in df.columns:
+        df["rating"] = 3
+    if "date" not in df.columns:
+        df["date"] = date.today().isoformat()
+
+    return df[["app_name", "review_text", "rating", "date"]].copy()
 
 # Regex patterns for cleaning review text
 URL_PATTERN = re.compile(r"https?://\S+|www\.\S+", flags=re.IGNORECASE)
@@ -316,12 +345,7 @@ def load_and_clean_reviews(
         generate_sample_reviews(output_path=csv_path)
 
     raw_df = pd.read_csv(csv_path, encoding="utf-8")
-    missing_cols = [c for c in REQUIRED_COLUMNS if c not in raw_df.columns]
-    if missing_cols:
-        raise ValueError(
-            f"CSV is missing required columns: {missing_cols}. "
-            f"Expected columns: {REQUIRED_COLUMNS}"
-        )
+    raw_df = normalize_uploaded_dataframe(raw_df)
 
     raw_count = len(raw_df)
     df = raw_df.copy()

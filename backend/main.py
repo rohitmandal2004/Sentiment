@@ -17,14 +17,25 @@ All dataset scores are precomputed once and cached in SQLite (`data/appsense.db`
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
+import io
+import threading
+import uuid
 from typing import Any
 
 import pandas as pd
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, File, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, field_validator
 
 from backend.evaluation import evaluate_models
+from data.load_data import (
+    DATASET_META_JSON,
+    DEFAULT_REVIEWS_CSV,
+    LABELED_SAMPLE_CSV,
+    create_labeled_sample,
+    generate_sample_reviews,
+    normalize_uploaded_dataframe,
+)
 from backend.nlp_pipeline import (
     ASPECT_ORDER,
     MIN_REVIEWS_FOR_FULL_CONFIDENCE,
@@ -50,6 +61,10 @@ class AppState:
     aspects_df: pd.DataFrame = pd.DataFrame()
     meta: dict[str, Any] = {}
     eval_cache: dict[str, Any] | None = None
+    upload_jobs: dict[str, dict[str, Any]] = {}
+
+
+MAX_UPLOAD_BYTES = 10 * 1024 * 1024  # 10 MB limit for uploaded CSVs
 
 
 state = AppState()
@@ -358,4 +373,153 @@ def get_model_evaluation(refresh: bool = False) -> dict[str, Any]:
         "is_sample_data": bool(state.meta.get("is_sample_data", False)),
         "hf_model_name": state.meta.get("hf_model_name", ""),
         **state.eval_cache,
+    }
+
+
+# ---------------------------------------------------------------------------
+# Feature 1: CSV Upload (Preview + Background Processing + Progress Polling)
+# ---------------------------------------------------------------------------
+
+def _validate_and_parse_csv(raw_bytes: bytes, filename: str) -> pd.DataFrame:
+    """Validate uploaded CSV extension, size, encoding, and required columns."""
+    if not filename.lower().endswith(".csv"):
+        raise HTTPException(status_code=400, detail="Only .csv files are supported.")
+    if len(raw_bytes) == 0:
+        raise HTTPException(status_code=400, detail="Uploaded CSV file is empty.")
+    if len(raw_bytes) > MAX_UPLOAD_BYTES:
+        raise HTTPException(
+            status_code=413,
+            detail=f"CSV exceeds maximum allowed size of {MAX_UPLOAD_BYTES // (1024 * 1024)} MB.",
+        )
+
+    try:
+        text = raw_bytes.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        text = raw_bytes.decode("latin-1")
+
+    try:
+        raw_df = pd.read_csv(io.StringIO(text))
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=f"Could not parse CSV: {exc}") from exc
+
+    if len(raw_df) == 0:
+        raise HTTPException(status_code=400, detail="CSV contains headers but zero rows.")
+
+    try:
+        return normalize_uploaded_dataframe(raw_df)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/upload-csv/preview")
+async def preview_csv(file: UploadFile = File(...)) -> dict[str, Any]:
+    """Validate an uploaded CSV and return the first 10 normalized rows for preview."""
+    raw_bytes = await file.read()
+    norm_df = _validate_and_parse_csv(raw_bytes, file.filename or "upload.csv")
+
+    preview_df = norm_df.head(10).fillna("")
+    return {
+        "filename": file.filename,
+        "file_size_kb": round(len(raw_bytes) / 1024, 1),
+        "total_rows": int(len(norm_df)),
+        "apps_detected": sorted(norm_df["app_name"].dropna().astype(str).unique().tolist()),
+        "columns": list(norm_df.columns),
+        "preview_rows": preview_df.to_dict(orient="records"),
+    }
+
+
+def _run_upload_job(job_id: str, norm_df: pd.DataFrame) -> None:
+    """Background worker that saves the uploaded CSV and runs the full NLP pipeline."""
+    try:
+        def on_progress(pct: int, msg: str) -> None:
+            state.upload_jobs[job_id]["progress"] = pct
+            state.upload_jobs[job_id]["message"] = msg
+
+        on_progress(5, "Saving uploaded dataset...")
+        if DATASET_META_JSON.exists():
+            DATASET_META_JSON.unlink()
+        if LABELED_SAMPLE_CSV.exists():
+            LABELED_SAMPLE_CSV.unlink()
+
+        norm_df.to_csv(DEFAULT_REVIEWS_CSV, index=False, encoding="utf-8")
+
+        reviews_df, aspects_df, meta = run_or_load_pipeline(
+            csv_path=DEFAULT_REVIEWS_CSV,
+            force_recompute=True,
+            progress_callback=on_progress,
+        )
+        create_labeled_sample(reviews_df)
+        state.reviews_df = reviews_df
+        state.aspects_df = aspects_df
+        state.meta = meta
+        state.eval_cache = None
+
+        state.upload_jobs[job_id].update(
+            {
+                "status": "completed",
+                "progress": 100,
+                "message": "Dataset analyzed and loaded into the dashboard!",
+                "cleaned_count": int(len(reviews_df)),
+                "apps_count": int(reviews_df["app_name"].nunique()),
+                "is_sample_data": bool(meta.get("is_sample_data", False)),
+            }
+        )
+    except Exception as exc:
+        state.upload_jobs[job_id].update(
+            {
+                "status": "failed",
+                "message": f"Processing failed: {exc}",
+                "error": str(exc),
+            }
+        )
+
+
+@app.post("/upload-csv")
+async def upload_csv(file: UploadFile = File(...)) -> dict[str, Any]:
+    """Accept a validated CSV and start the full NLP pipeline in a background thread."""
+    raw_bytes = await file.read()
+    norm_df = _validate_and_parse_csv(raw_bytes, file.filename or "upload.csv")
+
+    job_id = str(uuid.uuid4())[:8]
+    state.upload_jobs[job_id] = {
+        "job_id": job_id,
+        "filename": file.filename,
+        "status": "processing",
+        "progress": 5,
+        "message": "Queued for NLP analysis...",
+        "total_rows": int(len(norm_df)),
+    }
+
+    worker = threading.Thread(target=_run_upload_job, args=(job_id, norm_df), daemon=True)
+    worker.start()
+
+    return state.upload_jobs[job_id]
+
+
+@app.get("/upload-status/{job_id}")
+def upload_status(job_id: str) -> dict[str, Any]:
+    """Poll background progress (0-100%) for an uploaded CSV job."""
+    job = state.upload_jobs.get(job_id)
+    if not job:
+        raise HTTPException(status_code=404, detail=f"Upload job '{job_id}' not found.")
+    return job
+
+
+@app.post("/reset-sample-data")
+def reset_to_sample_data() -> dict[str, Any]:
+    """Restore the built-in 750-review sample dataset and reload SQLite cache."""
+    if LABELED_SAMPLE_CSV.exists():
+        LABELED_SAMPLE_CSV.unlink()
+    generate_sample_reviews(output_path=DEFAULT_REVIEWS_CSV)
+    reviews_df, aspects_df, meta = run_or_load_pipeline(
+        csv_path=DEFAULT_REVIEWS_CSV, force_recompute=True
+    )
+    state.reviews_df = reviews_df
+    state.aspects_df = aspects_df
+    state.meta = meta
+    state.eval_cache = None
+    return {
+        "status": "restored",
+        "total_reviews": int(len(reviews_df)),
+        "is_sample_data": True,
     }
