@@ -17,8 +17,8 @@ export default function LandingHeader() {
           >
             <img
               src="/appsense-logo.png"
-              alt="AppSense Food Delivery Sentiment Analysis logo"
-              className="h-12 md:h-14 w-auto shrink-0 object-contain transition-transform duration-200 group-hover:scale-[1.03]"
+              alt="AppSense SpiceMeter Sentiment Analysis logo"
+              className="h-14 md:h-16 w-auto shrink-0 object-contain transition-transform duration-200 group-hover:scale-[1.03]"
             />
             <div>
               <div className="font-serif text-lg font-extrabold tracking-tight text-stone-900 leading-tight">
