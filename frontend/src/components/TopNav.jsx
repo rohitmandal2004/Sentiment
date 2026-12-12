@@ -144,7 +144,7 @@ export default function TopNav({
             <img
               src="/appsense-logo.png"
               alt="AppSense Food Delivery Sentiment Analysis logo"
-              className="smooth-btn h-12 md:h-14 w-auto shrink-0 object-contain transition-transform duration-200 group-hover:scale-[1.03] group-active:scale-95"
+              className="smooth-btn h-16 md:h-20 w-auto shrink-0 object-contain transition-transform duration-200 group-hover:scale-[1.03] group-active:scale-95"
             />
             <div>
               <div className="text-lg font-extrabold tracking-tight text-stone-900 leading-tight font-serif">

@@ -40,7 +40,7 @@ export default function MoreSheet({
       <div
         role="dialog"
         aria-label="More navigation and tools"
-        className={`fixed bottom-24 left-3 right-3 md:bottom-auto md:top-32 mx-auto max-w-md rounded-2xl border border-white/80 bg-white/90 p-4 backdrop-blur-xl shadow-[0_18px_48px_-12px_rgba(224,0,0,0.28),inset_0_1px_0_rgba(255,255,255,0.95)] transition-[transform,opacity] duration-250 ease-[cubic-bezier(0.32,0.72,0,1)] ${
+        className={`fixed bottom-24 left-3 right-3 md:bottom-auto md:top-40 mx-auto max-w-md rounded-2xl border border-white/80 bg-white/90 p-4 backdrop-blur-xl shadow-[0_18px_48px_-12px_rgba(224,0,0,0.28),inset_0_1px_0_rgba(255,255,255,0.95)] transition-[transform,opacity] duration-250 ease-[cubic-bezier(0.32,0.72,0,1)] ${
           open
             ? "opacity-100 translate-y-0 scale-100"
             : "opacity-0 translate-y-3 md:-translate-y-3 scale-[0.96]"
