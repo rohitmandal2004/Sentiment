@@ -14,6 +14,9 @@ export default defineConfig({
   server: {
     port: 5173,
     host: true,
+    headers: {
+      "Cache-Control": "no-store",
+    },
     proxy: proxyConfig,
   },
   preview: {

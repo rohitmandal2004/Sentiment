@@ -2,6 +2,43 @@ import React from "react";
 import { AlertTriangle, Database, Info, Loader2, RefreshCw } from "lucide-react";
 
 /**
+ * React ErrorBoundary so any unexpected runtime error shows a clear message
+ * and reload button instead of a blank white screen.
+ */
+export class ErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false, errorMessage: "" };
+  }
+
+  static getDerivedStateFromError(error) {
+    return { hasError: true, errorMessage: error?.message || String(error) };
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="min-h-screen flex items-center justify-center bg-slate-50 p-6">
+          <div className="max-w-lg w-full rounded-2xl border border-rose-200 bg-white p-6 shadow-sm space-y-3">
+            <h1 className="text-lg font-bold text-rose-800">Something went wrong rendering AppSense</h1>
+            <p className="text-xs font-mono text-rose-700 bg-rose-50 p-3 rounded-lg">
+              {this.state.errorMessage}
+            </p>
+            <button
+              onClick={() => window.location.reload()}
+              className="rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+            >
+              Reload Page
+            </button>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+/**
  * Stacked horizontal sentiment bar showing % positive / neutral / negative.
  */
 export function SentimentBar({ positive, neutral, negative }) {
