@@ -1,5 +1,13 @@
 import React from "react";
-import { AlertTriangle, Database, Info, RefreshCw } from "lucide-react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Database,
+  Info,
+  MinusCircle,
+  RefreshCw,
+  XCircle,
+} from "lucide-react";
 
 /**
  * React ErrorBoundary so any unexpected runtime error shows a clear message
@@ -60,39 +68,40 @@ export function AppMonogram({ name }) {
 }
 
 /**
- * Stacked horizontal sentiment bar showing % positive / neutral / negative.
+ * Stacked horizontal sentiment bar showing % positive / neutral / negative
+ * using consistent green = positive, gray = neutral, red = negative + icons.
  */
 export function SentimentBar({ positive, neutral, negative }) {
   return (
     <div className="space-y-2">
       <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-stone-200/80">
         <div
-          className="bg-emerald-500 transition-all duration-300"
+          className="bg-emerald-600 transition-all duration-300"
           style={{ width: `${positive}%` }}
           title={`Positive: ${positive}%`}
         />
         <div
-          className="bg-amber-400 transition-all duration-300"
+          className="bg-stone-400 transition-all duration-300"
           style={{ width: `${neutral}%` }}
           title={`Neutral: ${neutral}%`}
         />
         <div
-          className="bg-rose-500 transition-all duration-300"
+          className="bg-rose-600 transition-all duration-300"
           style={{ width: `${negative}%` }}
           title={`Negative: ${negative}%`}
         />
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs tabular-nums text-stone-600">
-        <span className="flex items-center gap-1.5 font-medium">
-          <span className="h-2 w-2 rounded-full bg-emerald-500" />
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs tabular-nums text-stone-700">
+        <span className="inline-flex items-center gap-1 font-medium text-emerald-800">
+          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
           Pos {positive}%
         </span>
-        <span className="flex items-center gap-1.5 font-medium">
-          <span className="h-2 w-2 rounded-full bg-amber-400" />
+        <span className="inline-flex items-center gap-1 font-medium text-stone-600">
+          <MinusCircle className="h-3.5 w-3.5 text-stone-500" />
           Neu {neutral}%
         </span>
-        <span className="flex items-center gap-1.5 font-medium">
-          <span className="h-2 w-2 rounded-full bg-rose-500" />
+        <span className="inline-flex items-center gap-1 font-medium text-rose-800">
+          <XCircle className="h-3.5 w-3.5 text-rose-600" />
           Neg {negative}%
         </span>
       </div>
@@ -239,16 +248,26 @@ export function EmptyState({ title = "No data available", subtitle = "" }) {
 }
 
 export function SentimentPill({ label }) {
-  const styles = {
-    positive: "bg-emerald-50 text-emerald-800 border-emerald-200",
-    neutral: "bg-amber-50 text-amber-800 border-amber-200",
-    negative: "bg-rose-50 text-rose-800 border-rose-200",
+  const config = {
+    positive: {
+      cls: "bg-emerald-50 text-emerald-800 border-emerald-200",
+      Icon: CheckCircle2,
+    },
+    neutral: {
+      cls: "bg-stone-100 text-stone-700 border-stone-300",
+      Icon: MinusCircle,
+    },
+    negative: {
+      cls: "bg-rose-50 text-rose-800 border-rose-200",
+      Icon: XCircle,
+    },
   };
-  const cls = styles[label] || "bg-stone-100 text-stone-700 border-stone-200";
+  const { cls, Icon } = config[label] || config.neutral;
   return (
     <span
-      className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-semibold capitalize ${cls}`}
+      className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-semibold capitalize ${cls}`}
     >
+      <Icon className="h-3 w-3 shrink-0" />
       {label}
     </span>
   );

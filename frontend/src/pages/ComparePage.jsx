@@ -20,6 +20,13 @@ import {
 } from "../components/CommonUI";
 
 const RADAR_COLORS = ["#0f766e", "#ea580c", "#7c3aed"];
+const SHORT_ASPECT_LABEL = {
+  Delivery: "Delivery",
+  "Food Quality": "Food",
+  "App Experience": "App UX",
+  "Customer Support": "Support",
+  Price: "Price",
+};
 
 export default function ComparePage({ allApps, excludeLowQuality = false }) {
   const [selected, setSelected] = useState([]);
@@ -66,16 +73,21 @@ export default function ComparePage({ allApps, excludeLowQuality = false }) {
     });
   };
 
+  const radarDataFormatted = (data?.radar_data || []).map((row) => ({
+    ...row,
+    shortFeature: SHORT_ASPECT_LABEL[row.feature] || row.feature,
+  }));
+
   return (
-    <div className="space-y-6">
-      <section className="rounded-2xl border border-stone-200/90 bg-white p-6 shadow-card">
+    <div className="space-y-5 md:space-y-6">
+      <section className="rounded-2xl border border-stone-200/90 bg-white p-5 md:p-6 shadow-card">
         <span className="text-[11px] font-bold uppercase tracking-widest text-teal-700">
           Head-to-Head Analysis
         </span>
-        <h1 className="mt-0.5 text-2xl font-extrabold tracking-tight text-stone-900 sm:text-3xl">
+        <h1 className="mt-0.5 text-2xl font-extrabold tracking-tight text-stone-900 lg:text-3xl">
           Compare Apps Side-by-Side
         </h1>
-        <p className="mt-1 text-sm text-stone-600">
+        <p className="mt-1 text-base md:text-sm text-stone-600">
           Select <strong>2 or 3 apps</strong> below to compare their feature-level sentiment radar and scores.
         </p>
 
@@ -86,7 +98,7 @@ export default function ComparePage({ allApps, excludeLowQuality = false }) {
               <button
                 key={appName}
                 onClick={() => toggleApp(appName)}
-                className={`rounded-xl px-4 py-2 text-xs font-semibold transition active:scale-[0.98] ${
+                className={`min-h-[44px] md:min-h-[38px] rounded-xl px-4 py-2 text-sm md:text-xs font-semibold transition duration-150 active:scale-[0.98] ${
                   active
                     ? "bg-teal-700 text-white shadow-sm"
                     : "border border-stone-200 bg-stone-50 text-stone-700 hover:bg-stone-100"
@@ -105,20 +117,20 @@ export default function ComparePage({ allApps, excludeLowQuality = false }) {
       {error && <ErrorBanner error={error} onRetry={() => fetchComparison(selected)} />}
 
       {!loading && !error && data && (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           {/* Radar Chart */}
-          <div className="rounded-2xl border border-stone-200/90 bg-white p-6 shadow-card">
+          <section className="rounded-2xl border border-stone-200/90 bg-white p-5 md:p-6 shadow-card">
             <h2 className="text-base font-bold text-stone-900">
-              Feature Strength Radar (0–100 normalized)
+              Feature Strength Radar (0–100)
             </h2>
             <p className="mb-3 text-xs text-stone-500">
-              50 = neutral sentiment; closer to 100 = strongly positive; closer to 0 = strongly negative.
+              50 = neutral; closer to 100 = strongly positive; closer to 0 = negative.
             </p>
-            <div className="h-80 w-full">
+            <div className="h-[260px] md:h-[340px] w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <RadarChart data={data.radar_data}>
+                <RadarChart data={radarDataFormatted}>
                   <PolarGrid stroke="#e7e5e4" />
-                  <PolarAngleAxis dataKey="feature" tick={{ fontSize: 12, fill: "#44403c" }} />
+                  <PolarAngleAxis dataKey="shortFeature" tick={{ fontSize: 11, fill: "#44403c" }} />
                   <PolarRadiusAxis angle={30} domain={[0, 100]} tick={{ fontSize: 10, fill: "#78716c" }} />
                   <Tooltip
                     contentStyle={{
@@ -127,11 +139,11 @@ export default function ComparePage({ allApps, excludeLowQuality = false }) {
                       boxShadow: "0 8px 24px -8px rgba(0,0,0,0.12)",
                     }}
                   />
-                  <Legend wrapperStyle={{ fontSize: 12 }} />
+                  <Legend wrapperStyle={{ fontSize: 11 }} />
                   {data.apps.map((app, idx) => (
                     <Radar
                       key={app.app_name}
-                      name={`${app.app_name} (${app.total_reviews} reviews)`}
+                      name={`${app.app_name} (${app.total_reviews})`}
                       dataKey={app.app_name}
                       stroke={RADAR_COLORS[idx % RADAR_COLORS.length]}
                       fill={RADAR_COLORS[idx % RADAR_COLORS.length]}
@@ -142,10 +154,53 @@ export default function ComparePage({ allApps, excludeLowQuality = false }) {
                 </RadarChart>
               </ResponsiveContainer>
             </div>
-          </div>
+          </section>
 
-          {/* Feature Comparison Table */}
-          <div className="rounded-2xl border border-stone-200/90 bg-white p-6 shadow-card overflow-x-auto">
+          {/* MOBILE (<768px): Stacked Feature Comparison Cards */}
+          <section className="space-y-3 md:hidden">
+            <h2 className="text-base font-bold text-stone-900">Feature-by-Feature Scores</h2>
+            {data.feature_order.map((feat) => (
+              <div
+                key={feat}
+                className="rounded-2xl border border-stone-200/90 bg-white p-4 shadow-card space-y-2.5"
+              >
+                <div className="text-sm font-bold capitalize text-stone-900">{feat}</div>
+                <div className="divide-y divide-stone-100">
+                  {data.apps.map((app) => {
+                    const f = app.features[feat];
+                    return (
+                      <div key={app.app_name} className="flex items-center justify-between py-2 text-sm tabular-nums">
+                        <span className="font-semibold text-stone-700">
+                          {app.app_name}{" "}
+                          <span className="text-xs font-normal text-stone-500">
+                            ({app.total_reviews} reviews)
+                          </span>
+                        </span>
+                        <span
+                          className={`font-mono font-bold ${
+                            f.score_100 >= 10
+                              ? "text-emerald-700"
+                              : f.score_100 <= -10
+                              ? "text-rose-700"
+                              : "text-stone-700"
+                          }`}
+                        >
+                          {f.score_100 >= 0 ? "+" : ""}
+                          {f.score_100}{" "}
+                          <span className="text-xs font-normal text-stone-400">
+                            ({f.mentions})
+                          </span>
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </section>
+
+          {/* TABLET & LAPTOP (>=768px): Side-by-Side Feature Table */}
+          <section className="hidden md:block rounded-2xl border border-stone-200/90 bg-white p-6 shadow-card overflow-x-auto">
             <h2 className="text-base font-bold text-stone-900">
               Feature-by-Feature Score Table (-100 to +100)
             </h2>
@@ -213,7 +268,7 @@ export default function ComparePage({ allApps, excludeLowQuality = false }) {
                 </tr>
               </tbody>
             </table>
-          </div>
+          </section>
         </div>
       )}
 

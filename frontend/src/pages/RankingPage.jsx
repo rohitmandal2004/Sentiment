@@ -40,37 +40,37 @@ export default function RankingPage({ onSelectApp, excludeLowQuality = false }) 
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 md:space-y-6">
       <div>
         <span className="text-[11px] font-bold uppercase tracking-widest text-teal-700">
           Weighted Score Leaderboard
         </span>
-        <h1 className="mt-0.5 text-2xl font-extrabold tracking-tight text-stone-900 sm:text-3xl">
+        <h1 className="mt-0.5 text-2xl font-extrabold tracking-tight text-stone-900 lg:text-3xl">
           App Sentiment Leaderboard
         </h1>
-        <p className="mt-1 max-w-2xl text-sm text-stone-600">
+        <p className="mt-1 max-w-2xl text-base md:text-sm text-stone-600">
           Which food delivery app customers feel most positive about, and the feature-level reason why.
         </p>
       </div>
 
       {/* Top Winner Callout */}
       {data.top_app && (
-        <section className="rounded-2xl border border-emerald-200/90 bg-gradient-to-br from-emerald-50/90 via-teal-50/70 to-white p-6 shadow-card">
-          <div className="flex items-start gap-4">
-            <div className="rounded-xl bg-emerald-600 p-3 text-white shadow-sm shrink-0">
+        <section className="rounded-2xl border border-emerald-200/90 bg-gradient-to-br from-emerald-50/90 via-teal-50/70 to-white p-5 md:p-6 shadow-card">
+          <div className="flex items-start gap-3.5">
+            <div className="rounded-xl bg-emerald-600 p-2.5 text-white shadow-sm shrink-0">
               <Crown className="h-5 w-5" />
             </div>
-            <div className="space-y-1">
+            <div className="space-y-1 min-w-0">
               <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">
                 #1 Overall Sentiment Leader
               </span>
               <h2 className="text-xl font-extrabold tracking-tight text-stone-900">
                 {data.top_app}{" "}
-                <span className="ml-1 font-mono text-sm font-bold tabular-nums text-emerald-700">
+                <span className="block sm:inline sm:ml-1 font-mono text-sm font-bold tabular-nums text-emerald-700">
                   (Score: {data.rankings[0].final_score} · {data.rankings[0].total_reviews} reviews)
                 </span>
               </h2>
-              <p className="text-sm leading-relaxed text-stone-700">{data.top_reason}</p>
+              <p className="text-base md:text-sm leading-relaxed text-stone-700">{data.top_reason}</p>
             </div>
           </div>
         </section>
@@ -82,11 +82,13 @@ export default function RankingPage({ onSelectApp, excludeLowQuality = false }) 
           <div className="rounded-xl bg-teal-50 p-2 text-teal-700 shrink-0">
             <Calculator className="h-5 w-5" />
           </div>
-          <div className="space-y-2 flex-1">
+          <div className="space-y-2 flex-1 min-w-0">
             <h3 className="text-sm font-bold text-stone-900">Documented Ranking Formula</h3>
-            <code className="block rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2.5 font-mono text-xs font-semibold text-teal-900">
-              {data.formula}
-            </code>
+            <div className="overflow-x-auto">
+              <code className="block rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2.5 font-mono text-xs font-semibold text-teal-900 whitespace-nowrap md:whitespace-normal">
+                {data.formula}
+              </code>
+            </div>
             <p className="text-xs leading-relaxed text-stone-600">
               {data.formula_details?.explanation}
             </p>
@@ -96,19 +98,19 @@ export default function RankingPage({ onSelectApp, excludeLowQuality = false }) 
 
       <StarRatingNote />
 
-      {/* Ranked Cards */}
-      <div className="space-y-4">
+      {/* MOBILE (<768px): Stacked Leaderboard Cards */}
+      <div className="space-y-3.5 md:hidden">
         {data.rankings.map((item) => (
           <article
             key={item.app_name}
-            className="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-card transition-all duration-200 hover:border-teal-300/80 hover:shadow-card-hover"
+            className="rounded-2xl border border-stone-200/90 bg-white p-4 shadow-card space-y-3"
           >
-            <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
-              <div className="flex items-start gap-3.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5 min-w-0">
                 <span
-                  className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl font-mono text-sm font-extrabold tabular-nums ${
+                  className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl font-mono text-sm font-extrabold tabular-nums ${
                     item.rank === 1
-                      ? "bg-amber-400 text-amber-950 shadow-sm"
+                      ? "bg-amber-400 text-amber-950"
                       : item.rank === 2
                       ? "bg-stone-200 text-stone-800"
                       : item.rank === 3
@@ -118,71 +120,135 @@ export default function RankingPage({ onSelectApp, excludeLowQuality = false }) 
                 >
                   #{item.rank}
                 </span>
-                <div className="space-y-1.5">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <AppMonogram name={item.app_name} />
-                    <button
-                      onClick={() => onSelectApp(item.app_name)}
-                      className="text-lg font-bold tracking-tight text-stone-900 hover:text-teal-700 hover:underline"
-                    >
-                      {item.app_name}
-                    </button>
+                <AppMonogram name={item.app_name} />
+                <div className="min-w-0">
+                  <button
+                    onClick={() => onSelectApp(item.app_name)}
+                    className="truncate text-lg font-bold text-stone-900 hover:text-teal-700"
+                  >
+                    {item.app_name}
+                  </button>
+                  <div className="flex flex-wrap gap-1">
                     <ReviewCountPill count={item.total_reviews} />
                     <LowSampleBadge totalReviews={item.total_reviews} />
-                    {excludeLowQuality && (item.rank_change !== 0 || item.score_change !== 0) && (
-                      <span className="rounded-md border border-teal-200 bg-teal-50 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-teal-800">
-                        Rank {item.rank_change > 0 ? `↑${item.rank_change}` : item.rank_change < 0 ? `↓${Math.abs(item.rank_change)}` : "—"} · Score {item.score_change >= 0 ? "+" : ""}{item.score_change}
-                      </span>
-                    )}
                   </div>
-                  <p className="text-sm leading-relaxed text-stone-600">{item.reason}</p>
                 </div>
               </div>
 
-              <div className="shrink-0 rounded-xl border border-stone-200/80 bg-stone-50/90 px-4 py-3 text-right">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-stone-500">
-                  Final Score ({item.total_reviews} reviews)
-                </div>
+              <div className="text-right shrink-0">
+                <div className="text-[10px] font-bold uppercase text-stone-500">Score</div>
                 <div
-                  className={`font-mono text-2xl font-extrabold tabular-nums ${
+                  className={`font-mono text-xl font-extrabold tabular-nums ${
                     item.final_score >= 0 ? "text-emerald-700" : "text-rose-700"
                   }`}
                 >
                   {item.final_score >= 0 ? "+" : ""}
                   {item.final_score}
                 </div>
-                <div className="font-mono text-[11px] tabular-nums text-stone-500">
-                  Net: {item.net_sentiment >= 0 ? "+" : ""}
-                  {item.net_sentiment}% · Feat: {item.avg_feature_score >= 0 ? "+" : ""}
-                  {item.avg_feature_score} · Conf: {item.confidence_factor}
-                </div>
               </div>
             </div>
 
-            {/* Feature Score Chips */}
-            <div className="mt-4 flex flex-wrap gap-2 border-t border-stone-100 pt-3.5">
-              {Object.entries(item.feature_scores || {}).map(([feat, score]) => (
-                <span
-                  key={feat}
-                  className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium tabular-nums ${
-                    score >= 15
-                      ? "border-emerald-200 bg-emerald-50/80 text-emerald-900"
-                      : score <= -15
-                      ? "border-rose-200 bg-rose-50/80 text-rose-900"
-                      : "border-stone-200 bg-stone-50 text-stone-700"
-                  }`}
-                >
-                  <span className="capitalize">{feat}:</span>
-                  <strong className="font-mono">
-                    {score >= 0 ? "+" : ""}
-                    {score}
-                  </strong>
-                </span>
-              ))}
-            </div>
+            <p className="text-base leading-snug text-stone-700">{item.reason}</p>
+
+            {excludeLowQuality && (item.rank_change !== 0 || item.score_change !== 0) && (
+              <div className="rounded-lg border border-teal-200 bg-teal-50 px-3 py-1.5 font-mono text-xs font-semibold text-teal-800">
+                Rank {item.rank_change > 0 ? `↑${item.rank_change}` : item.rank_change < 0 ? `↓${Math.abs(item.rank_change)}` : "—"} · Score {item.score_change >= 0 ? "+" : ""}{item.score_change}
+              </div>
+            )}
           </article>
         ))}
       </div>
+
+      {/* TABLET & LAPTOP (>=768px): Full Comparison Table */}
+      <section className="hidden md:block rounded-2xl border border-stone-200/90 bg-white shadow-card overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm tabular-nums">
+            <thead className="border-b border-stone-200 bg-stone-50/90 text-[11px] font-bold uppercase tracking-wider text-stone-500">
+              <tr>
+                <th className="py-3.5 pl-5 pr-3">Rank</th>
+                <th className="py-3.5 px-3">App</th>
+                <th className="py-3.5 px-3">Reviews</th>
+                <th className="py-3.5 px-3">Pos / Neg</th>
+                <th className="py-3.5 px-3">Net %</th>
+                <th className="py-3.5 px-3">Avg Features</th>
+                <th className="py-3.5 px-3">Conf.</th>
+                <th className="py-3.5 px-3">Final Score</th>
+                <th className="py-3.5 pl-3 pr-5">Plain-English Reason</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-stone-100">
+              {data.rankings.map((item) => (
+                <tr key={item.app_name} className="hover:bg-stone-50/70 transition-colors">
+                  <td className="py-4 pl-5 pr-3 align-top">
+                    <span
+                      className={`inline-flex h-8 w-8 items-center justify-center rounded-lg font-mono text-xs font-extrabold ${
+                        item.rank === 1
+                          ? "bg-amber-400 text-amber-950"
+                          : item.rank === 2
+                          ? "bg-stone-200 text-stone-800"
+                          : item.rank === 3
+                          ? "bg-orange-100 text-orange-900"
+                          : "bg-stone-100 text-stone-600"
+                      }`}
+                    >
+                      #{item.rank}
+                    </span>
+                  </td>
+                  <td className="py-4 px-3 align-top whitespace-nowrap">
+                    <button
+                      onClick={() => onSelectApp(item.app_name)}
+                      className="flex items-center gap-2.5 font-bold text-stone-900 hover:text-teal-700 hover:underline"
+                    >
+                      <AppMonogram name={item.app_name} />
+                      <span>{item.app_name}</span>
+                    </button>
+                  </td>
+                  <td className="py-4 px-3 align-top whitespace-nowrap">
+                    <div className="flex flex-col gap-1 items-start">
+                      <ReviewCountPill count={item.total_reviews} />
+                      <LowSampleBadge totalReviews={item.total_reviews} />
+                    </div>
+                  </td>
+                  <td className="py-4 px-3 align-top whitespace-nowrap text-xs">
+                    <span className="font-semibold text-emerald-700">{item.positive_pct}%</span>
+                    <span className="mx-1 text-stone-400">/</span>
+                    <span className="font-semibold text-rose-700">{item.negative_pct}%</span>
+                  </td>
+                  <td className="py-4 px-3 align-top font-mono text-xs font-semibold text-stone-700 whitespace-nowrap">
+                    {item.net_sentiment >= 0 ? "+" : ""}
+                    {item.net_sentiment}%
+                  </td>
+                  <td className="py-4 px-3 align-top font-mono text-xs font-semibold text-stone-700 whitespace-nowrap">
+                    {item.avg_feature_score >= 0 ? "+" : ""}
+                    {item.avg_feature_score}
+                  </td>
+                  <td className="py-4 px-3 align-top font-mono text-xs text-stone-600 whitespace-nowrap">
+                    {item.confidence_factor}
+                  </td>
+                  <td className="py-4 px-3 align-top whitespace-nowrap">
+                    <div
+                      className={`font-mono text-lg font-extrabold ${
+                        item.final_score >= 0 ? "text-emerald-700" : "text-rose-700"
+                      }`}
+                    >
+                      {item.final_score >= 0 ? "+" : ""}
+                      {item.final_score}
+                    </div>
+                    {excludeLowQuality && (item.rank_change !== 0 || item.score_change !== 0) && (
+                      <div className="font-mono text-[11px] font-semibold text-teal-700">
+                        {item.rank_change > 0 ? `↑${item.rank_change}` : item.rank_change < 0 ? `↓${Math.abs(item.rank_change)}` : "—"} ({item.score_change >= 0 ? "+" : ""}{item.score_change})
+                      </div>
+                    )}
+                  </td>
+                  <td className="py-4 pl-3 pr-5 align-top text-xs leading-relaxed text-stone-600 min-w-[220px]">
+                    {item.reason}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
     </div>
   );
 }
