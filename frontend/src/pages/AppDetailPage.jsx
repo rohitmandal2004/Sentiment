@@ -142,13 +142,14 @@ export default function AppDetailPage({
             <button
               key={appName}
               onClick={() => onSelectApp(appName)}
-              className={`smooth-btn min-h-[44px] md:min-h-[36px] rounded-xl px-3.5 py-2 text-xs font-semibold ${
+              className={`smooth-btn inline-flex items-center gap-1.5 min-h-[44px] md:min-h-[36px] rounded-xl px-3 py-2 text-xs font-semibold ${
                 appName === summary.app_name
                   ? "bg-[#E00000] text-[#FFECCB] shadow-sm"
                   : "border border-stone-200 bg-[#FFECCB]/40 text-stone-800 hover:bg-[#FFECCB]"
               }`}
             >
-              {appName}
+              <AppMonogram name={appName} size="xs" />
+              <span>{appName}</span>
             </button>
           ))}
         </div>

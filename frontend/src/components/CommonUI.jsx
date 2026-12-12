@@ -46,6 +46,15 @@ export class ErrorBoundary extends React.Component {
   }
 }
 
+const APP_LOGO_PATHS = {
+  swiggy: "/logos/swiggy.png",
+  zomato: "/logos/zomato.png",
+  blinkit: "/logos/blinkit.png",
+  zepto: "/logos/zepto.png",
+  bigbasket: "/logos/bigbasket.png",
+  "big basket": "/logos/bigbasket.png",
+};
+
 const APP_BRAND_STYLES = {
   swiggy: "bg-[#FFA97B]/45 text-stone-900 border-[#FFA97B]",
   zomato: "bg-[#E00000]/12 text-[#B80000] border-[#E00000]/30",
@@ -54,13 +63,38 @@ const APP_BRAND_STYLES = {
   bigbasket: "bg-[#9FED72]/55 text-stone-900 border-[#79d147]",
 };
 
-export function AppMonogram({ name }) {
-  const key = (name || "").toLowerCase();
+export function AppMonogram({ name, size = "md" }) {
+  const [imgFailed, setImgFailed] = React.useState(false);
+  const key = (name || "").trim().toLowerCase();
+  const matchedKey = Object.keys(APP_LOGO_PATHS).find(
+    (brand) => key === brand || key.includes(brand)
+  );
+  const logoSrc = matchedKey ? APP_LOGO_PATHS[matchedKey] : null;
+
+  const sizeClasses = {
+    xs: "h-5 w-5 rounded-md text-[10px]",
+    sm: "h-8 w-8 rounded-lg text-xs",
+    md: "h-10 w-10 rounded-xl text-base",
+    lg: "h-12 w-12 rounded-2xl text-lg",
+  }[size] || "h-10 w-10 rounded-xl text-base";
+
+  if (logoSrc && !imgFailed) {
+    return (
+      <img
+        src={logoSrc}
+        alt={`${name} logo`}
+        loading="lazy"
+        onError={() => setImgFailed(true)}
+        className={`shrink-0 object-cover border border-stone-200/80 bg-white shadow-sm ${sizeClasses}`}
+      />
+    );
+  }
+
   const palette = APP_BRAND_STYLES[key] || "bg-[#FFECCB] text-[#B80000] border-[#E00000]/30";
   const initial = (name || "?").charAt(0).toUpperCase();
   return (
     <span
-      className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border text-base font-extrabold ${palette}`}
+      className={`inline-flex shrink-0 items-center justify-center border font-extrabold ${palette} ${sizeClasses}`}
     >
       {initial}
     </span>

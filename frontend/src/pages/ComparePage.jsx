@@ -11,6 +11,7 @@ import {
 } from "recharts";
 import { api } from "../api/client";
 import {
+  AppMonogram,
   EmptyState,
   ErrorBanner,
   LoadingState,
@@ -98,13 +99,14 @@ export default function ComparePage({ allApps, excludeLowQuality = false }) {
               <button
                 key={appName}
                 onClick={() => toggleApp(appName)}
-                className={`smooth-btn min-h-[44px] md:min-h-[38px] rounded-xl px-4 py-2 text-sm md:text-xs font-semibold ${
+                className={`smooth-btn inline-flex items-center gap-2 min-h-[44px] md:min-h-[38px] rounded-xl px-3.5 py-2 text-sm md:text-xs font-semibold ${
                   active
                     ? "bg-[#E00000] text-[#FFECCB] shadow-sm"
                     : "border border-stone-200 bg-[#FFECCB]/40 text-stone-800 hover:bg-[#FFECCB]"
                 }`}
               >
-                {appName} {active ? "✓" : ""}
+                <AppMonogram name={appName} size="xs" />
+                <span>{appName} {active ? "✓" : ""}</span>
               </button>
             );
           })}
@@ -213,7 +215,10 @@ export default function ComparePage({ allApps, excludeLowQuality = false }) {
                   <th className="py-2.5 pr-3">Feature</th>
                   {data.apps.map((app) => (
                     <th key={app.app_name} className="py-2.5 px-2">
-                      <div className="text-stone-900">{app.app_name}</div>
+                      <div className="flex items-center gap-1.5 text-stone-900">
+                        <AppMonogram name={app.app_name} size="xs" />
+                        <span>{app.app_name}</span>
+                      </div>
                       <div className="mt-1 flex flex-wrap gap-1 font-normal normal-case">
                         <ReviewCountPill count={app.total_reviews} />
                         <LowSampleBadge totalReviews={app.total_reviews} />

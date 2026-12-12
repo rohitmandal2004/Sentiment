@@ -64,9 +64,10 @@ export default function RankingPage({ onSelectApp, excludeLowQuality = false }) 
               <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-950">
                 #1 Overall Sentiment Leader
               </span>
-              <h2 className="text-xl font-extrabold tracking-tight text-stone-900">
-                {data.top_app}{" "}
-                <span className="block sm:inline sm:ml-1 font-mono text-sm font-bold tabular-nums text-[#2c8206]">
+              <h2 className="flex flex-wrap items-center gap-2 text-xl font-extrabold tracking-tight text-stone-900">
+                <AppMonogram name={data.top_app} size="sm" />
+                <span>{data.top_app}</span>
+                <span className="block sm:inline font-mono text-sm font-bold tabular-nums text-[#2c8206]">
                   (Score: {data.rankings[0].final_score} · {data.rankings[0].total_reviews} reviews)
                 </span>
               </h2>
@@ -199,7 +200,7 @@ export default function RankingPage({ onSelectApp, excludeLowQuality = false }) 
                       onClick={() => onSelectApp(item.app_name)}
                       className="flex items-center gap-2.5 font-bold text-stone-900 hover:text-[#E00000] hover:underline"
                     >
-                      <AppMonogram name={item.app_name} />
+                      <AppMonogram name={item.app_name} size="sm" />
                       <span>{item.app_name}</span>
                     </button>
                   </td>
