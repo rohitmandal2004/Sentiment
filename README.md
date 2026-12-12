@@ -159,6 +159,9 @@ AppSense detects Hinglish and Hindi reviews using a Romanized-Hindi keyword heur
 ### 8. Rating vs. Text Mismatch Detector
 AppSense finds reviews where the numeric star rating strongly contradicts the predicted review sentiment (e.g., 4–5 stars with negative text, or 1–2 stars with positive text), lists them in a **Suspicious or Mislabeled Reviews** table on the Model Accuracy page, and computes exact agreement vs. mismatch percentages to quantify how noisy star ratings are as labels.
 
+### 9. "Possibly Low-Quality" Review Flags
+Using simple, transparent rules (very short text, duplicated templates across apps/users, excessive repeated words, or excessive exclamation marks/ALL CAPS), AppSense flags noisy entries as **`possibly low-quality`** (never calling them "fake"). A global toggle lets you filter them out across Overview, Ranking, App Detail, and Compare while showing exact rank and score changes.
+
 ### 4. Final Ranking Formula
 Each app receives a score from `-100` to `+100`:
 

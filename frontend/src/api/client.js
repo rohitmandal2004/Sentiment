@@ -34,12 +34,16 @@ async function request(path, options = {}) {
 }
 
 export const api = {
-  getApps: () => request("/apps"),
-  getAppDetail: (name) => request(`/apps/${encodeURIComponent(name)}`),
-  getRanking: () => request("/ranking"),
-  compareApps: (appNames) => {
+  getApps: (excludeLowQuality = false) =>
+    request(`/apps?exclude_low_quality=${excludeLowQuality ? "true" : "false"}`),
+  getAppDetail: (name, excludeLowQuality = false) =>
+    request(`/apps/${encodeURIComponent(name)}?exclude_low_quality=${excludeLowQuality ? "true" : "false"}`),
+  getRanking: (excludeLowQuality = false) =>
+    request(`/ranking?exclude_low_quality=${excludeLowQuality ? "true" : "false"}`),
+  compareApps: (appNames, excludeLowQuality = false) => {
     const params = new URLSearchParams();
     appNames.forEach((name) => params.append("apps", name));
+    if (excludeLowQuality) params.append("exclude_low_quality", "true");
     return request(`/compare?${params.toString()}`);
   },
   getModelEvaluation: (refresh = false) =>

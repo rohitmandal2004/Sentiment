@@ -26,7 +26,12 @@ import {
   StarRatingNote,
 } from "../components/CommonUI";
 
-export default function AppDetailPage({ selectedApp, allApps, onSelectApp }) {
+export default function AppDetailPage({
+  selectedApp,
+  allApps,
+  onSelectApp,
+  excludeLowQuality = false,
+}) {
   const [detail, setDetail] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -40,7 +45,7 @@ export default function AppDetailPage({ selectedApp, allApps, onSelectApp }) {
     setError("");
     setSelectedTopic(null);
     try {
-      const res = await api.getAppDetail(appName);
+      const res = await api.getAppDetail(appName, excludeLowQuality);
       setDetail(res);
     } catch (err) {
       setError(err.message);
@@ -51,7 +56,7 @@ export default function AppDetailPage({ selectedApp, allApps, onSelectApp }) {
 
   useEffect(() => {
     fetchDetail(activeApp);
-  }, [activeApp]);
+  }, [activeApp, excludeLowQuality]);
 
   if (loading) return <LoadingState message={`Loading ${activeApp} analytics...`} />;
   if (error) return <ErrorBanner error={error} onRetry={() => fetchDetail(activeApp)} />;
@@ -444,6 +449,11 @@ export default function AppDetailPage({ selectedApp, allApps, onSelectApp }) {
                     <span>Rating: {rev.rating}★ (approx.)</span>
                     <span>HF Conf: {(rev.hf_confidence * 100).toFixed(0)}%</span>
                     <span>VADER: {rev.vader_label}</span>
+                    {rev.is_low_quality && (
+                      <span className="rounded bg-amber-100 px-1.5 py-0.5 font-semibold text-amber-800">
+                        {rev.quality_flag_reason || "possibly low-quality"}
+                      </span>
+                    )}
                   </div>
                 </div>
               ))}
@@ -468,6 +478,11 @@ export default function AppDetailPage({ selectedApp, allApps, onSelectApp }) {
                     <span>Rating: {rev.rating}★ (approx.)</span>
                     <span>HF Conf: {(rev.hf_confidence * 100).toFixed(0)}%</span>
                     <span>VADER: {rev.vader_label}</span>
+                    {rev.is_low_quality && (
+                      <span className="rounded bg-amber-100 px-1.5 py-0.5 font-semibold text-amber-800">
+                        {rev.quality_flag_reason || "possibly low-quality"}
+                      </span>
+                    )}
                   </div>
                 </div>
               ))}

@@ -10,7 +10,7 @@ import {
   StarRatingNote,
 } from "../components/CommonUI";
 
-export default function RankingPage({ onSelectApp }) {
+export default function RankingPage({ onSelectApp, excludeLowQuality = false }) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -19,7 +19,7 @@ export default function RankingPage({ onSelectApp }) {
     setLoading(true);
     setError("");
     try {
-      const res = await api.getRanking();
+      const res = await api.getRanking(excludeLowQuality);
       setData(res);
     } catch (err) {
       setError(err.message);
@@ -30,7 +30,7 @@ export default function RankingPage({ onSelectApp }) {
 
   useEffect(() => {
     fetchRanking();
-  }, []);
+  }, [excludeLowQuality]);
 
   if (loading) return <LoadingState message="Calculating app rankings..." />;
   if (error) return <ErrorBanner error={error} onRetry={fetchRanking} />;
@@ -123,6 +123,11 @@ export default function RankingPage({ onSelectApp }) {
                   </button>
                   <ReviewCountPill count={item.total_reviews} />
                   <LowSampleBadge totalReviews={item.total_reviews} />
+                  {excludeLowQuality && (item.rank_change !== 0 || item.score_change !== 0) && (
+                    <span className="rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-800">
+                      Rank {item.rank_change > 0 ? `↑${item.rank_change}` : item.rank_change < 0 ? `↓${Math.abs(item.rank_change)}` : "—"} · Score {item.score_change >= 0 ? "+" : ""}{item.score_change}
+                    </span>
+                  )}
                 </div>
                 <p className="text-sm text-slate-700">{item.reason}</p>
               </div>

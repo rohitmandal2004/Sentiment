@@ -21,7 +21,7 @@ import pandas as pd
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DB_PATH = PROJECT_ROOT / "data" / "appsense.db"
-PIPELINE_SCHEMA_VERSION = "v3_hinglish"
+PIPELINE_SCHEMA_VERSION = "v4_quality"
 
 
 def get_connection(db_path: Path = DB_PATH) -> sqlite3.Connection:
@@ -59,7 +59,9 @@ def init_db(db_path: Path = DB_PATH) -> None:
                 emotion_confidence REAL NOT NULL DEFAULT 0.0,
                 language TEXT NOT NULL DEFAULT 'english',
                 multilingual_label TEXT NOT NULL DEFAULT '',
-                multilingual_confidence REAL NOT NULL DEFAULT 0.0
+                multilingual_confidence REAL NOT NULL DEFAULT 0.0,
+                is_low_quality INTEGER NOT NULL DEFAULT 0,
+                quality_flag_reason TEXT NOT NULL DEFAULT ''
             );
 
             CREATE INDEX IF NOT EXISTS idx_reviews_app ON reviews(app_name);
@@ -103,6 +105,10 @@ def init_db(db_path: Path = DB_PATH) -> None:
             conn.execute("ALTER TABLE reviews ADD COLUMN multilingual_label TEXT NOT NULL DEFAULT ''")
         if "multilingual_confidence" not in review_cols:
             conn.execute("ALTER TABLE reviews ADD COLUMN multilingual_confidence REAL NOT NULL DEFAULT 0.0")
+        if "is_low_quality" not in review_cols:
+            conn.execute("ALTER TABLE reviews ADD COLUMN is_low_quality INTEGER NOT NULL DEFAULT 0")
+        if "quality_flag_reason" not in review_cols:
+            conn.execute("ALTER TABLE reviews ADD COLUMN quality_flag_reason TEXT NOT NULL DEFAULT ''")
 
         aspect_cols = {
             row["name"] for row in conn.execute("PRAGMA table_info(aspect_sentiments)").fetchall()
@@ -179,6 +185,8 @@ def save_pipeline_results(
             "language",
             "multilingual_label",
             "multilingual_confidence",
+            "is_low_quality",
+            "quality_flag_reason",
         ]
         review_rows = reviews_df[review_cols].itertuples(index=False, name=None)
         conn.executemany(
@@ -187,8 +195,9 @@ def save_pipeline_results(
                 id, app_name, original_text, cleaned_text, preprocessed_tokens,
                 rating, date, vader_label, vader_compound, hf_label,
                 hf_confidence, hf_signed_score, emotion_label, emotion_confidence,
-                language, multilingual_label, multilingual_confidence
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                language, multilingual_label, multilingual_confidence,
+                is_low_quality, quality_flag_reason
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             review_rows,
         )

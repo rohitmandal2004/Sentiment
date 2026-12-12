@@ -333,6 +333,68 @@ def detect_language(text: str) -> str:
     return "english"
 
 
+def flag_low_quality_reviews(df: pd.DataFrame) -> pd.DataFrame:
+    """
+    Flag reviews as 'possibly low-quality' (never labeled 'fake') using simple,
+    transparent heuristics:
+      1. Very short text (<= 6 words or < 35 characters)
+      2. Duplicated template text across different apps/users (ignoring app name)
+      3. Excessive repeated words (same non-filler word >= 3 times)
+      4. Excessive exclamation marks (>= 3 '!') or excessive ALL CAPS words
+    """
+    out = df.copy()
+    if len(out) == 0:
+        out["is_low_quality"] = 0
+        out["quality_flag_reason"] = ""
+        return out
+
+    # Normalize text with app name masked so cross-app copy-paste templates are caught
+    def _mask_app(row: pd.Series) -> str:
+        txt = str(row["cleaned_text"]).lower()
+        app_l = str(row["app_name"]).lower().strip()
+        if app_l:
+            txt = re.sub(rf"\b{re.escape(app_l)}\b", "<app>", txt)
+        return re.sub(r"\s+", " ", txt).strip()
+
+    masked_texts = out.apply(_mask_app, axis=1)
+    masked_counts = masked_texts.value_counts().to_dict()
+
+    filler_words = {"the", "and", "to", "is", "was", "a", "i", "it", "of", "in", "for", "on", "with"}
+    flags: list[int] = []
+    reasons: list[str] = []
+
+    for idx, row in out.iterrows():
+        orig = str(row.get("original_text", ""))
+        cleaned = str(row.get("cleaned_text", ""))
+        words = re.findall(r"[a-zA-Z]+", cleaned.lower())
+        row_reasons: list[str] = []
+
+        if len(words) <= 6 or len(cleaned) < 35:
+            row_reasons.append("very short text")
+
+        if masked_counts.get(masked_texts.loc[idx], 0) > 1:
+            row_reasons.append("duplicated text pattern")
+
+        word_freq = Counter(w for w in words if w not in filler_words and len(w) > 2)
+        if any(cnt >= 3 for cnt in word_freq.values()):
+            row_reasons.append("excessive repeated words")
+
+        caps_words = [w for w in orig.split() if len(w) >= 3 and w.isupper() and w.isalpha()]
+        if orig.count("!") >= 3 or len(caps_words) >= 3:
+            row_reasons.append("excessive exclamation/caps")
+
+        if row_reasons:
+            flags.append(1)
+            reasons.append("possibly low-quality: " + ", ".join(row_reasons))
+        else:
+            flags.append(0)
+            reasons.append("")
+
+    out["is_low_quality"] = flags
+    out["quality_flag_reason"] = reasons
+    return out
+
+
 class HFEmotionModel:
     """
     Wrapper around `j-hartmann/emotion-english-distilroberta-base` predicting
@@ -530,6 +592,10 @@ def run_or_load_pipeline(
         multi_preds = multi_model.predict_batch(hinglish_texts, batch_size=32)
         cleaned_df.loc[hinglish_mask, "multilingual_label"] = [p["label"] for p in multi_preds]
         cleaned_df.loc[hinglish_mask, "multilingual_confidence"] = [p["confidence"] for p in multi_preds]
+
+    # 6. Flag possibly low-quality reviews (never labeled 'fake')
+    _report(78, "Checking review quality heuristics...")
+    cleaned_df = flag_low_quality_reviews(cleaned_df)
 
     # Rename review_id -> id for database schema
     reviews_to_save = cleaned_df.rename(columns={"review_id": "id"}).copy()

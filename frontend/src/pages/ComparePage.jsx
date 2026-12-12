@@ -21,7 +21,7 @@ import {
 
 const RADAR_COLORS = ["#4f46e5", "#10b981", "#f97316"];
 
-export default function ComparePage({ allApps }) {
+export default function ComparePage({ allApps, excludeLowQuality = false }) {
   const [selected, setSelected] = useState([]);
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -38,7 +38,7 @@ export default function ComparePage({ allApps }) {
     setLoading(true);
     setError("");
     try {
-      const res = await api.compareApps(appsToCompare);
+      const res = await api.compareApps(appsToCompare, excludeLowQuality);
       setData(res);
     } catch (err) {
       setError(err.message);
@@ -51,7 +51,7 @@ export default function ComparePage({ allApps }) {
     if (selected.length >= 2) {
       fetchComparison(selected);
     }
-  }, [selected]);
+  }, [selected, excludeLowQuality]);
 
   const toggleApp = (appName) => {
     setSelected((prev) => {

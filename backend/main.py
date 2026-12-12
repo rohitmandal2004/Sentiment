@@ -83,6 +83,25 @@ def _ensure_loaded() -> None:
         state.meta = meta
 
 
+def _get_filtered_frames(exclude_low_quality: bool) -> tuple[pd.DataFrame, pd.DataFrame, int]:
+    """
+    Optionally filter out 'possibly low-quality' reviews and their aspect rows.
+    Returns `(reviews_df, aspects_df, low_quality_count)`.
+    """
+    _ensure_loaded()
+    if "is_low_quality" not in state.reviews_df.columns:
+        return state.reviews_df, state.aspects_df, 0
+
+    low_quality_count = int((state.reviews_df["is_low_quality"] == 1).sum())
+    if not exclude_low_quality:
+        return state.reviews_df, state.aspects_df, low_quality_count
+
+    filtered_reviews = state.reviews_df[state.reviews_df["is_low_quality"] == 0].copy()
+    kept_ids = set(filtered_reviews["id"].tolist())
+    filtered_aspects = state.aspects_df[state.aspects_df["review_id"].isin(kept_ids)].copy()
+    return filtered_reviews, filtered_aspects, low_quality_count
+
+
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     """Warm up the SQLite cache on server startup."""
@@ -175,22 +194,24 @@ def analyze_review(payload: AnalyzeRequest) -> dict[str, Any]:
 
 
 @app.get("/apps")
-def list_apps() -> dict[str, Any]:
+def list_apps(exclude_low_quality: bool = Query(default=False)) -> dict[str, Any]:
     """Return summary sentiment & rating stats for every app."""
-    _ensure_loaded()
-    apps = compute_app_summaries(state.reviews_df)
+    reviews_df, _, low_quality_count = _get_filtered_frames(exclude_low_quality)
+    apps = compute_app_summaries(reviews_df)
     return {
         "is_sample_data": bool(state.meta.get("is_sample_data", False)),
         "hf_model_name": state.meta.get("hf_model_name", ""),
         "min_reviews_threshold": MIN_REVIEWS_FOR_FULL_CONFIDENCE,
         "star_rating_disclaimer": STAR_RATING_DISCLAIMER,
-        "total_reviews": int(len(state.reviews_df)),
+        "total_reviews": int(len(reviews_df)),
+        "low_quality_count": low_quality_count,
+        "exclude_low_quality": exclude_low_quality,
         "apps": apps,
     }
 
 
 @app.get("/apps/{name}")
-def app_detail(name: str) -> dict[str, Any]:
+def app_detail(name: str, exclude_low_quality: bool = Query(default=False)) -> dict[str, Any]:
     """
     Return detailed analytics for a single app:
       - Summary stats (with review count & <50 warning flag)
@@ -200,14 +221,20 @@ def app_detail(name: str) -> dict[str, Any]:
       - Most common complaint keywords
     """
     canonical_name = _resolve_app_name(name)
-    app_reviews = state.reviews_df[state.reviews_df["app_name"] == canonical_name].copy()
+    reviews_df, aspects_df, low_quality_count = _get_filtered_frames(exclude_low_quality)
+    app_reviews = reviews_df[reviews_df["app_name"] == canonical_name].copy()
+    if len(app_reviews) == 0:
+        raise HTTPException(
+            status_code=404,
+            detail=f"No reviews remaining for '{canonical_name}' after filtering out possibly low-quality reviews.",
+        )
 
     summary = compute_app_summaries(app_reviews)[0]
-    features_dict = compute_feature_breakdown(canonical_name, state.aspects_df)
+    features_dict = compute_feature_breakdown(canonical_name, aspects_df)
     features_list = [features_dict[a] for a in ASPECT_ORDER]
 
     monthly_trend, spike_summary = compute_monthly_trend_with_spikes(
-        state.reviews_df, canonical_name
+        reviews_df, canonical_name
     )
 
     # Top 5 positive & top 5 negative reviews (using original_text for display)
@@ -221,6 +248,8 @@ def app_detail(name: str) -> dict[str, Any]:
             "hf_confidence": round(float(row["hf_confidence"]), 3),
             "hf_signed_score": round(float(row["hf_signed_score"]), 3),
             "vader_label": row["vader_label"],
+            "is_low_quality": bool(row.get("is_low_quality", 0)),
+            "quality_flag_reason": str(row.get("quality_flag_reason", "")),
         }
 
     pos_subset = app_reviews[app_reviews["hf_label"] == "positive"].sort_values(
@@ -233,13 +262,15 @@ def app_detail(name: str) -> dict[str, Any]:
     top_positive = [_serialize_review(r) for _, r in pos_subset.head(5).iterrows()]
     top_negative = [_serialize_review(r) for _, r in neg_subset.head(5).iterrows()]
 
-    complaint_keywords = extract_complaint_keywords(state.reviews_df, canonical_name, top_n=12)
-    complaint_topics = extract_complaint_topics(state.reviews_df, canonical_name, max_topics=4)
-    emotion_breakdown = compute_emotion_breakdown(state.reviews_df, canonical_name)
+    complaint_keywords = extract_complaint_keywords(reviews_df, canonical_name, top_n=12)
+    complaint_topics = extract_complaint_topics(reviews_df, canonical_name, max_topics=4)
+    emotion_breakdown = compute_emotion_breakdown(reviews_df, canonical_name)
 
     return {
         "is_sample_data": bool(state.meta.get("is_sample_data", False)),
         "star_rating_disclaimer": STAR_RATING_DISCLAIMER,
+        "low_quality_count": low_quality_count,
+        "exclude_low_quality": exclude_low_quality,
         "summary": summary,
         "features": features_list,
         "emotion_breakdown": emotion_breakdown,
@@ -258,13 +289,14 @@ def compare_apps(
     b: str | None = Query(default=None, description="Second app name"),
     c: str | None = Query(default=None, description="Optional third app name"),
     apps: list[str] | None = Query(default=None, description="List of app names to compare"),
+    exclude_low_quality: bool = Query(default=False),
 ) -> dict[str, Any]:
     """
     Side-by-side comparison of 2 or more apps across all 5 features.
     Supports both `?a=Swiggy&b=Zomato` (and optional `&c=Blinkit`) as well as
     `?apps=Swiggy&apps=Zomato`.
     """
-    _ensure_loaded()
+    reviews_df, aspects_df, low_quality_count = _get_filtered_frames(exclude_low_quality)
     raw_names: list[str] = []
     if apps:
         raw_names.extend(apps)
@@ -286,13 +318,15 @@ def compare_apps(
         )
 
     summaries_by_app = {
-        s["app_name"]: s for s in compute_app_summaries(state.reviews_df)
+        s["app_name"]: s for s in compute_app_summaries(reviews_df)
     }
 
     compared_apps: list[dict[str, Any]] = []
     feature_map_by_app: dict[str, dict[str, Any]] = {}
     for app_name in canonical_names:
-        breakdown = compute_feature_breakdown(app_name, state.aspects_df)
+        if app_name not in summaries_by_app:
+            continue
+        breakdown = compute_feature_breakdown(app_name, aspects_df)
         feature_map_by_app[app_name] = breakdown
         compared_apps.append(
             {
@@ -306,7 +340,8 @@ def compare_apps(
     radar_data: list[dict[str, Any]] = []
     for aspect in ASPECT_ORDER:
         row: dict[str, Any] = {"feature": aspect.title()}
-        for app_name in canonical_names:
+        for app_obj in compared_apps:
+            app_name = app_obj["app_name"]
             score_100 = feature_map_by_app[app_name][aspect]["score_100"]
             row[app_name] = round((score_100 + 100.0) / 2.0, 1)  # 0..100 scale for clean radar polygons
             row[f"{app_name}_raw"] = score_100
@@ -316,6 +351,8 @@ def compare_apps(
     return {
         "is_sample_data": bool(state.meta.get("is_sample_data", False)),
         "star_rating_disclaimer": STAR_RATING_DISCLAIMER,
+        "low_quality_count": low_quality_count,
+        "exclude_low_quality": exclude_low_quality,
         "apps": compared_apps,
         "feature_order": ASPECT_ORDER,
         "radar_data": radar_data,
@@ -323,16 +360,37 @@ def compare_apps(
 
 
 @app.get("/ranking")
-def get_ranking() -> dict[str, Any]:
+def get_ranking(exclude_low_quality: bool = Query(default=False)) -> dict[str, Any]:
     """
     Return the ranked leaderboard with final scores, component breakdowns,
     documented formula, and plain-English reason for every rank.
+    When `exclude_low_quality=True`, also includes `rank_change` and `score_change`
+    relative to the unfiltered baseline so the user sees how filtering impacts ranks.
     """
-    _ensure_loaded()
-    ranked = compute_ranking(state.reviews_df, state.aspects_df)
+    reviews_df, aspects_df, low_quality_count = _get_filtered_frames(exclude_low_quality)
+    ranked = compute_ranking(reviews_df, aspects_df)
+
+    # Compute baseline (unfiltered) comparison so user sees rank & score shift
+    baseline_ranked = compute_ranking(state.reviews_df, state.aspects_df)
+    baseline_by_app = {r["app_name"]: r for r in baseline_ranked}
+    for entry in ranked:
+        base = baseline_by_app.get(entry["app_name"])
+        if base:
+            entry["baseline_rank"] = base["rank"]
+            entry["baseline_score"] = base["final_score"]
+            entry["rank_change"] = base["rank"] - entry["rank"]  # +1 means moved up 1 spot
+            entry["score_change"] = round(entry["final_score"] - base["final_score"], 2)
+        else:
+            entry["baseline_rank"] = entry["rank"]
+            entry["baseline_score"] = entry["final_score"]
+            entry["rank_change"] = 0
+            entry["score_change"] = 0.0
+
     return {
         "is_sample_data": bool(state.meta.get("is_sample_data", False)),
         "star_rating_disclaimer": STAR_RATING_DISCLAIMER,
+        "low_quality_count": low_quality_count,
+        "exclude_low_quality": exclude_low_quality,
         "formula": RANKING_FORMULA_TEXT,
         "formula_details": {
             "net_sentiment_weight": 0.6,

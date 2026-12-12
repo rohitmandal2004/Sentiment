@@ -11,7 +11,7 @@ import {
   StarRatingNote,
 } from "../components/CommonUI";
 
-export default function OverviewPage({ onSelectApp, onNavigate }) {
+export default function OverviewPage({ onSelectApp, onNavigate, excludeLowQuality = false }) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -20,7 +20,7 @@ export default function OverviewPage({ onSelectApp, onNavigate }) {
     setLoading(true);
     setError("");
     try {
-      const res = await api.getApps();
+      const res = await api.getApps(excludeLowQuality);
       setData(res);
     } catch (err) {
       setError(err.message);
@@ -31,7 +31,7 @@ export default function OverviewPage({ onSelectApp, onNavigate }) {
 
   useEffect(() => {
     fetchOverview();
-  }, []);
+  }, [excludeLowQuality]);
 
   if (loading) return <LoadingState message="Loading app sentiment overview..." />;
   if (error) return <ErrorBanner error={error} onRetry={fetchOverview} />;

@@ -36,11 +36,14 @@ export default function App() {
   const [selectedApp, setSelectedApp] = useState("Swiggy");
   const [allApps, setAllApps] = useState([]);
   const [isSampleData, setIsSampleData] = useState(false);
+  const [excludeLowQuality, setExcludeLowQuality] = useState(false);
+  const [lowQualityCount, setLowQualityCount] = useState(0);
 
   const refreshAppList = async () => {
     try {
-      const res = await api.getApps();
+      const res = await api.getApps(excludeLowQuality);
       setIsSampleData(Boolean(res.is_sample_data));
+      setLowQualityCount(res.low_quality_count || 0);
       const names = (res.apps || []).map((a) => a.app_name);
       setAllApps(names);
       if (names.length > 0 && !names.includes(selectedApp)) {
@@ -53,7 +56,7 @@ export default function App() {
 
   useEffect(() => {
     refreshAppList();
-  }, []);
+  }, [excludeLowQuality]);
 
   const handleSelectApp = (appName) => {
     setSelectedApp(appName);
@@ -109,19 +112,54 @@ export default function App() {
 
       <SampleDataBanner isSample={isSampleData} />
 
+      {/* Global Quality Filter Bar */}
+      <div className="border-b border-slate-200 bg-white px-4 py-2">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 text-xs">
+          <label className="inline-flex cursor-pointer items-center gap-2 text-slate-700">
+            <input
+              type="checkbox"
+              checked={excludeLowQuality}
+              onChange={(e) => setExcludeLowQuality(e.target.checked)}
+              className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+            />
+            <span>
+              Filter out <strong>possibly low-quality</strong> reviews{" "}
+              <span className="text-slate-500">({lowQualityCount} flagged in dataset)</span>
+            </span>
+          </label>
+          {excludeLowQuality && (
+            <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 font-semibold text-indigo-700 border border-indigo-200">
+              Showing filtered results (excluding {lowQualityCount} possibly low-quality reviews)
+            </span>
+          )}
+        </div>
+      </div>
+
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6">
         {page === "overview" && (
-          <OverviewPage onSelectApp={handleSelectApp} onNavigate={setPage} />
+          <OverviewPage
+            onSelectApp={handleSelectApp}
+            onNavigate={setPage}
+            excludeLowQuality={excludeLowQuality}
+          />
         )}
-        {page === "ranking" && <RankingPage onSelectApp={handleSelectApp} />}
+        {page === "ranking" && (
+          <RankingPage
+            onSelectApp={handleSelectApp}
+            excludeLowQuality={excludeLowQuality}
+          />
+        )}
         {page === "detail" && (
           <AppDetailPage
             selectedApp={selectedApp}
             allApps={allApps}
             onSelectApp={setSelectedApp}
+            excludeLowQuality={excludeLowQuality}
           />
         )}
-        {page === "compare" && <ComparePage allApps={allApps} />}
+        {page === "compare" && (
+          <ComparePage allApps={allApps} excludeLowQuality={excludeLowQuality} />
+        )}
         {page === "try-it" && <TryItPage />}
         {page === "upload" && (
           <UploadPage onDatasetUpdated={refreshAppList} onNavigate={setPage} />
