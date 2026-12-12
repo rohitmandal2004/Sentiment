@@ -45,13 +45,13 @@ const MOBILE_SECTIONS = [
 ];
 
 const EMOTION_COLORS = {
-  joy: "#059669",
-  anger: "#dc2626",
-  sadness: "#2563eb",
-  disgust: "#9333ea",
-  fear: "#d97706",
-  surprise: "#0891b2",
-  neutral: "#78716c",
+  joy: "#68d332",
+  anger: "#E00000",
+  sadness: "#FFA97B",
+  disgust: "#b80000",
+  fear: "#e58958",
+  surprise: "#9FED72",
+  neutral: "#a8a29e",
 };
 
 export default function AppDetailPage({
@@ -242,7 +242,7 @@ export default function AppDetailPage({
                     />
                     <Bar dataKey="score" radius={[6, 6, 0, 0]}>
                       {barData.map((entry, idx) => (
-                        <Cell key={idx} fill={entry.score >= 0 ? "#059669" : "#e11d48"} />
+                        <Cell key={idx} fill={entry.score >= 0 ? "#68d332" : "#E00000"} />
                       ))}
                     </Bar>
                   </BarChart>
@@ -291,7 +291,7 @@ export default function AppDetailPage({
                         type="monotone"
                         dataKey="positive_pct"
                         name="% Positive"
-                        stroke="#059669"
+                        stroke="#4ab81b"
                         strokeWidth={2.5}
                         dot={{ r: 3 }}
                       />
@@ -299,14 +299,14 @@ export default function AppDetailPage({
                         type="monotone"
                         dataKey="negative_pct"
                         name="% Negative"
-                        stroke="#e11d48"
+                        stroke="#E00000"
                         strokeWidth={2.5}
                         dot={{ r: 3 }}
                       />
                       {spike_alerts.threshold_pct > 0 && (
                         <ReferenceLine
                           y={spike_alerts.threshold_pct}
-                          stroke="#dc2626"
+                          stroke="#E00000"
                           strokeDasharray="4 4"
                         />
                       )}
@@ -316,8 +316,8 @@ export default function AppDetailPage({
                           x={alert.month.slice(2)}
                           y={alert.negative_pct}
                           r={6}
-                          fill="#dc2626"
-                          stroke="#ffffff"
+                          fill="#E00000"
+                          stroke="#FFECCB"
                           strokeWidth={2}
                         />
                       ))}

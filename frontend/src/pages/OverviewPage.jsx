@@ -72,7 +72,7 @@ export default function OverviewPage({ onSelectApp, onNavigate, excludeLowQualit
             </button>
             <button
               onClick={() => onNavigate("compare")}
-              className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#E00000]/25 bg-[#FFECCB]/50 px-4 py-2.5 text-sm md:text-xs font-semibold text-[#8A0000] transition duration-150 hover:bg-[#FFECCB] active:scale-[0.98]"
+              className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#FFA97B] bg-[#FFECCB]/70 px-4 py-2.5 text-sm md:text-xs font-semibold text-stone-900 transition duration-150 hover:bg-[#FFA97B]/45 active:scale-[0.98]"
             >
               <BarChart3 className="h-4 w-4" />
               Compare Apps
@@ -82,7 +82,7 @@ export default function OverviewPage({ onSelectApp, onNavigate, excludeLowQualit
 
         {/* Summary Strip on Laptop (visible cleanly on lg+, compact 3-up on md+) */}
         <div className="grid grid-cols-1 gap-3 border-t border-stone-100 pt-4 sm:grid-cols-3">
-          <div className="rounded-xl bg-[#FFECCB]/45 px-4 py-3 border border-[#E00000]/10">
+          <div className="rounded-xl bg-[#FFECCB]/55 px-4 py-3 border border-[#FFA97B]/50">
             <div className="text-[11px] font-bold uppercase tracking-wider text-stone-600">
               Apps Compared
             </div>
@@ -90,15 +90,15 @@ export default function OverviewPage({ onSelectApp, onNavigate, excludeLowQualit
               {data.apps.length}
             </div>
           </div>
-          <div className="rounded-xl bg-[#FFECCB]/45 px-4 py-3 border border-[#E00000]/10">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-stone-600">
+          <div className="rounded-xl bg-[#9FED72]/25 px-4 py-3 border border-[#9FED72]/70">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-stone-700">
               Cleaned Reviews
             </div>
-            <div className="mt-0.5 font-mono text-xl font-extrabold tabular-nums text-[#E00000]">
+            <div className="mt-0.5 font-mono text-xl font-extrabold tabular-nums text-emerald-950">
               {data.total_reviews}
             </div>
           </div>
-          <div className="rounded-xl bg-[#FFECCB]/45 px-4 py-3 border border-[#E00000]/10">
+          <div className="rounded-xl bg-[#FFA97B]/25 px-4 py-3 border border-[#FFA97B]/60">
             <div className="text-[11px] font-bold uppercase tracking-wider text-stone-600">
               Main Transformer Model
             </div>
@@ -133,22 +133,22 @@ export default function OverviewPage({ onSelectApp, onNavigate, excludeLowQualit
                   </div>
                 </div>
                 <div className="text-right shrink-0">
-                  <div className="inline-flex items-center gap-1 rounded-lg border border-amber-200 bg-amber-50/90 px-2.5 py-1 text-xs font-bold tabular-nums text-amber-900">
-                    <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-500" />
+                  <div className="inline-flex items-center gap-1 rounded-lg border border-[#FFA97B] bg-[#FFECCB]/80 px-2.5 py-1 text-xs font-bold tabular-nums text-stone-900">
+                    <Star className="h-3.5 w-3.5 fill-[#FFA97B] text-[#E00000]" />
                     {app.avg_star_rating.toFixed(2)} / 5
                   </div>
                   <p className="mt-1 text-[10px] font-medium text-stone-500">approx. rating</p>
                 </div>
               </div>
 
-              <div className="mt-4 rounded-xl border border-stone-100 bg-stone-50/80 p-3.5">
+              <div className="mt-4 rounded-xl border border-[#FFA97B]/35 bg-[#FFECCB]/35 p-3.5">
                 <div className="mb-2 flex items-baseline justify-between gap-2">
-                  <span className="text-xs font-medium text-stone-600">
+                  <span className="text-xs font-medium text-stone-700">
                     Avg Sentiment ({app.total_reviews} reviews)
                   </span>
                   <span
                     className={`font-mono text-sm font-bold tabular-nums ${
-                      app.avg_sentiment_score >= 0 ? "text-emerald-700" : "text-rose-700"
+                      app.avg_sentiment_score >= 0 ? "text-[#2c8206]" : "text-[#E00000]"
                     }`}
                   >
                     {app.avg_sentiment_score >= 0 ? "+" : ""}

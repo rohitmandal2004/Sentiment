@@ -34,7 +34,7 @@ export default function TopNav({
   };
 
   return (
-    <header className="sticky top-0 z-30 border-b border-[#E00000]/15 bg-[#FFECCB]/80 backdrop-blur-md">
+    <header className="sticky top-0 z-30 border-b border-[#FFA97B]/50 bg-[#FFECCB]/85 backdrop-blur-md">
       <div className="mx-auto max-w-[1280px] px-4 py-3 md:px-6 space-y-3">
         {/* Top Row: Brand Logo + Desktop/Tablet Tools */}
         <div className="flex items-center justify-between gap-4">
@@ -57,7 +57,7 @@ export default function TopNav({
 
           {/* Tablet & Laptop utilities (hidden on mobile; mobile uses MoreSheet) */}
           <div className="hidden items-center gap-3 md:flex">
-            <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#E00000]/20 bg-white/85 px-3 py-1.5 text-xs text-stone-800 select-none transition hover:bg-white">
+            <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#FFA97B]/60 bg-white/85 px-3 py-1.5 text-xs text-stone-800 select-none transition hover:bg-white">
               <input
                 type="checkbox"
                 checked={excludeLowQuality}
@@ -76,7 +76,7 @@ export default function TopNav({
               <a
                 href={api.getExportCsvUrl(excludeLowQuality)}
                 download="appsense_analysis.csv"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#E00000]/25 bg-white/90 px-3 py-1.5 text-xs font-semibold text-stone-800 transition duration-150 hover:bg-white active:scale-[0.98]"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#FFA97B] bg-[#FFECCB] px-3 py-1.5 text-xs font-semibold text-stone-900 transition duration-150 hover:bg-[#FFA97B]/50 active:scale-[0.98]"
               >
                 <Download className="h-3.5 w-3.5" />
                 CSV
@@ -95,7 +95,7 @@ export default function TopNav({
 
         {/* Tablet & Desktop Floating Glassmorphism Hero Navigation Pill */}
         <nav aria-label="Primary Navigation" className="hidden md:flex justify-center">
-          <div className="rounded-full border border-white/80 bg-white/75 px-2 py-1.5 backdrop-blur-xl shadow-[0_10px_30px_-8px_rgba(224,0,0,0.20),0_4px_12px_rgba(28,25,23,0.06),inset_0_1px_0_rgba(255,255,255,0.95)]">
+          <div className="rounded-full border border-[#FFA97B]/50 bg-white/75 px-2 py-1.5 backdrop-blur-xl shadow-[0_10px_30px_-8px_rgba(224,0,0,0.20),0_4px_12px_rgba(28,25,23,0.06),inset_0_1px_0_rgba(255,255,255,0.95)]">
             {/* Tablet (768px-1023px): 4 primary links + More popup trigger */}
             <div className="flex items-center gap-1 lg:hidden">
               {PRIMARY_NAV_PAGES.map((item) => {

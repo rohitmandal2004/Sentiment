@@ -47,11 +47,11 @@ export class ErrorBoundary extends React.Component {
 }
 
 const APP_BRAND_STYLES = {
-  swiggy: "bg-orange-100 text-orange-800 border-orange-200",
-  zomato: "bg-rose-100 text-rose-800 border-rose-200",
-  blinkit: "bg-amber-100 text-amber-800 border-amber-200",
-  zepto: "bg-violet-100 text-violet-800 border-violet-200",
-  bigbasket: "bg-emerald-100 text-emerald-800 border-emerald-200",
+  swiggy: "bg-[#FFA97B]/45 text-stone-900 border-[#FFA97B]",
+  zomato: "bg-[#E00000]/12 text-[#B80000] border-[#E00000]/30",
+  blinkit: "bg-[#FFECCB] text-stone-900 border-[#FFA97B]",
+  zepto: "bg-[#E00000] text-[#FFECCB] border-[#B80000]",
+  bigbasket: "bg-[#9FED72]/55 text-stone-900 border-[#79d147]",
 };
 
 export function AppMonogram({ name }) {
@@ -74,34 +74,34 @@ export function AppMonogram({ name }) {
 export function SentimentBar({ positive, neutral, negative }) {
   return (
     <div className="space-y-2">
-      <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-stone-200/80">
+      <div className="flex h-3 w-full overflow-hidden rounded-full bg-[#FFECCB]">
         <div
-          className="bg-emerald-600 transition-all duration-300"
+          className="bg-[#9FED72] transition-all duration-300"
           style={{ width: `${positive}%` }}
           title={`Positive: ${positive}%`}
         />
         <div
-          className="bg-stone-400 transition-all duration-300"
+          className="bg-[#FFA97B] transition-all duration-300"
           style={{ width: `${neutral}%` }}
           title={`Neutral: ${neutral}%`}
         />
         <div
-          className="bg-rose-600 transition-all duration-300"
+          className="bg-[#E00000] transition-all duration-300"
           style={{ width: `${negative}%` }}
           title={`Negative: ${negative}%`}
         />
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs tabular-nums text-stone-700">
-        <span className="inline-flex items-center gap-1 font-medium text-emerald-800">
-          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+        <span className="inline-flex items-center gap-1 font-semibold text-emerald-900">
+          <CheckCircle2 className="h-3.5 w-3.5 text-[#3ca80e]" />
           Pos {positive}%
         </span>
-        <span className="inline-flex items-center gap-1 font-medium text-stone-600">
-          <MinusCircle className="h-3.5 w-3.5 text-stone-500" />
+        <span className="inline-flex items-center gap-1 font-semibold text-amber-900">
+          <MinusCircle className="h-3.5 w-3.5 text-[#d97706]" />
           Neu {neutral}%
         </span>
-        <span className="inline-flex items-center gap-1 font-medium text-rose-800">
-          <XCircle className="h-3.5 w-3.5 text-rose-600" />
+        <span className="inline-flex items-center gap-1 font-semibold text-[#B80000]">
+          <XCircle className="h-3.5 w-3.5 text-[#E00000]" />
           Neg {negative}%
         </span>
       </div>
@@ -116,10 +116,10 @@ export function LowSampleBadge({ totalReviews }) {
   if (totalReviews >= 50) return null;
   return (
     <span
-      className="inline-flex items-center gap-1 rounded-md border border-amber-300 bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800"
+      className="inline-flex items-center gap-1 rounded-md border border-[#FFA97B] bg-[#FFA97B]/35 px-2 py-0.5 text-[11px] font-semibold text-stone-900"
       title="Apps with fewer than 50 reviews receive a confidence penalty in the ranking formula."
     >
-      <AlertTriangle className="h-3 w-3" />
+      <AlertTriangle className="h-3 w-3 text-[#B80000]" />
       &lt;50 reviews
     </span>
   );
@@ -130,7 +130,7 @@ export function LowSampleBadge({ totalReviews }) {
  */
 export function ReviewCountPill({ count }) {
   return (
-    <span className="inline-flex items-center rounded-md border border-stone-200 bg-stone-100/80 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-stone-700">
+    <span className="inline-flex items-center rounded-md border border-[#FFA97B]/60 bg-[#FFECCB]/70 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-stone-800">
       {count} reviews
     </span>
   );
@@ -142,17 +142,17 @@ export function ReviewCountPill({ count }) {
 export function SampleDataBanner({ isSample }) {
   if (!isSample) return null;
   return (
-    <div className="border-b border-amber-200/80 bg-amber-50/75 px-4 py-2 text-xs text-amber-950">
+    <div className="border-b border-[#FFA97B]/60 bg-[#FFA97B]/30 px-4 py-2 text-xs text-stone-900">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 font-medium">
-          <Database className="h-3.5 w-3.5 text-amber-700 shrink-0" />
+          <Database className="h-3.5 w-3.5 text-[#E00000] shrink-0" />
           <span>
-            <strong className="rounded bg-amber-200/80 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-950">
+            <strong className="rounded bg-[#E00000] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#FFECCB]">
               SAMPLE DATA
             </strong>{" "}
             Showing the built-in 750-review sample dataset (5 apps &times; 150 reviews). Upload your own CSV via{" "}
-            <strong>Upload CSV</strong> or replace{" "}
-            <code className="rounded bg-amber-100/90 px-1.5 py-0.5 font-mono text-[11px]">data/reviews.csv</code>.
+            <strong>Upload</strong> or replace{" "}
+            <code className="rounded bg-white/80 px-1.5 py-0.5 font-mono text-[11px]">data/reviews.csv</code>.
           </span>
         </div>
       </div>
@@ -165,7 +165,7 @@ export function SampleDataBanner({ isSample }) {
  */
 export function StarRatingNote() {
   return (
-    <div className="flex items-start gap-2.5 rounded-xl border border-[#E00000]/20 bg-white/85 px-4 py-3 text-xs text-stone-800 shadow-sm">
+    <div className="flex items-start gap-2.5 rounded-xl border border-[#FFA97B]/80 bg-white/90 px-4 py-3 text-xs text-stone-800 shadow-sm">
       <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#E00000]" />
       <p className="leading-relaxed">
         <strong>Approximate Labels Note:</strong> Star ratings (1–5) are only approximate labels of
@@ -250,15 +250,15 @@ export function EmptyState({ title = "No data available", subtitle = "" }) {
 export function SentimentPill({ label }) {
   const config = {
     positive: {
-      cls: "bg-emerald-50 text-emerald-800 border-emerald-200",
+      cls: "bg-[#9FED72]/45 text-emerald-950 border-[#7ad446]",
       Icon: CheckCircle2,
     },
     neutral: {
-      cls: "bg-stone-100 text-stone-700 border-stone-300",
+      cls: "bg-[#FFA97B]/35 text-stone-900 border-[#FFA97B]",
       Icon: MinusCircle,
     },
     negative: {
-      cls: "bg-rose-50 text-rose-800 border-rose-200",
+      cls: "bg-[#E00000]/12 text-[#B80000] border-[#E00000]/30",
       Icon: XCircle,
     },
   };

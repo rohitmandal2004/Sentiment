@@ -13,8 +13,9 @@
     font-family: "Edu VIC WA NT Hand", cursive, system-ui, sans-serif;
     background-color: #FFECCB;
     background-image:
-      radial-gradient(at 14% 0%, rgba(224, 0, 0, 0.09) 0px, transparent 48%),
-      radial-gradient(at 88% 12%, rgba(255, 255, 255, 0.55) 0px, transparent 50%);
+      radial-gradient(at 10% 0%, rgba(224, 0, 0, 0.08) 0px, transparent 44%),
+      radial-gradient(at 90% 8%, rgba(255, 169, 123, 0.45) 0px, transparent 48%),
+      radial-gradient(at 15% 92%, rgba(159, 237, 114, 0.22) 0px, transparent 46%);
     color: #1c1917;
   }
 

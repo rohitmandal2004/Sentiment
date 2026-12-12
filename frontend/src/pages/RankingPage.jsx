@@ -55,22 +55,22 @@ export default function RankingPage({ onSelectApp, excludeLowQuality = false }) 
 
       {/* Top Winner Callout */}
       {data.top_app && (
-        <section className="rounded-2xl border border-[#E00000]/25 bg-gradient-to-br from-[#FFECCB]/80 via-white to-white p-5 md:p-6 shadow-card">
+        <section className="rounded-2xl border border-[#9FED72] bg-gradient-to-br from-[#9FED72]/35 via-[#FFECCB]/60 to-white p-5 md:p-6 shadow-card">
           <div className="flex items-start gap-3.5">
-            <div className="rounded-xl bg-[#E00000] p-2.5 text-[#FFECCB] shadow-sm shrink-0">
+            <div className="rounded-xl bg-[#9FED72] p-2.5 text-stone-900 shadow-sm shrink-0 border border-[#72c943]">
               <Crown className="h-5 w-5" />
             </div>
             <div className="space-y-1 min-w-0">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#B80000]">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-950">
                 #1 Overall Sentiment Leader
               </span>
               <h2 className="text-xl font-extrabold tracking-tight text-stone-900">
                 {data.top_app}{" "}
-                <span className="block sm:inline sm:ml-1 font-mono text-sm font-bold tabular-nums text-[#E00000]">
+                <span className="block sm:inline sm:ml-1 font-mono text-sm font-bold tabular-nums text-[#2c8206]">
                   (Score: {data.rankings[0].final_score} · {data.rankings[0].total_reviews} reviews)
                 </span>
               </h2>
-              <p className="text-base md:text-sm leading-relaxed text-stone-700">{data.top_reason}</p>
+              <p className="text-base md:text-sm leading-relaxed text-stone-800">{data.top_reason}</p>
             </div>
           </div>
         </section>
@@ -110,11 +110,11 @@ export default function RankingPage({ onSelectApp, excludeLowQuality = false }) 
                 <span
                   className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl font-mono text-sm font-extrabold tabular-nums ${
                     item.rank === 1
-                      ? "bg-amber-400 text-amber-950"
+                      ? "bg-[#9FED72] text-stone-900"
                       : item.rank === 2
-                      ? "bg-stone-200 text-stone-800"
+                      ? "bg-[#FFA97B] text-stone-900"
                       : item.rank === 3
-                      ? "bg-orange-100 text-orange-900"
+                      ? "bg-[#FFECCB] text-stone-900"
                       : "bg-stone-100 text-stone-600"
                   }`}
                 >
@@ -183,11 +183,11 @@ export default function RankingPage({ onSelectApp, excludeLowQuality = false }) 
                     <span
                       className={`inline-flex h-8 w-8 items-center justify-center rounded-lg font-mono text-xs font-extrabold ${
                         item.rank === 1
-                          ? "bg-amber-400 text-amber-950"
+                          ? "bg-[#9FED72] text-stone-900"
                           : item.rank === 2
-                          ? "bg-stone-200 text-stone-800"
+                          ? "bg-[#FFA97B] text-stone-900"
                           : item.rank === 3
-                          ? "bg-orange-100 text-orange-900"
+                          ? "bg-[#FFECCB] text-stone-900"
                           : "bg-stone-100 text-stone-600"
                       }`}
                     >

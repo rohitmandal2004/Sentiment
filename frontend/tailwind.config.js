@@ -8,8 +8,10 @@ export default {
           red: "#E00000",
           redDark: "#B80000",
           ink: "#8A0000",
+          peach: "#FFA97B",
           cream: "#FFECCB",
           creamLight: "#FFF6E5",
+          lime: "#9FED72",
         },
       },
       fontFamily: {

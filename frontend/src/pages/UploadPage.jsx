@@ -172,7 +172,7 @@ export default function UploadPage({ onDatasetUpdated, onNavigate }) {
             <button
               onClick={handleStartProcessing}
               disabled={job?.status === "processing"}
-              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 active:scale-[0.98] disabled:opacity-60"
+              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#9FED72] border border-[#6cc43c] px-5 py-2.5 text-sm font-bold text-stone-900 hover:bg-[#8de05d] active:scale-[0.98] disabled:opacity-60"
             >
               {job?.status === "processing" ? (
                 <>

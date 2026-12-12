@@ -19,7 +19,7 @@ import {
   StarRatingNote,
 } from "../components/CommonUI";
 
-const RADAR_COLORS = ["#E00000", "#059669", "#7c3aed"];
+const RADAR_COLORS = ["#E00000", "#55b822", "#FFA97B"];
 const SHORT_ASPECT_LABEL = {
   Delivery: "Delivery",
   "Food Quality": "Food",

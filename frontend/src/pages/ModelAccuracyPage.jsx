@@ -41,7 +41,7 @@ function ConfusionMatrixTable({ title, matrix, labels }) {
                     <td
                       key={cIdx}
                       className={`py-2.5 px-1.5 font-mono font-bold ${
-                        isDiag ? "bg-emerald-50 text-emerald-800 rounded" : "text-stone-600"
+                        isDiag ? "bg-[#9FED72]/45 text-stone-900 rounded" : "text-stone-600"
                       }`}
                     >
                       {val}
@@ -207,7 +207,7 @@ export default function ModelAccuracyPage() {
                 <YAxis domain={[0, 100]} unit="%" tick={{ fontSize: 11, fill: "#78716c" }} />
                 <Tooltip />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
-                <Bar dataKey="VADER" fill="#a8a29e" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="VADER" fill="#FFA97B" radius={[4, 4, 0, 0]} />
                 <Bar dataKey="Hugging Face" fill="#E00000" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
