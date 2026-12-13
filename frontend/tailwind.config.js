@@ -21,8 +21,8 @@ export default {
         mono: ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
       },
       boxShadow: {
-        card: "0 1px 3px rgba(28, 25, 23, 0.05), 0 10px 26px -12px rgba(224, 0, 0, 0.14)",
-        "card-hover": "0 6px 16px rgba(28, 25, 23, 0.07), 0 18px 34px -12px rgba(224, 0, 0, 0.22)",
+        card: "0 1px 3px rgba(28, 25, 23, 0.05), 0 8px 24px -12px rgba(224, 0, 0, 0.12)",
+        "card-hover": "0 6px 16px rgba(28, 25, 23, 0.07), 0 16px 32px -12px rgba(224, 0, 0, 0.18)",
       },
     },
   },

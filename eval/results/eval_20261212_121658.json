@@ -1,0 +1,428 @@
+{
+  "timestamp_utc": "2026-12-12T12:16:58.989486+00:00",
+  "config_version": "1.0.0",
+  "model_versions": {
+    "vader": "3.3.2",
+    "huggingface": "cardiffnlp/twitter-roberta-base-sentiment-latest",
+    "transformers": "5.27.1",
+    "ensemble": "pending_stage_2"
+  },
+  "dataset": {
+    "path": "data/labeled_sample.csv",
+    "label_source": "approx_star_rating_proxy",
+    "total_rows": 200,
+    "dev_rows": 120,
+    "locked_test_rows": 80,
+    "dev_ratio": 0.6,
+    "test_ratio": 0.4,
+    "split_seed": 42
+  },
+  "dev": {
+    "models": {
+      "vader": {
+        "count": 120,
+        "accuracy": 0.625,
+        "macro_precision": 0.6134,
+        "macro_recall": 0.5368,
+        "macro_f1": 0.5097,
+        "per_class": {
+          "positive": {
+            "precision": 0.5625,
+            "recall": 0.8824,
+            "f1": 0.687,
+            "support": 51
+          },
+          "neutral": {
+            "precision": 0.5,
+            "recall": 0.0769,
+            "f1": 0.1333,
+            "support": 26
+          },
+          "negative": {
+            "precision": 0.7778,
+            "recall": 0.6512,
+            "f1": 0.7089,
+            "support": 43
+          }
+        },
+        "labels_order": [
+          "positive",
+          "neutral",
+          "negative"
+        ],
+        "confusion_matrix": [
+          [
+            45,
+            2,
+            4
+          ],
+          [
+            20,
+            2,
+            4
+          ],
+          [
+            15,
+            0,
+            28
+          ]
+        ]
+      },
+      "huggingface": {
+        "count": 120,
+        "accuracy": 0.7167,
+        "macro_precision": 0.7171,
+        "macro_recall": 0.6197,
+        "macro_f1": 0.5822,
+        "per_class": {
+          "positive": {
+            "precision": 0.6438,
+            "recall": 0.9216,
+            "f1": 0.7581,
+            "support": 51
+          },
+          "neutral": {
+            "precision": 0.6667,
+            "recall": 0.0769,
+            "f1": 0.1379,
+            "support": 26
+          },
+          "negative": {
+            "precision": 0.8409,
+            "recall": 0.8605,
+            "f1": 0.8506,
+            "support": 43
+          }
+        },
+        "labels_order": [
+          "positive",
+          "neutral",
+          "negative"
+        ],
+        "confusion_matrix": [
+          [
+            47,
+            0,
+            4
+          ],
+          [
+            21,
+            2,
+            3
+          ],
+          [
+            5,
+            1,
+            37
+          ]
+        ]
+      },
+      "ensemble": {
+        "status": "pending_stage_2",
+        "note": "Ensemble model will be evaluated once Stage 2 SentimentEngine is implemented."
+      }
+    },
+    "slices": {
+      "mixed": {
+        "count": 14,
+        "vader_accuracy": 0.2143,
+        "huggingface_accuracy": 0.3571,
+        "ensemble_accuracy": null
+      },
+      "negation": {
+        "count": 14,
+        "vader_accuracy": 0.2143,
+        "huggingface_accuracy": 0.7143,
+        "ensemble_accuracy": null
+      },
+      "sarcasm": {
+        "count": 2,
+        "vader_accuracy": 0.0,
+        "huggingface_accuracy": 0.0,
+        "ensemble_accuracy": null
+      },
+      "short": {
+        "count": 0
+      },
+      "hinglish": {
+        "count": 15,
+        "vader_accuracy": 0.7333,
+        "huggingface_accuracy": 0.8,
+        "ensemble_accuracy": null
+      }
+    }
+  },
+  "locked_test": {
+    "models": {
+      "vader": {
+        "count": 80,
+        "accuracy": 0.65,
+        "macro_precision": 0.6873,
+        "macro_recall": 0.5794,
+        "macro_f1": 0.5838,
+        "per_class": {
+          "positive": {
+            "precision": 0.5769,
+            "recall": 0.8824,
+            "f1": 0.6977,
+            "support": 34
+          },
+          "neutral": {
+            "precision": 0.6667,
+            "recall": 0.2353,
+            "f1": 0.3478,
+            "support": 17
+          },
+          "negative": {
+            "precision": 0.8182,
+            "recall": 0.6207,
+            "f1": 0.7059,
+            "support": 29
+          }
+        },
+        "labels_order": [
+          "positive",
+          "neutral",
+          "negative"
+        ],
+        "confusion_matrix": [
+          [
+            30,
+            2,
+            2
+          ],
+          [
+            11,
+            4,
+            2
+          ],
+          [
+            11,
+            0,
+            18
+          ]
+        ]
+      },
+      "huggingface": {
+        "count": 80,
+        "accuracy": 0.6625,
+        "macro_precision": 0.642,
+        "macro_recall": 0.5828,
+        "macro_f1": 0.5801,
+        "per_class": {
+          "positive": {
+            "precision": 0.5882,
+            "recall": 0.8824,
+            "f1": 0.7059,
+            "support": 34
+          },
+          "neutral": {
+            "precision": 0.4286,
+            "recall": 0.1765,
+            "f1": 0.25,
+            "support": 17
+          },
+          "negative": {
+            "precision": 0.9091,
+            "recall": 0.6897,
+            "f1": 0.7843,
+            "support": 29
+          }
+        },
+        "labels_order": [
+          "positive",
+          "neutral",
+          "negative"
+        ],
+        "confusion_matrix": [
+          [
+            30,
+            3,
+            1
+          ],
+          [
+            13,
+            3,
+            1
+          ],
+          [
+            8,
+            1,
+            20
+          ]
+        ]
+      },
+      "ensemble": {
+        "status": "pending_stage_2",
+        "note": "Ensemble model will be evaluated once Stage 2 SentimentEngine is implemented."
+      }
+    },
+    "slices": {
+      "mixed": {
+        "count": 17,
+        "vader_accuracy": 0.3529,
+        "huggingface_accuracy": 0.2353,
+        "ensemble_accuracy": null
+      },
+      "negation": {
+        "count": 9,
+        "vader_accuracy": 0.2222,
+        "huggingface_accuracy": 0.4444,
+        "ensemble_accuracy": null
+      },
+      "sarcasm": {
+        "count": 0
+      },
+      "short": {
+        "count": 0
+      },
+      "hinglish": {
+        "count": 11,
+        "vader_accuracy": 0.6364,
+        "huggingface_accuracy": 0.5455,
+        "ensemble_accuracy": null
+      }
+    }
+  },
+  "golden_set": {
+    "path": "tests/golden_set.csv",
+    "count": 100,
+    "label_source": "human_labels",
+    "models": {
+      "vader": {
+        "count": 100,
+        "accuracy": 0.41,
+        "macro_precision": 0.4646,
+        "macro_recall": 0.4448,
+        "macro_f1": 0.4043,
+        "per_class": {
+          "positive": {
+            "precision": 0.3333,
+            "recall": 0.7083,
+            "f1": 0.4533,
+            "support": 24
+          },
+          "neutral": {
+            "precision": 0.3103,
+            "recall": 0.3,
+            "f1": 0.3051,
+            "support": 30
+          },
+          "negative": {
+            "precision": 0.75,
+            "recall": 0.3261,
+            "f1": 0.4545,
+            "support": 46
+          }
+        },
+        "labels_order": [
+          "positive",
+          "neutral",
+          "negative"
+        ],
+        "confusion_matrix": [
+          [
+            17,
+            7,
+            0
+          ],
+          [
+            16,
+            9,
+            5
+          ],
+          [
+            18,
+            13,
+            15
+          ]
+        ]
+      },
+      "huggingface": {
+        "count": 100,
+        "accuracy": 0.5,
+        "macro_precision": 0.5076,
+        "macro_recall": 0.5111,
+        "macro_f1": 0.4891,
+        "per_class": {
+          "positive": {
+            "precision": 0.381,
+            "recall": 0.6667,
+            "f1": 0.4848,
+            "support": 24
+          },
+          "neutral": {
+            "precision": 0.4231,
+            "recall": 0.3667,
+            "f1": 0.3929,
+            "support": 30
+          },
+          "negative": {
+            "precision": 0.7188,
+            "recall": 0.5,
+            "f1": 0.5897,
+            "support": 46
+          }
+        },
+        "labels_order": [
+          "positive",
+          "neutral",
+          "negative"
+        ],
+        "confusion_matrix": [
+          [
+            16,
+            7,
+            1
+          ],
+          [
+            11,
+            11,
+            8
+          ],
+          [
+            15,
+            8,
+            23
+          ]
+        ]
+      },
+      "ensemble": {
+        "status": "pending_stage_2",
+        "note": "Ensemble model will be evaluated once Stage 2 SentimentEngine is implemented."
+      }
+    },
+    "slices": {
+      "mixed": {
+        "count": 20,
+        "vader_accuracy": 0.15,
+        "huggingface_accuracy": 0.2,
+        "ensemble_accuracy": null
+      },
+      "negation": {
+        "count": 24,
+        "vader_accuracy": 0.5833,
+        "huggingface_accuracy": 0.875,
+        "ensemble_accuracy": null
+      },
+      "sarcasm": {
+        "count": 20,
+        "vader_accuracy": 0.05,
+        "huggingface_accuracy": 0.15,
+        "ensemble_accuracy": null
+      },
+      "short": {
+        "count": 20,
+        "vader_accuracy": 0.65,
+        "huggingface_accuracy": 0.8,
+        "ensemble_accuracy": null
+      },
+      "hinglish": {
+        "count": 35,
+        "vader_accuracy": 0.4571,
+        "huggingface_accuracy": 0.4857,
+        "ensemble_accuracy": null
+      }
+    }
+  }
+}

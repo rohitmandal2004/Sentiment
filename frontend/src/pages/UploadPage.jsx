@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { CheckCircle2, FileSpreadsheet, Loader2, RotateCcw, UploadCloud } from "lucide-react";
 import { api } from "../api/client";
 import { ErrorBanner } from "../components/CommonUI";
+import { clearDrilldownCache } from "../utils/reviewDrilldown";
 
 const MAX_FILE_MB = 10;
 
@@ -12,6 +13,8 @@ export default function UploadPage({ onDatasetUpdated, onNavigate }) {
   const [job, setJob] = useState(null);
   const [error, setError] = useState("");
   const [resetting, setResetting] = useState(false);
+  const [suggestions, setSuggestions] = useState(null);
+  const [suggestLoading, setSuggestLoading] = useState(false);
 
   const handleFileChange = async (e) => {
     const chosen = e.target.files?.[0];
@@ -66,6 +69,7 @@ export default function UploadPage({ onDatasetUpdated, onNavigate }) {
         setJob(status);
         if (status.status === "completed") {
           clearInterval(timer);
+          clearDrilldownCache();
           onDatasetUpdated?.();
         } else if (status.status === "failed") {
           clearInterval(timer);
@@ -84,6 +88,7 @@ export default function UploadPage({ onDatasetUpdated, onNavigate }) {
     setError("");
     try {
       await api.resetSampleData();
+      clearDrilldownCache();
       setFile(null);
       setPreview(null);
       setJob(null);
@@ -96,18 +101,36 @@ export default function UploadPage({ onDatasetUpdated, onNavigate }) {
     }
   };
 
+  const handleSuggestAspects = async () => {
+    setSuggestLoading(true);
+    setError("");
+    try {
+      const res = await api.suggestAspects("default");
+      setSuggestions(res.suggestions || []);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSuggestLoading(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-4 rounded-2xl border border-stone-200/90 bg-white p-6 shadow-card md:flex-row md:items-center">
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight text-stone-900 sm:text-3xl">
-            Upload Review CSV
+            Upload Food Delivery Review CSV
           </h1>
           <p className="mt-1 text-sm text-stone-600">
-            Required: <code className="font-mono text-xs">app_name</code>,{" "}
-            <code className="font-mono text-xs">review_text</code> · Optional:{" "}
-            <code className="font-mono text-xs">rating</code>,{" "}
-            <code className="font-mono text-xs">date</code>
+            SpiceMeter analyzes <strong>Indian food delivery app reviews</strong> (e.g., Zomato, Swiggy, Blinkit, Zepto, BigBasket).
+          </p>
+          <p className="mt-1 text-xs text-stone-500">
+            Required: <code className="font-mono">app_name</code>,{" "}
+            <code className="font-mono">review_text</code> · Optional:{" "}
+            <code className="font-mono">rating</code>,{" "}
+            <code className="font-mono">date</code>,{" "}
+            <code className="font-mono">city</code>,{" "}
+            <code className="font-mono">order_type</code>
           </p>
         </div>
 
@@ -122,15 +145,16 @@ export default function UploadPage({ onDatasetUpdated, onNavigate }) {
       </div>
 
       {/* File Drop / Picker */}
-      <div className="rounded-2xl border-2 border-dashed border-[#E00000]/30 bg-white/85 p-8 md:p-10 text-center shadow-card">
+      <div className="rounded-2xl border-2 border-dashed border-[#E00000]/30 bg-white p-8 md:p-10 text-center shadow-card">
         <UploadCloud className="mx-auto h-11 w-11 text-[#E00000]" />
         <p className="mt-3 text-base font-bold text-stone-900">
           Choose a CSV file (max {MAX_FILE_MB} MB)
         </p>
         <p className="mt-1 text-xs text-stone-500">
-          Columns: <code className="font-mono">app_name</code> or <code className="font-mono">product_name</code>,{" "}
+          Food delivery reviews only — Columns: <code className="font-mono">app_name</code>,{" "}
           <code className="font-mono">review_text</code>, <code className="font-mono">rating</code> (optional),{" "}
-          <code className="font-mono">date</code> (optional)
+          <code className="font-mono">date</code> (optional), <code className="font-mono">city</code> (optional),{" "}
+          <code className="font-mono">order_type</code> (optional)
         </p>
         <label className="mt-5 inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl bg-[#E00000] px-5 py-2.5 text-sm font-semibold text-[#FFECCB] shadow-sm transition hover:bg-[#B80000] active:scale-[0.98]">
           <FileSpreadsheet className="h-4 w-4" />
@@ -138,15 +162,15 @@ export default function UploadPage({ onDatasetUpdated, onNavigate }) {
           <input type="file" accept=".csv" onChange={handleFileChange} className="hidden" />
         </label>
         {file && (
-          <p className="mt-2 text-xs font-medium text-slate-700">
+          <p className="mt-2 text-xs font-medium text-stone-700">
             Selected: <strong>{file.name}</strong> ({(file.size / 1024).toFixed(1)} KB)
           </p>
         )}
       </div>
 
       {previewLoading && (
-        <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-600">
-          <Loader2 className="h-4 w-4 animate-spin text-indigo-600" />
+        <div className="flex items-center gap-2 rounded-xl border border-stone-200 bg-white p-4 text-sm text-stone-600">
+          <Loader2 className="h-4 w-4 animate-spin text-[#E00000]" />
           Validating CSV columns and loading preview...
         </div>
       )}
@@ -155,14 +179,14 @@ export default function UploadPage({ onDatasetUpdated, onNavigate }) {
 
       {/* 10-Row Preview */}
       {preview && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
+        <div className="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-card space-y-4">
           <div className="flex flex-col justify-between gap-3 md:flex-row md:items-center">
             <div>
-              <h2 className="text-base font-bold text-slate-900">
+              <h2 className="text-base font-bold text-stone-900">
                 Preview (First 10 of {preview.total_rows} rows)
               </h2>
-              <p className="text-xs text-slate-500">
-                Detected apps/products: <strong>{preview.apps_detected.join(", ")}</strong>
+              <p className="text-xs text-stone-500">
+                Detected food delivery apps: <strong>{preview.apps_detected.join(", ")}</strong>
               </p>
             </div>
             <button
@@ -184,24 +208,24 @@ export default function UploadPage({ onDatasetUpdated, onNavigate }) {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-slate-200 text-slate-500 uppercase">
+                <tr className="border-b border-stone-200 text-stone-500 uppercase">
                   <th className="py-2 pr-3">app_name</th>
                   <th className="py-2 pr-3">review_text</th>
                   <th className="py-2 pr-3">rating</th>
                   <th className="py-2">date</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-stone-100">
                 {preview.preview_rows.map((row, idx) => (
                   <tr key={idx}>
-                    <td className="py-2 pr-3 font-semibold text-slate-800 whitespace-nowrap">
+                    <td className="py-2 pr-3 font-semibold text-stone-800 whitespace-nowrap">
                       {row.app_name}
                     </td>
-                    <td className="py-2 pr-3 text-slate-700 max-w-md truncate">
+                    <td className="py-2 pr-3 text-stone-700 max-w-md truncate">
                       {row.review_text}
                     </td>
-                    <td className="py-2 pr-3 text-slate-600">{row.rating}</td>
-                    <td className="py-2 text-slate-600 whitespace-nowrap">{row.date}</td>
+                    <td className="py-2 pr-3 text-stone-600">{row.rating}</td>
+                    <td className="py-2 text-stone-600 whitespace-nowrap">{row.date}</td>
                   </tr>
                 ))}
               </tbody>
@@ -212,20 +236,20 @@ export default function UploadPage({ onDatasetUpdated, onNavigate }) {
 
       {/* Background Progress Bar */}
       {job && (
-        <div className="rounded-2xl border border-indigo-200 bg-indigo-50/70 p-5 space-y-3">
-          <div className="flex items-center justify-between text-sm font-semibold text-indigo-950">
+        <div className="rounded-2xl border border-[#FFA97B] bg-[#FFECCB]/50 p-5 space-y-3">
+          <div className="flex items-center justify-between text-sm font-semibold text-stone-900">
             <span className="flex items-center gap-2">
               {job.status === "completed" ? (
                 <CheckCircle2 className="h-5 w-5 text-emerald-600" />
               ) : (
-                <Loader2 className="h-4 w-4 animate-spin text-indigo-600" />
+                <Loader2 className="h-4 w-4 animate-spin text-[#E00000]" />
               )}
               {job.message}
             </span>
             <span>{job.progress}%</span>
           </div>
 
-          <div className="h-3 w-full overflow-hidden rounded-full bg-indigo-100">
+          <div className="h-3 w-full overflow-hidden rounded-full bg-stone-200">
             <div
               className={`h-full transition-[width] duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] ${
                 job.status === "completed" ? "bg-[#9FED72]" : "bg-[#E00000]"
@@ -238,7 +262,7 @@ export default function UploadPage({ onDatasetUpdated, onNavigate }) {
             <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
               <p className="text-xs text-emerald-800 font-medium">
                 Cleaned and analyzed <strong>{job.cleaned_count}</strong> reviews across{" "}
-                <strong>{job.apps_count}</strong> apps.
+                <strong>{job.apps_count}</strong> food delivery apps.
               </p>
               <button
                 onClick={() => onNavigate?.("overview")}
@@ -250,6 +274,45 @@ export default function UploadPage({ onDatasetUpdated, onNavigate }) {
           )}
         </div>
       )}
+
+      {/* Optional Auto-Discovery: Suggest New Aspects */}
+      <div className="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-card space-y-3">
+        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+          <div>
+            <h2 className="text-sm font-bold text-stone-900">
+              Optional: Suggest New Food Delivery Aspects
+            </h2>
+            <p className="text-xs text-stone-500">
+              Main analysis uses the 9 fixed food-delivery aspects in{" "}
+              <code className="font-mono">config/food_delivery.json</code>. Optionally scan reviews for emerging phrases.
+            </p>
+          </div>
+          <button
+            onClick={handleSuggestAspects}
+            disabled={suggestLoading}
+            className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-xl border border-stone-300 bg-white px-4 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-50 disabled:opacity-60"
+          >
+            {suggestLoading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+            Suggest New Aspects
+          </button>
+        </div>
+        {suggestions && (
+          <div className="rounded-xl bg-stone-50 p-3 text-xs text-stone-700">
+            {suggestions.length === 0 ? (
+              <span>No extra emerging aspects found beyond the 9 fixed food-delivery aspects.</span>
+            ) : (
+              <ul className="space-y-1">
+                {suggestions.map((s) => (
+                  <li key={s.aspect_name}>
+                    <strong>{s.aspect_name}</strong> ({s.mention_count} mentions):{" "}
+                    {s.members.slice(0, 5).join(", ")}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

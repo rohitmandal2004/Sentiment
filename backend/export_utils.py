@@ -100,7 +100,12 @@ def _render_feature_chart(
     matrix = []
     for app_name in apps:
         fb = compute_feature_breakdown(app_name, aspects_df)
-        matrix.append([fb[a]["score_100"] for a in ASPECT_ORDER])
+        matrix.append(
+            [
+                float(fb[a]["score_100"]) if isinstance(fb[a]["score_100"], (int, float)) else 0.0
+                for a in ASPECT_ORDER
+            ]
+        )
 
     fig, ax = plt.subplots(figsize=(7.5, 3.4), dpi=150)
     x = np.arange(len(ASPECT_ORDER))

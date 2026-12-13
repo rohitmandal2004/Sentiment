@@ -31,7 +31,7 @@ export default function MoreSheet({
         tabIndex={open ? 0 : -1}
         aria-label="Close menu"
         onClick={onClose}
-        className={`fixed inset-0 bg-stone-900/25 backdrop-blur-[2px] transition-opacity duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] ${
+        className={`fixed inset-0 bg-stone-900/30 transition-opacity duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] ${
           open ? "opacity-100" : "opacity-0"
         }`}
       />
@@ -40,7 +40,7 @@ export default function MoreSheet({
       <div
         role="dialog"
         aria-label="More navigation and tools"
-        className={`fixed bottom-24 left-3 right-3 md:bottom-auto md:top-40 mx-auto max-w-md rounded-2xl border border-white/80 bg-white/90 p-4 backdrop-blur-xl shadow-[0_18px_48px_-12px_rgba(224,0,0,0.28),inset_0_1px_0_rgba(255,255,255,0.95)] transition-[transform,opacity] duration-250 ease-[cubic-bezier(0.32,0.72,0,1)] ${
+        className={`fixed bottom-24 left-3.5 right-3.5 md:bottom-auto md:top-24 mx-auto max-w-md rounded-[28px] border border-[#FFA97B]/60 bg-white p-4 shadow-[0_20px_48px_-12px_rgba(224,0,0,0.24)] transition-[transform,opacity] duration-250 ease-[cubic-bezier(0.32,0.72,0,1)] ${
           open
             ? "opacity-100 translate-y-0 scale-100"
             : "opacity-0 translate-y-3 md:-translate-y-3 scale-[0.96]"
@@ -68,7 +68,7 @@ export default function MoreSheet({
             return (
               <NavLink
                 key={item.id}
-                to={item.path}
+                to={{ pathname: item.path, search: location.search }}
                 onClick={onClose}
                 className={({ isActive }) => {
                   const active = isActive || isDetailActive;

@@ -38,8 +38,8 @@ export default function RevealSection({ id, className = "", children }) {
     <section
       id={id}
       ref={ref}
-      className={`scroll-mt-24 transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] ${
-        visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
+      className={`scroll-mt-24 transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-3"
       } ${className}`}
     >
       {children}

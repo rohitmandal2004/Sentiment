@@ -8,11 +8,10 @@ import React from "react";
  */
 export default function PageContainer({ routeKey, children }) {
   return (
-    <main
-      key={routeKey}
-      className="mx-auto w-full max-w-[1280px] flex-1 overflow-x-hidden px-4 pt-5 pb-28 md:px-6 md:pt-6 md:pb-10 animate-fade-in"
-    >
-      {children}
+    <main className="mx-auto w-full max-w-[1280px] flex-1 overflow-x-hidden px-4 pt-5 pb-28 md:px-6 md:pt-6 md:pb-10">
+      <div key={routeKey} className="animate-fade-in">
+        {children}
+      </div>
     </main>
   );
 }

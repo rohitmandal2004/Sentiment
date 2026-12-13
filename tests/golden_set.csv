@@ -1,0 +1,101 @@
+id,app_name,review_text,human_label,tag
+1,Swiggy,"Food was hot and delicious, but the delivery rider arrived 45 minutes late.",neutral,mixed
+2,Zomato,"Great discounts on Zomato today, however the checkout screen crashed twice during UPI payment.",neutral,mixed
+3,Blinkit,"Fresh vegetables and neat packaging, though the delivery partner was quite rude at the gate.",neutral,mixed
+4,Zepto,"Super fast 10 minute arrival, yet the ice cream was completely melted and stale.",neutral,mixed
+5,BigBasket,"Support refunded my missing item quickly, although the delivery slot was delayed by two hours.",neutral,mixed
+6,Swiggy,"The biryani tasted amazing and generous portion, but the hidden platform charges made it pricey.",neutral,mixed
+7,Zomato,"Smooth app interface and easy tracking, yet customer support closed my ticket without helping.",neutral,mixed
+8,Blinkit,"Prices are much cheaper than local stores, however half the fruits were bruised inside the bag.",neutral,mixed
+9,Zepto,"Rider was super polite and early, but the samosas were soggy and cold.",neutral,mixed
+10,BigBasket,"Easy refund process on chat, though the groceries arrived way past midnight.",neutral,mixed
+11,Swiggy,"Pizza crust was crispy and cheesy, yet the surge fee doubled my bill.",neutral,mixed
+12,Zomato,"App experience is fast and clean, although my last three orders were delayed over 40 minutes.",neutral,mixed
+13,Blinkit,"Cheap milk and bread deals, but the milk pouch leaked all over the paper bag.",neutral,mixed
+14,Zepto,"Delivery took only eight minutes, however customer care refused to replace my expired yogurt.",neutral,mixed
+15,BigBasket,"Fresh tomatoes and crisp greens, but the billing UI froze right after I applied a coupon.",neutral,mixed
+16,Swiggy,"Good coupon offer saved me 100 rupees, even though the gravy spilled inside the box.",neutral,mixed
+17,Zomato,"Polite delivery partner called ahead, yet the momos were stone cold and tasteless.",neutral,mixed
+18,Blinkit,"Zero app glitches this week, although delivery charges keep increasing every month.",neutral,mixed
+19,Zepto,"Great late night snack options, but support response took nearly three hours.",neutral,mixed
+20,BigBasket,"Prompt customer agent fixed the wrong item, though the vegetables were not fresh.",neutral,mixed
+21,Swiggy,"The delivery was not late at all and the food was definitely not cold.",positive,negation
+22,Zomato,"The app did not crash once during checkout and there were no hidden charges.",positive,negation
+23,Blinkit,"Customer support did not ignore my ticket and the packaging was not damaged.",positive,negation
+24,Zepto,"I have no complaints about the rider, and the milk was not expired.",positive,negation
+25,BigBasket,"Delivery was not slow today; groceries were neither stale nor overpriced.",positive,negation
+26,Swiggy,"Never had a bad meal from this kitchen, and the portion is not small either.",positive,negation
+27,Zomato,"Support didn't waste my time and didn't refuse a refund when an item was missing.",positive,negation
+28,Blinkit,"Not bad at all! The rider didn't delay and the box wasn't squished.",positive,negation
+29,Zepto,"The price wasn't costly after the offer and checkout didn't freeze.",positive,negation
+30,BigBasket,"Not disappointed with BigBasket; nothing was missing and nothing was stale.",positive,negation
+31,Swiggy,"I cannot recommend this app because the food was not fresh and support did not reply.",negative,negation
+32,Zomato,"The rider was not polite and the food was neither hot nor tasty.",negative,negation
+33,Blinkit,"No discount worked on checkout and the customer agent was not helpful at all.",negative,negation
+34,Zepto,"Not worth the delivery fees; the app does not load cleanly on mobile data.",negative,negation
+35,BigBasket,"My refund was never processed and the delivery partner did not arrive on time.",negative,negation
+36,Swiggy,"They did not deliver half my order and support wouldn't pick up the chat.",negative,negation
+37,Zomato,"Not fast, not cheap, and not even warm when it finally reached my door.",negative,negation
+38,Blinkit,"I wouldn't order again because the vegetables were not clean and the app didn't update tracking.",negative,negation
+39,Zepto,"No response from help desk and the ice cream was not frozen anymore.",negative,negation
+40,BigBasket,"Nothing was packed properly; the rider didn't follow instructions and didn't apologize.",negative,negation
+41,Swiggy,"Oh great, ice cold noodles after waiting 90 minutes, truly five star service!",negative,sarcasm
+42,Zomato,"Best app update ever—now it crashes every time I tap pay! Amazing job.",negative,sarcasm
+43,Blinkit,"Love how my 10-minute grocery delivery took an entire hour. Brilliant speed!",negative,sarcasm
+44,Zepto,"Thanks Zepto for charging 75 rupees handling fee to send crushed chips. Fantastic value!",negative,sarcasm
+45,BigBasket,"Wonderful customer support: closed my complaint in 10 seconds with zero refund.",negative,sarcasm
+46,Swiggy,"Yeah right, super fresh salad—half the leaves were brown and slimy.",negative,sarcasm
+47,Zomato,"Oh awesome, spilled curry all over my bag and a chatbot telling me to rate 5 stars!",negative,sarcasm
+48,Blinkit,"Totally worth paying surge fees for melted ice cream and a missing drink.",negative,sarcasm
+49,Zepto,"Bravo on the genius interface that logs me out right during OTP verification.",negative,sarcasm
+50,BigBasket,"Such polite service—the rider left my groceries outside in the pouring rain without ringing.",negative,sarcasm
+51,Swiggy,"Five star experience if you enjoy eating lukewarm pizza two hours after ordering.",negative,sarcasm
+52,Zomato,"Thanks a lot for cancelling my dinner order at 11 PM after an hour of waiting!",negative,sarcasm
+53,Blinkit,"Super impressive how stale bread gets delivered as ultra-fresh morning stock.",negative,sarcasm
+54,Zepto,"Oh wonderful, another coupon code that refuses to apply at final payment.",negative,sarcasm
+55,BigBasket,"Love waiting all afternoon only to receive squished tomatoes and no apology.",negative,sarcasm
+56,Swiggy,"Top quality packaging—the soup leaked through three paper bags onto my desk.",negative,sarcasm
+57,Zomato,"Great deal paying double the restaurant menu price plus surprise rain fees.",negative,sarcasm
+58,Blinkit,"Amazing tracking map that showed my rider two minutes away for forty minutes.",negative,sarcasm
+59,Zepto,"What a smooth app, froze four times before telling me the item is out of stock.",negative,sarcasm
+60,BigBasket,"So helpful! Customer care wished me a nice day and disconnected the chat.",negative,sarcasm
+61,Swiggy,"Super fast and piping hot!",positive,short
+62,Zomato,"Awful cold food and late.",negative,short
+63,Blinkit,"Works fine as usual.",neutral,short
+64,Zepto,"Melted ice cream again.",negative,short
+65,BigBasket,"Fresh veggies, timely rider.",positive,short
+66,Swiggy,"App keeps crashing now.",negative,short
+67,Zomato,"Okay taste, average delivery.",neutral,short
+68,Blinkit,"Best 10-minute delivery!",positive,short
+69,Zepto,"Overpriced fees, bad support.",negative,short
+70,BigBasket,"Standard service, nothing special.",neutral,short
+71,Swiggy,"Loved the quick refund.",positive,short
+72,Zomato,"Stale fries, total waste.",negative,short
+73,Blinkit,"Delivered on time, okay.",neutral,short
+74,Zepto,"Great offers and fast!",positive,short
+75,BigBasket,"Missing items every week.",negative,short
+76,Swiggy,"Normal lunch order today.",neutral,short
+77,Zomato,"Polite rider, tasty food.",positive,short
+78,Blinkit,"Terrible login bug today.",negative,short
+79,Zepto,"Decent prices, average app.",neutral,short
+80,BigBasket,"Super clean packaging!",positive,short
+81,Swiggy,"Khana bahut tasty aur garam tha, rider bhi time pe aaya!",positive,hinglish
+82,Zomato,"Delivery bahut late thi aur khana bilkul thanda ho gaya yaar.",negative,hinglish
+83,Blinkit,"App ekdum bakwas hai, payment pe baar baar crash hota hai.",negative,hinglish
+84,Zepto,"Mast discount mila aaj, price bhi kaafi kam tha aur taste accha tha.",positive,hinglish
+85,BigBasket,"Customer support ne koi help nahi ki, refund bhi nahi diya.",negative,hinglish
+86,Swiggy,"Order theek thaak tha, time pe aaya aur khana normal tha.",neutral,hinglish
+87,Zomato,"Bhai bahut jaldi delivery kar di, packaging bhi ekdum mast thi.",positive,hinglish
+88,Blinkit,"Paisa barbaad ho gaya, stale food bheja aur quantity bahut kam thi.",negative,hinglish
+89,Zepto,"Rider ne call nahi uthaya aur 50 minute der kar di.",negative,hinglish
+90,BigBasket,"Support agent ne turant refund de diya, bahut accha response tha.",positive,hinglish
+91,Swiggy,"App update ke baad login bilkul nahi ho raha, bekar glitch hai.",negative,hinglish
+92,Zomato,"Khana average tha, na zyada accha na zyada bura.",neutral,hinglish
+93,Blinkit,"Offer lagake sasta pada, aur pizza bhi garam aur fresh aaya.",positive,hinglish
+94,Zepto,"Kya ghatiya service hai, ek ghante wait karne ke baad order cancel.",negative,hinglish
+95,BigBasket,"Thik hai bhai, normal delivery time aur standard price.",neutral,hinglish
+96,Swiggy,"Bohot hi bekar experience, thanda khana aur extra charges.",negative,hinglish
+97,Zomato,"Swiggy ya Zomato dono mein rider polite tha aur khana lajawab tha.",positive,hinglish
+98,Blinkit,"Delivery partner jaldi aa gaya lekin khana thoda thanda tha.",neutral,hinglish
+99,Zepto,"Packaging bilkul toot gayi thi aur extra fees bhi zyada lagayi.",negative,hinglish
+100,BigBasket,"Sasta aur fresh saman mila, delivery bhi jaldi ho gayi.",positive,hinglish

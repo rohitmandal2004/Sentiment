@@ -1,0 +1,82 @@
+# SpiceMeter / VibeCheck Central Configuration
+config_version: "1.0.0"
+
+evaluation:
+  labeled_sample_path: "data/labeled_sample.csv"
+  golden_set_path: "tests/golden_set.csv"
+  results_dir: "eval/results"
+  dev_ratio: 0.60
+  test_ratio: 0.40
+  split_seed: 42
+  short_review_max_words: 8
+  # Floor enforced by tests/test_golden_set.py (Stage 1 baseline HF is 0.4891; raised in Stage 2 after ensemble)
+  golden_min_macro_f1: 0.45
+
+models:
+  primary_hf_model: "cardiffnlp/twitter-roberta-base-sentiment-latest"
+  fallback_hf_model: "distilbert-base-uncased-finetuned-sst-2-english"
+  multilingual_hf_model: "cardiffnlp/twitter-xlm-roberta-base-sentiment"
+  enable_multilingual: true
+  batch_size: 32
+
+ensemble:
+  # Tuned strictly on the 60% dev set (Stage 2)
+  vader_weight: 0.45
+  hf_weight: 0.55
+  multilingual_hf_weight: 0.85
+  temperature: 0.90
+  uncertain_confidence_threshold: 0.50
+
+llm:
+  enabled: false
+  max_calls_per_job: 20
+  timeout_seconds: 10
+  max_retries: 2
+
+aggregation:
+  min_reviews_for_feature: 10
+  min_reviews_for_full_confidence: 50
+  wilson_z: 1.96
+  spike_std_multiplier: 1.5
+  bayesian_prior_strength: 20
+  significance_overlap_threshold: 0.50
+  rolling_window_months: 3
+
+upload:
+  max_file_mb: 10
+  max_rows: 10000
+  min_words: 5
+  allowed_languages:
+    - "english"
+    - "hinglish"
+    - "hindi"
+    - "mixed"
+  enforce_language_filter: true
+
+api:
+  version_prefix: "/api/v1"
+  rate_limit_requests: 120
+  rate_limit_window_seconds: 60
+  max_request_bytes: 12582912
+  warm_up_text: "Delivery was fast and food tasted fresh."
+  enable_model_warmup: true
+
+aspects:
+  config_path: "config/food_delivery.json"
+  default_domain: "food_delivery"
+  embedding_model: "all-MiniLM-L6-v2"
+  spacy_model: "en_core_web_sm"
+  min_candidate_freq: 3
+  max_candidates: 60
+  cluster_distance_threshold: 1.05
+  contrast_words:
+    - "but"
+    - "however"
+    - "although"
+    - "though"
+    - "yet"
+    - "even though"
+    - "lekin"
+    - "par"
+    - "magar"
+    - "phir bhi"

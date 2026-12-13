@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import {
   Bar,
@@ -24,17 +24,32 @@ import {
   ErrorBanner,
   LoadingState,
   LowSampleBadge,
+  PlainSummaryCard,
   ReviewCountPill,
   SentimentBar,
   StarRatingNote,
 } from "../components/CommonUI";
+import { buildAppDetailSummary } from "../utils/summaryTemplates";
+import ReviewDrilldownDrawer from "../components/ReviewDrilldownDrawer";
+import { fetchAnalyzedReviews, peekAnalyzedReviews } from "../utils/reviewDrilldown";
+import { buildFilteredAppDetail, useDashboardFilters } from "../utils/filters";
 
 const SHORT_FEATURE_LABELS = {
-  delivery: "Delivery",
-  "food quality": "Food",
-  "app experience": "App UX",
-  "customer support": "Support",
-  price: "Price",
+  delivery_time: "Delivery Time",
+  food_quality: "Food Quality",
+  packaging: "Packaging",
+  order_accuracy: "Order Accuracy",
+  delivery_partner: "Rider",
+  app_experience: "App UX",
+  customer_support: "Support",
+  pricing_fees: "Fees & Price",
+  offers: "Offers",
+};
+
+const PARTY_COLORS = {
+  platform: "#E00000",
+  delivery_partner: "#FFA97B",
+  restaurant: "#153B24",
 };
 
 const MOBILE_SECTIONS = [
@@ -62,22 +77,53 @@ export default function AppDetailPage({
   excludeLowQuality = false,
 }) {
   const { name: routeAppName } = useParams();
-  const [detail, setDetail] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const { filters, clearFilters } = useDashboardFilters();
+  const isDark = false;
+  const gridColor = "#e7e5e4";
+  const tickColor = "#44403c";
+  const axisMuted = "#78716c";
+  const posColor = "#68d332";
+  const negColor = "#E00000";
+
+  const activeApp =
+    routeAppName ||
+    (filters.app !== "all" ? filters.app : "") ||
+    selectedApp ||
+    (allApps && allApps[0]) ||
+    "Swiggy";
+
+  const cachedDetail = api.peekAppDetail(activeApp, excludeLowQuality, filters);
+  const [rawDetail, setRawDetail] = useState(cachedDetail);
+  const [insightsData, setInsightsData] = useState(null);
+  const [rawReviews, setRawReviews] = useState(() => peekAnalyzedReviews(excludeLowQuality));
+  const [loading, setLoading] = useState(!cachedDetail);
   const [error, setError] = useState("");
   const [selectedTopic, setSelectedTopic] = useState(null);
+  const [drilldown, setDrilldown] = useState(null);
   const [mobileTab, setMobileTab] = useState("features");
 
-  const activeApp = routeAppName || selectedApp || (allApps && allApps[0]) || "Swiggy";
+  const hasDetailFilters = Boolean(filters.feature !== "all");
 
   const fetchDetail = async (appName) => {
     if (!appName) return;
+    const warm = api.peekAppDetail(appName, excludeLowQuality, filters);
+    if (warm) {
+      setRawDetail(warm);
+      setLoading(false);
+      setSelectedTopic(null);
+      api.getInsights(excludeLowQuality, appName, filters).then(setInsightsData).catch(() => {});
+      return;
+    }
     setLoading(true);
     setError("");
     setSelectedTopic(null);
     try {
-      const res = await api.getAppDetail(appName, excludeLowQuality);
-      setDetail(res);
+      const [res, ins] = await Promise.all([
+        api.getAppDetail(appName, excludeLowQuality, filters),
+        api.getInsights(excludeLowQuality, appName, filters).catch(() => null),
+      ]);
+      setRawDetail(res);
+      if (ins) setInsightsData(ins);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -87,15 +133,56 @@ export default function AppDetailPage({
 
   useEffect(() => {
     fetchDetail(activeApp);
-  }, [activeApp, excludeLowQuality]);
+  }, [activeApp, excludeLowQuality, filters.city, filters.orderType, filters.appType, filters.from, filters.to]);
+
+  useEffect(() => {
+    if (!hasDetailFilters) return;
+    let mounted = true;
+    fetchAnalyzedReviews(excludeLowQuality)
+      .then((rows) => {
+        if (mounted) setRawReviews(rows);
+      })
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, [hasDetailFilters, excludeLowQuality]);
+
+  const detail = useMemo(() => {
+    if (!rawDetail) return null;
+    if (hasDetailFilters && rawReviews) {
+      return buildFilteredAppDetail(rawReviews, activeApp, filters, rawDetail);
+    }
+    return rawDetail;
+  }, [rawDetail, rawReviews, hasDetailFilters, activeApp, filters]);
 
   if (loading) return <LoadingState message={`Loading ${activeApp} analytics...`} />;
   if (error) return <ErrorBanner error={error} onRetry={() => fetchDetail(activeApp)} />;
   if (!detail) return <EmptyState title="Select an app to inspect" />;
+  if (hasDetailFilters && detail.summary.total_reviews === 0) {
+    return (
+      <div className="space-y-4">
+        <EmptyState
+          title={`No ${activeApp} reviews match current filters`}
+          subtitle="Try widening the date range or selecting All Features."
+        />
+        <div className="text-center">
+          <button
+            type="button"
+            onClick={clearFilters}
+            className="smooth-btn min-h-[44px] rounded-xl bg-[#E00000] px-5 py-2 text-xs font-bold text-[#FFECCB]"
+          >
+            Reset Filters
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   const {
     summary,
     features,
+    party_complaints = { total_negative_mentions: 0, dominant_complaint_party: null, parties: [] },
     emotion_breakdown = [],
     monthly_trend,
     spike_alerts = { mean_negative_pct: 0, std_negative_pct: 0, threshold_pct: 0, alerts: [] },
@@ -106,11 +193,22 @@ export default function AppDetailPage({
   } = detail;
 
   const barData = features.map((f) => ({
+    aspect: f.aspect,
     feature: SHORT_FEATURE_LABELS[f.aspect] || f.aspect,
-    fullFeature: f.aspect.replace(/\b\w/g, (c) => c.toUpperCase()),
-    score: f.score_100,
+    fullFeature: f.aspect.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
+    score: typeof f.score_100 === "number" ? f.score_100 : 0,
+    insufficient: f.status === "insufficient data" || typeof f.score_100 !== "number",
     mentions: f.mentions,
     dominant_emotion: f.dominant_emotion || "neutral",
+  }));
+
+  const partyChartData = (party_complaints.parties || []).map((p) => ({
+    party: p.party,
+    label: p.party.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
+    share_pct: p.share_pct,
+    negative_mentions: p.negative_mentions,
+    lower_bound: p.share_ci?.lower_bound ?? 0,
+    upper_bound: p.share_ci?.upper_bound ?? 100,
   }));
 
   const shortTrend = monthly_trend.map((m) => ({
@@ -121,40 +219,84 @@ export default function AppDetailPage({
   return (
     <div className="space-y-5 md:space-y-6">
       {/* App selector bar */}
-      <section className="flex flex-col justify-between gap-4 rounded-2xl border border-stone-200/90 bg-white p-5 md:p-6 shadow-card md:flex-row md:items-center">
-        <div className="flex items-start gap-3.5">
-          <AppMonogram name={summary.app_name} />
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-2xl font-extrabold tracking-tight text-stone-900">
-                {summary.app_name}
-              </h1>
-              <ReviewCountPill count={summary.total_reviews} />
-              <LowSampleBadge totalReviews={summary.total_reviews} />
+      <section className="relative overflow-hidden rounded-2xl border border-stone-200/90 bg-white shadow-card">
+        <div
+          aria-hidden="true"
+          className="h-1.5 w-full bg-gradient-to-r from-[#68d332] via-[#FFA97B] to-[#E00000]"
+        />
+        <div className="flex flex-col justify-between gap-4 p-5 md:p-6 md:flex-row md:items-center">
+          <div className="flex items-center gap-4">
+            <AppMonogram name={summary.app_name} size="lg" />
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-2xl font-extrabold tracking-tight text-stone-900">
+                  {summary.app_name}
+                </h1>
+                <ReviewCountPill count={summary.total_reviews} />
+                <LowSampleBadge totalReviews={summary.total_reviews} />
+              </div>
+              <p className="mt-1 text-xs text-stone-500">
+                Feature scores, emotions, monthly trend &amp; top reviews
+              </p>
             </div>
-            <p className="mt-1 text-xs text-stone-500">
-              Feature scores, emotions, monthly trend &amp; top reviews
-            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-1.5">
+            {(allApps || []).map((appName) => (
+              <button
+                key={appName}
+                onClick={() => onSelectApp(appName)}
+                className={`smooth-btn inline-flex items-center gap-1.5 min-h-[44px] md:min-h-[36px] rounded-xl px-3 py-2 text-xs font-semibold ${
+                  appName === summary.app_name
+                    ? "bg-[#153B24] text-[#FFECCB] shadow-sm"
+                    : "border border-stone-200 bg-stone-50 text-stone-800 hover:bg-[#F2FDE9] hover:border-[#79d147]/70"
+                }`}
+              >
+                <AppMonogram name={appName} size="xs" />
+                <span>{appName}</span>
+              </button>
+            ))}
           </div>
         </div>
-
-        <div className="flex flex-wrap gap-1.5">
-          {(allApps || []).map((appName) => (
-            <button
-              key={appName}
-              onClick={() => onSelectApp(appName)}
-              className={`smooth-btn inline-flex items-center gap-1.5 min-h-[44px] md:min-h-[36px] rounded-xl px-3 py-2 text-xs font-semibold ${
-                appName === summary.app_name
-                  ? "bg-[#E00000] text-[#FFECCB] shadow-sm"
-                  : "border border-stone-200 bg-[#FFECCB]/40 text-stone-800 hover:bg-[#FFECCB]"
-              }`}
-            >
-              <AppMonogram name={appName} size="xs" />
-              <span>{appName}</span>
-            </button>
-          ))}
-        </div>
       </section>
+
+      <PlainSummaryCard text={buildAppDetailSummary(detail)} />
+
+      {/* Step 5: Food Delivery Insights (Strength/Weakness, Spikes, Observational Timing) */}
+      {insightsData?.per_app?.[0] && (
+        <section className="rounded-2xl border border-[#FFA97B]/60 bg-gradient-to-br from-[#FFF8ED] to-white p-5 shadow-card space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-base font-bold text-stone-900">
+              Food Delivery Insights ({insightsData.per_app[0].app_type_label})
+            </h2>
+            <span className="rounded-full bg-[#FFECCB] px-2.5 py-0.5 text-[11px] font-bold text-[#8A0000]">
+              Based on {insightsData.per_app[0].review_count} reviews
+            </span>
+          </div>
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 text-xs">
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 text-emerald-950">
+              <strong className="block text-[11px] uppercase tracking-wider text-emerald-800">
+                Platform Strength
+              </strong>
+              <p className="mt-1">{insightsData.per_app[0].platform_strength?.sentence}</p>
+            </div>
+            <div className="rounded-xl border border-rose-200 bg-rose-50/70 p-3 text-rose-950">
+              <strong className="block text-[11px] uppercase tracking-wider text-rose-800">
+                Platform Weakness
+              </strong>
+              <p className="mt-1">{insightsData.per_app[0].platform_weakness?.sentence}</p>
+            </div>
+          </div>
+          {insightsData.per_app[0].calendar_effects && (
+            <p className="rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 text-xs text-stone-700">
+              <span className="mr-1.5 rounded bg-amber-100 px-1.5 py-0.5 font-bold uppercase text-[10px] text-amber-900">
+                {insightsData.per_app[0].calendar_effects.status}
+              </span>
+              {insightsData.per_app[0].calendar_effects.note}
+            </p>
+          )}
+        </section>
+      )}
 
       <StarRatingNote />
 
@@ -174,6 +316,9 @@ export default function AppDetailPage({
             positive={summary.positive_pct}
             neutral={summary.neutral_pct}
             negative={summary.negative_pct}
+            onSegmentClick={(sentiment) =>
+              setDrilldown({ appName: summary.app_name, sentiment })
+            }
           />
         </div>
         <div className="flex flex-col justify-center rounded-2xl border border-stone-200/90 bg-white p-5 shadow-card">
@@ -227,45 +372,66 @@ export default function AppDetailPage({
                 Feature-wise Score (-100 to +100)
               </h2>
               <p className="mb-3 text-xs text-stone-500">
-                Scored on feature-mentioning clauses only.
+                Click any bar or chip below to inspect matching reviews.
               </p>
               <div className="h-[250px] md:h-[320px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={barData} margin={{ top: 10, right: 10, left: -12, bottom: 5 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e7e5e4" />
-                    <XAxis dataKey="feature" tick={{ fontSize: 11, fill: "#44403c" }} interval={0} />
-                    <YAxis domain={[-100, 100]} tick={{ fontSize: 11, fill: "#78716c" }} />
-                    <ReferenceLine y={0} stroke="#78716c" />
+                  <BarChart data={barData} margin={{ top: 10, right: 10, left: -12, bottom: 25 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke={gridColor} />
+                    <XAxis dataKey="feature" tick={{ fontSize: 10, fill: tickColor }} interval={0} angle={-20} textAnchor="end" />
+                    <YAxis domain={[-100, 100]} tick={{ fontSize: 11, fill: axisMuted }} />
+                    <ReferenceLine y={0} stroke={axisMuted} />
                     <Tooltip
                       content={
                         <ChartTooltip
                           valueFormatter={(value, _name, props) => [
-                            `${value > 0 ? "+" : ""}${value} (${props.payload.mentions} mentions · mostly ${props.payload.dominant_emotion})`,
+                            props.payload.insufficient
+                              ? `Insufficient data (${props.payload.mentions} mentions)`
+                              : `${value > 0 ? "+" : ""}${value} (${props.payload.mentions} mentions · mostly ${props.payload.dominant_emotion})`,
                             props.payload.fullFeature,
                           ]}
                         />
                       }
                     />
-                    <Bar dataKey="score" radius={[6, 6, 0, 0]}>
-                      {barData.map((entry, idx) => (
-                        <Cell key={idx} fill={entry.score >= 0 ? "#68d332" : "#E00000"} />
-                      ))}
+                    <Bar
+                      dataKey="score"
+                      radius={[6, 6, 0, 0]}
+                      className="cursor-pointer"
+                      onClick={(barItem) => {
+                        const aspect = barItem?.aspect || barItem?.payload?.aspect;
+                        if (aspect) setDrilldown({ appName: summary.app_name, aspect });
+                      }}
+                    >
+                      {barData.map((entry, idx) => {
+                        const dimmed =
+                          filters.feature !== "all" && entry.aspect !== filters.feature;
+                        return (
+                          <Cell
+                            key={idx}
+                            fill={entry.score >= 0 ? posColor : negColor}
+                            fillOpacity={dimmed ? 0.3 : 1}
+                            className="cursor-pointer transition-opacity hover:opacity-80"
+                          />
+                        );
+                      })}
                     </Bar>
                   </BarChart>
                 </ResponsiveContainer>
               </div>
               <div className="mt-3 flex flex-wrap gap-1.5 border-t border-stone-100 pt-3">
                 {features.map((f) => (
-                  <span
+                  <button
+                    type="button"
                     key={f.aspect}
-                    className="rounded-md bg-stone-100 px-2 py-0.5 text-[11px] text-stone-700"
+                    onClick={() => setDrilldown({ appName: summary.app_name, aspect: f.aspect })}
+                    className="smooth-btn rounded-lg border border-stone-200 bg-stone-50 px-2.5 py-1 text-[11px] text-stone-700 hover:border-[#FFA97B] hover:bg-[#FFECCB]/70"
                   >
                     <strong className="capitalize">{SHORT_FEATURE_LABELS[f.aspect] || f.aspect}:</strong>{" "}
                     mostly{" "}
                     <span className="font-semibold capitalize text-[#B80000]">
                       {f.dominant_emotion || "neutral"}
                     </span>
-                  </span>
+                  </button>
                 ))}
               </div>
             </section>
@@ -288,9 +454,9 @@ export default function AppDetailPage({
                 <div className="h-[250px] md:h-[320px] w-full">
                   <ResponsiveContainer width="100%" height="100%">
                     <LineChart data={shortTrend} margin={{ top: 10, right: 10, left: -12, bottom: 5 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#e7e5e4" />
-                      <XAxis dataKey="shortMonth" tick={{ fontSize: 11, fill: "#44403c" }} interval="preserveStartEnd" />
-                      <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: "#78716c" }} unit="%" />
+                      <CartesianGrid strokeDasharray="3 3" stroke={gridColor} />
+                      <XAxis dataKey="shortMonth" tick={{ fontSize: 11, fill: tickColor }} interval="preserveStartEnd" />
+                      <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: axisMuted }} unit="%" />
                       <Tooltip
                         content={
                           <ChartTooltip
@@ -298,12 +464,12 @@ export default function AppDetailPage({
                           />
                         }
                       />
-                      <Legend wrapperStyle={{ fontSize: 12 }} />
+                      <Legend wrapperStyle={{ fontSize: 12, color: tickColor }} />
                       <Line
                         type="monotone"
                         dataKey="positive_pct"
                         name="% Positive"
-                        stroke="#4ab81b"
+                        stroke={posColor}
                         strokeWidth={2.5}
                         dot={{ r: 3 }}
                       />
@@ -311,14 +477,14 @@ export default function AppDetailPage({
                         type="monotone"
                         dataKey="negative_pct"
                         name="% Negative"
-                        stroke="#E00000"
+                        stroke={negColor}
                         strokeWidth={2.5}
                         dot={{ r: 3 }}
                       />
                       {spike_alerts.threshold_pct > 0 && (
                         <ReferenceLine
                           y={spike_alerts.threshold_pct}
-                          stroke="#E00000"
+                          stroke={negColor}
                           strokeDasharray="4 4"
                         />
                       )}
@@ -328,8 +494,8 @@ export default function AppDetailPage({
                           x={alert.month.slice(2)}
                           y={alert.negative_pct}
                           r={6}
-                          fill="#E00000"
-                          stroke="#FFECCB"
+                          fill={negColor}
+                          stroke={isDark ? "#1c1917" : "#FFECCB"}
                           strokeWidth={2}
                         />
                       ))}
@@ -375,6 +541,55 @@ export default function AppDetailPage({
             </section>
           </div>
 
+          {/* Where Complaints Come From (Responsible Party Breakdown) */}
+          {partyChartData.length > 0 && (
+            <section
+              className={`rounded-2xl border border-stone-200/90 bg-white p-5 shadow-card ${
+                mobileTab === "topics" ? "block" : "hidden md:block"
+              }`}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div>
+                  <h2 className="text-base font-bold text-stone-900">
+                    Where Complaints Come From
+                  </h2>
+                  <p className="text-xs text-stone-500">
+                    Share of negative mentions attributed to Platform vs Delivery Partner vs Restaurant ({party_complaints.total_negative_mentions} negative mentions).
+                  </p>
+                </div>
+                {party_complaints.dominant_complaint_party && (
+                  <span className="rounded-full bg-[#FFECCB] border border-[#FFA97B] px-3 py-1 text-[11px] font-bold text-[#8A0000] capitalize">
+                    Top source: {party_complaints.dominant_complaint_party.replace(/_/g, " ")}
+                  </span>
+                )}
+              </div>
+              <div className="h-[210px] w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={partyChartData} layout="vertical" margin={{ top: 5, right: 20, left: 20, bottom: 5 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke={gridColor} />
+                    <XAxis type="number" domain={[0, 100]} unit="%" tick={{ fontSize: 11, fill: axisMuted }} />
+                    <YAxis type="category" dataKey="label" width={115} tick={{ fontSize: 11, fill: tickColor }} />
+                    <Tooltip
+                      content={
+                        <ChartTooltip
+                          valueFormatter={(val, _name, props) => [
+                            `${val}% [${props.payload.lower_bound}%–${props.payload.upper_bound}%] (${props.payload.negative_mentions} negative mentions)`,
+                            props.payload.label,
+                          ]}
+                        />
+                      }
+                    />
+                    <Bar dataKey="share_pct" radius={[0, 6, 6, 0]}>
+                      {partyChartData.map((entry) => (
+                        <Cell key={entry.party} fill={PARTY_COLORS[entry.party] || "#E00000"} />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </section>
+          )}
+
           {/* Emotion Breakdown Chart */}
           {emotion_breakdown.length > 0 && (
             <section
@@ -391,9 +606,9 @@ export default function AppDetailPage({
               <div className="h-[240px] md:h-[320px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={emotion_breakdown} margin={{ top: 5, right: 10, left: -12, bottom: 5 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e7e5e4" />
-                    <XAxis dataKey="emotion" tick={{ fontSize: 11, fill: "#44403c" }} interval={0} />
-                    <YAxis unit="%" tick={{ fontSize: 11, fill: "#78716c" }} />
+                    <CartesianGrid strokeDasharray="3 3" stroke={gridColor} />
+                    <XAxis dataKey="emotion" tick={{ fontSize: 11, fill: tickColor }} interval={0} />
+                    <YAxis unit="%" tick={{ fontSize: 11, fill: axisMuted }} />
                     <Tooltip
                       content={
                         <ChartTooltip
@@ -592,6 +807,12 @@ export default function AppDetailPage({
           </div>
         </aside>
       </div>
+
+      <ReviewDrilldownDrawer
+        target={drilldown}
+        excludeLowQuality={excludeLowQuality}
+        onClose={() => setDrilldown(null)}
+      />
     </div>
   );
 }

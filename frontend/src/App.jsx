@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useEffect, useState } from "react";
-import { BrowserRouter, Route, Routes, useNavigate } from "react-router-dom";
+import { BrowserRouter, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { api } from "./api/client";
 import Layout from "./components/Layout";
 import { LoadingState } from "./components/CommonUI";
@@ -10,25 +10,36 @@ import TryItPage from "./pages/TryItPage";
 import LimitationsPage from "./pages/LimitationsPage";
 import NotFoundPage from "./pages/NotFoundPage";
 
+import {
+  loadAppDetailPage,
+  loadComparePage,
+  loadModelAccuracyPage,
+  loadUploadPage,
+  scheduleDashboardPrefetch,
+} from "./utils/prefetch";
+
 // Lazy-load heavy chart & upload pages so initial landing & dashboard loads stay fast
-const AppDetailPage = lazy(() => import("./pages/AppDetailPage"));
-const ComparePage = lazy(() => import("./pages/ComparePage"));
-const ModelAccuracyPage = lazy(() => import("./pages/ModelAccuracyPage"));
-const UploadPage = lazy(() => import("./pages/UploadPage"));
+const AppDetailPage = lazy(loadAppDetailPage);
+const ComparePage = lazy(loadComparePage);
+const ModelAccuracyPage = lazy(loadModelAccuracyPage);
+const UploadPage = lazy(loadUploadPage);
 
 function DashboardShell() {
   const [selectedApp, setSelectedApp] = useState("Swiggy");
   const [allApps, setAllApps] = useState([]);
+  const [availableFilters, setAvailableFilters] = useState({});
   const [isSampleData, setIsSampleData] = useState(false);
   const [excludeLowQuality, setExcludeLowQuality] = useState(false);
   const [lowQualityCount, setLowQualityCount] = useState(0);
   const navigate = useNavigate();
+  const location = useLocation();
 
   const refreshAppList = async () => {
     try {
       const res = await api.getApps(excludeLowQuality);
       setIsSampleData(Boolean(res.is_sample_data));
       setLowQualityCount(res.low_quality_count || 0);
+      setAvailableFilters(res.available_filters || {});
       const names = (res.apps || []).map((a) => a.app_name);
       setAllApps(names);
       if (names.length > 0 && !names.includes(selectedApp)) {
@@ -43,9 +54,25 @@ function DashboardShell() {
     refreshAppList();
   }, [excludeLowQuality]);
 
+  useEffect(() => {
+    if (allApps.length === 0) return undefined;
+    return scheduleDashboardPrefetch({
+      excludeLowQuality,
+      allApps,
+      selectedApp,
+    });
+  }, [excludeLowQuality, allApps, selectedApp]);
+
   const handleSelectApp = (appName) => {
     setSelectedApp(appName);
-    navigate(`/app/apps/${encodeURIComponent(appName)}`);
+    navigate({ pathname: `/app/apps/${encodeURIComponent(appName)}`, search: location.search });
+  };
+
+  const handleSelectAppFromFilter = (appName) => {
+    setSelectedApp(appName);
+    if (location.pathname.startsWith("/app/apps")) {
+      navigate({ pathname: `/app/apps/${encodeURIComponent(appName)}`, search: location.search });
+    }
   };
 
   const handleNavigateById = (target) => {
@@ -61,7 +88,7 @@ function DashboardShell() {
       limitations: "/app/limitations",
       upload: "/app/upload",
     };
-    navigate(map[target] || target);
+    navigate({ pathname: map[target] || target, search: location.search });
   };
 
   return (
@@ -70,6 +97,9 @@ function DashboardShell() {
       excludeLowQuality={excludeLowQuality}
       onToggleLowQuality={setExcludeLowQuality}
       lowQualityCount={lowQualityCount}
+      allApps={allApps}
+      availableFilters={availableFilters}
+      onSelectAppFromFilter={handleSelectAppFromFilter}
     >
       <Suspense fallback={<LoadingState message="Loading dashboard view..." />}>
         <Routes>

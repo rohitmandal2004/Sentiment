@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Calculator, Crown } from "lucide-react";
 import { api } from "../api/client";
 import {
@@ -7,52 +7,202 @@ import {
   ErrorBanner,
   LoadingState,
   LowSampleBadge,
+  PlainSummaryCard,
   ReviewCountPill,
   StarRatingNote,
 } from "../components/CommonUI";
+import { buildRankingSummary } from "../utils/summaryTemplates";
+import { fetchAnalyzedReviews, peekAnalyzedReviews } from "../utils/reviewDrilldown";
+import { buildFilteredOverviewAndRanking, useDashboardFilters } from "../utils/filters";
 
 export default function RankingPage({ onSelectApp, excludeLowQuality = false }) {
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const { filters, hasActiveFilters, clearFilters, setFilters } = useDashboardFilters();
+  const [scoreMode, setScoreMode] = useState("platform");
+  const [rawRanking, setRawRanking] = useState(() =>
+    api.peekRanking(excludeLowQuality, scoreMode, filters)
+  );
+  const [rawReviews, setRawReviews] = useState(() => peekAnalyzedReviews(excludeLowQuality));
+  const [loading, setLoading] = useState(!api.peekRanking(excludeLowQuality, scoreMode, filters));
   const [error, setError] = useState("");
+  const [dateMismatchDetails, setDateMismatchDetails] = useState(null);
 
-  const fetchRanking = async () => {
-    setLoading(true);
+  const fetchRanking = async (mode = scoreMode) => {
+    const hasWarm = Boolean(api.peekRanking(excludeLowQuality, mode, filters));
+    if (!hasWarm) setLoading(true);
     setError("");
+    setDateMismatchDetails(null);
     try {
-      const res = await api.getRanking(excludeLowQuality);
-      setData(res);
+      const res = await api.getRanking(excludeLowQuality, mode, filters);
+      setRawRanking(res);
     } catch (err) {
       setError(err.message);
+      if (err.code === "DATE_RANGE_MISMATCH" && err.details) {
+        setDateMismatchDetails(err.details);
+      }
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchRanking();
-  }, [excludeLowQuality]);
+    fetchRanking(scoreMode);
+  }, [excludeLowQuality, scoreMode, filters.city, filters.orderType, filters.appType, filters.from, filters.to]);
+
+  useEffect(() => {
+    if (filters.feature === "all" && filters.app === "all") return;
+    let mounted = true;
+    fetchAnalyzedReviews(excludeLowQuality)
+      .then((rows) => {
+        if (mounted) setRawReviews(rows);
+      })
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, [filters.feature, filters.app, excludeLowQuality]);
+
+  const data = useMemo(() => {
+    if (!rawRanking) return null;
+    if ((filters.feature !== "all" || filters.app !== "all") && rawReviews) {
+      const allNames = (rawRanking.rankings || []).map((r) => r.app_name);
+      const built = buildFilteredOverviewAndRanking(rawReviews, filters, allNames);
+      return {
+        ...rawRanking,
+        ...built.rankingData,
+      };
+    }
+    return rawRanking;
+  }, [rawRanking, rawReviews, filters]);
 
   if (loading) return <LoadingState message="Calculating app rankings..." />;
-  if (error) return <ErrorBanner error={error} onRetry={fetchRanking} />;
+  if (error) {
+    return (
+      <div className="space-y-4">
+        <ErrorBanner error={error} onRetry={() => fetchRanking(scoreMode)} />
+        {dateMismatchDetails?.suggested_common_range && (
+          <div className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-xs text-amber-950 space-y-2">
+            <p className="font-bold">
+              Select a common date range before comparing these apps:
+            </p>
+            <button
+              type="button"
+              onClick={() =>
+                setFilters({
+                  from: dateMismatchDetails.suggested_common_range.start_date,
+                  to: dateMismatchDetails.suggested_common_range.end_date,
+                })
+              }
+              className="smooth-btn rounded-xl bg-[#E00000] px-4 py-2 font-bold text-[#FFECCB]"
+            >
+              Use Overlapping Window ({dateMismatchDetails.suggested_common_range.start_date} → {dateMismatchDetails.suggested_common_range.end_date})
+            </button>
+          </div>
+        )}
+      </div>
+    );
+  }
   if (!data || !data.rankings || data.rankings.length === 0) {
-    return <EmptyState title="No rankings available" />;
+    return (
+      <div className="space-y-4">
+        <EmptyState
+          title={hasActiveFilters ? "No rankings match current filters" : "No rankings available"}
+          subtitle={hasActiveFilters ? "Try clearing or widening your filters." : ""}
+        />
+        {hasActiveFilters && (
+          <div className="text-center">
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="smooth-btn min-h-[44px] rounded-xl bg-[#E00000] px-5 py-2 text-xs font-bold text-[#FFECCB]"
+            >
+              Reset Filters
+            </button>
+          </div>
+        )}
+      </div>
+    );
   }
 
   return (
     <div className="space-y-5 md:space-y-6">
-      <div>
-        <h1 className="text-2xl font-extrabold tracking-tight text-stone-900 lg:text-3xl">
-          App Sentiment Leaderboard
-        </h1>
-        <p className="mt-1 text-sm text-stone-600">
-          Overall ranking combining net sentiment, feature scores, and sample size.
-        </p>
+      <section className="relative overflow-hidden rounded-2xl border border-stone-200/90 bg-white shadow-card">
+        <div
+          aria-hidden="true"
+          className="h-1.5 w-full bg-gradient-to-r from-[#68d332] via-[#FFA97B] to-[#E00000]"
+        />
+        <div className="flex flex-col justify-between gap-4 p-5 md:flex-row md:items-center md:p-6">
+          <div>
+            <h1 className="text-2xl font-extrabold tracking-tight text-stone-900 lg:text-3xl">
+              App Sentiment Leaderboard
+            </h1>
+            <p className="mt-1 text-sm text-stone-600">
+              {scoreMode === "platform"
+                ? "Default ranking using Platform-controlled aspects (app UX, support, fees, offers)."
+                : "Overall experience ranking across all 9 food-delivery aspects (including rider & restaurant)."}
+            </p>
+          </div>
+          <div className="inline-flex rounded-xl border border-stone-200 bg-stone-50 p-1 self-start">
+            <button
+              type="button"
+              onClick={() => setScoreMode("platform")}
+              className={`min-h-[36px] rounded-lg px-3.5 py-1.5 text-xs font-bold transition ${
+                scoreMode === "platform"
+                  ? "bg-[#E00000] text-[#FFECCB] shadow-sm"
+                  : "text-stone-600 hover:text-stone-900"
+              }`}
+            >
+              Platform Score
+            </button>
+            <button
+              type="button"
+              onClick={() => setScoreMode("overall")}
+              className={`min-h-[36px] rounded-lg px-3.5 py-1.5 text-xs font-bold transition ${
+                scoreMode === "overall"
+                  ? "bg-[#153B24] text-[#FFECCB] shadow-sm"
+                  : "text-stone-600 hover:text-stone-900"
+              }`}
+            >
+              Overall Experience
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <PlainSummaryCard text={buildRankingSummary(data)} />
+
+      {/* Peer Group Selector (Restaurant Delivery vs Quick Commerce) */}
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-stone-200/90 bg-white px-4 py-3 shadow-sm">
+        <span className="text-xs font-bold uppercase tracking-wider text-stone-600">
+          Compare Peer Group Only
+        </span>
+        <div className="flex flex-wrap gap-1.5">
+          {[
+            { id: "all", label: "All Food Delivery" },
+            { id: "restaurant_delivery", label: "Restaurant Delivery (Zomato, Swiggy)" },
+            { id: "quick_commerce", label: "Quick Commerce (Blinkit, Zepto, BigBasket)" },
+          ].map((grp) => {
+            const active = (filters.appType || "all") === grp.id;
+            return (
+              <button
+                key={grp.id}
+                type="button"
+                onClick={() => setFilters({ appType: grp.id })}
+                className={`min-h-[34px] rounded-xl px-3 py-1 text-xs font-semibold transition ${
+                  active
+                    ? "bg-[#153B24] text-[#FFECCB]"
+                    : "border border-stone-200 bg-stone-50 text-stone-700 hover:bg-[#FFECCB]/50"
+                }`}
+              >
+                {grp.label}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* Top Winner Callout */}
       {data.top_app && (
-        <section className="rounded-2xl border border-[#9FED72] bg-gradient-to-br from-[#9FED72]/35 via-[#FFECCB]/60 to-white p-5 md:p-6 shadow-card">
+        <section className="rounded-2xl border border-[#9FED72] bg-gradient-to-br from-[#9FED72]/30 via-[#FFF8ED] to-white p-5 md:p-6 shadow-card">
           <div className="flex items-start gap-3.5">
             <div className="rounded-xl bg-[#9FED72] p-2.5 text-stone-900 shadow-sm shrink-0 border border-[#72c943]">
               <Crown className="h-5 w-5" />
@@ -61,8 +211,8 @@ export default function RankingPage({ onSelectApp, excludeLowQuality = false }) 
               <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-950">
                 #1 Sentiment Leader
               </span>
-              <h2 className="flex flex-wrap items-center gap-2 text-xl font-extrabold tracking-tight text-stone-900">
-                <AppMonogram name={data.top_app} size="sm" />
+              <h2 className="flex flex-wrap items-center gap-2.5 text-xl font-extrabold tracking-tight text-stone-900">
+                <AppMonogram name={data.top_app} size="md" />
                 <span>{data.top_app}</span>
                 <span className="font-mono text-sm font-bold tabular-nums text-[#2c8206]">
                   +{data.rankings[0].final_score} ({data.rankings[0].total_reviews} reviews)
@@ -137,7 +287,9 @@ export default function RankingPage({ onSelectApp, excludeLowQuality = false }) 
                 <div className="text-[10px] font-bold uppercase text-stone-500">Score</div>
                 <div
                   className={`font-mono text-xl font-extrabold tabular-nums ${
-                    item.final_score >= 0 ? "text-emerald-700" : "text-rose-700"
+                    item.final_score >= 0
+                      ? "text-emerald-700"
+                      : "text-rose-700"
                   }`}
                 >
                   {item.final_score >= 0 ? "+" : ""}
@@ -169,8 +321,9 @@ export default function RankingPage({ onSelectApp, excludeLowQuality = false }) 
                 <th className="py-3.5 px-3">Pos / Neg</th>
                 <th className="py-3.5 px-3">Net %</th>
                 <th className="py-3.5 px-3">Avg Features</th>
-                <th className="py-3.5 px-3">Conf.</th>
-                <th className="py-3.5 px-3">Final Score</th>
+                <th className="py-3.5 px-3">Platform Score</th>
+                <th className="py-3.5 px-3">Overall Score</th>
+                <th className="py-3.5 px-3">Active Interval</th>
                 <th className="py-3.5 pl-3 pr-5">Plain-English Reason</th>
               </tr>
             </thead>
@@ -198,7 +351,14 @@ export default function RankingPage({ onSelectApp, excludeLowQuality = false }) 
                       className="flex items-center gap-2.5 font-bold text-stone-900 hover:text-[#E00000] hover:underline"
                     >
                       <AppMonogram name={item.app_name} size="sm" />
-                      <span>{item.app_name}</span>
+                      <div className="text-left">
+                        <div>{item.app_name}</div>
+                        {item.app_type_label && (
+                          <div className="text-[10px] font-medium text-stone-500">
+                            {item.app_type_label}
+                          </div>
+                        )}
+                      </div>
                     </button>
                   </td>
                   <td className="py-4 px-3 align-top whitespace-nowrap">
@@ -220,18 +380,34 @@ export default function RankingPage({ onSelectApp, excludeLowQuality = false }) 
                     {item.avg_feature_score >= 0 ? "+" : ""}
                     {item.avg_feature_score}
                   </td>
-                  <td className="py-4 px-3 align-top font-mono text-xs text-stone-600 whitespace-nowrap">
-                    {item.confidence_factor}
+                  <td className="py-4 px-3 align-top font-mono text-xs font-bold whitespace-nowrap">
+                    <span className={item.platform_score >= 0 ? "text-emerald-700" : "text-rose-700"}>
+                      {(item.platform_score ?? item.final_score) >= 0 ? "+" : ""}
+                      {item.platform_score ?? item.final_score}
+                    </span>
+                  </td>
+                  <td className="py-4 px-3 align-top font-mono text-xs font-bold whitespace-nowrap">
+                    <span className={(item.overall_experience_score ?? item.final_score) >= 0 ? "text-emerald-700" : "text-rose-700"}>
+                      {(item.overall_experience_score ?? item.final_score) >= 0 ? "+" : ""}
+                      {item.overall_experience_score ?? item.final_score}
+                    </span>
                   </td>
                   <td className="py-4 px-3 align-top whitespace-nowrap">
                     <div
                       className={`font-mono text-lg font-extrabold ${
-                        item.final_score >= 0 ? "text-emerald-700" : "text-rose-700"
+                        item.final_score >= 0
+                          ? "text-emerald-700"
+                          : "text-rose-700"
                       }`}
                     >
                       {item.final_score >= 0 ? "+" : ""}
                       {item.final_score}
                     </div>
+                    {item.lower_bound !== undefined && (
+                      <div className="font-mono text-[10px] text-stone-500">
+                        [{item.lower_bound}, {item.upper_bound}]
+                      </div>
+                    )}
                     {excludeLowQuality && (item.rank_change !== 0 || item.score_change !== 0) && (
                       <div className="font-mono text-[11px] font-semibold text-[#B80000]">
                         {item.rank_change > 0 ? `↑${item.rank_change}` : item.rank_change < 0 ? `↓${Math.abs(item.rank_change)}` : "—"} ({item.score_change >= 0 ? "+" : ""}{item.score_change})

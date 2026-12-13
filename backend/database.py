@@ -21,7 +21,7 @@ import pandas as pd
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DB_PATH = PROJECT_ROOT / "data" / "appsense.db"
-PIPELINE_SCHEMA_VERSION = "v4_quality"
+PIPELINE_SCHEMA_VERSION = "v6_responsibility"
 
 
 def get_connection(db_path: Path = DB_PATH) -> sqlite3.Connection:
@@ -61,7 +61,9 @@ def init_db(db_path: Path = DB_PATH) -> None:
                 multilingual_label TEXT NOT NULL DEFAULT '',
                 multilingual_confidence REAL NOT NULL DEFAULT 0.0,
                 is_low_quality INTEGER NOT NULL DEFAULT 0,
-                quality_flag_reason TEXT NOT NULL DEFAULT ''
+                quality_flag_reason TEXT NOT NULL DEFAULT '',
+                city TEXT NOT NULL DEFAULT '',
+                order_type TEXT NOT NULL DEFAULT ''
             );
 
             CREATE INDEX IF NOT EXISTS idx_reviews_app ON reviews(app_name);
@@ -77,6 +79,7 @@ def init_db(db_path: Path = DB_PATH) -> None:
                 sentiment_score REAL NOT NULL,
                 confidence REAL NOT NULL,
                 emotion_label TEXT NOT NULL DEFAULT 'neutral',
+                responsible_party TEXT NOT NULL DEFAULT 'platform',
                 FOREIGN KEY (review_id) REFERENCES reviews(id)
             );
 
@@ -88,6 +91,117 @@ def init_db(db_path: Path = DB_PATH) -> None:
                 payload_json TEXT NOT NULL,
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             );
+
+            CREATE TABLE IF NOT EXISTS ensemble_cache (
+                cache_key TEXT PRIMARY KEY,
+                payload_json TEXT NOT NULL,
+                model_version TEXT NOT NULL,
+                config_version TEXT NOT NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            );
+
+            CREATE TABLE IF NOT EXISTS llm_opinion_cache (
+                cache_key TEXT PRIMARY KEY,
+                response_json TEXT NOT NULL,
+                provider_model TEXT NOT NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            );
+
+            CREATE TABLE IF NOT EXISTS dataset_aspects (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                dataset_id TEXT NOT NULL,
+                aspect_name TEXT NOT NULL,
+                members_json TEXT NOT NULL,
+                examples_json TEXT NOT NULL,
+                mention_count INTEGER NOT NULL DEFAULT 0,
+                source TEXT NOT NULL DEFAULT 'discovered',
+                UNIQUE(dataset_id, aspect_name)
+            );
+
+            CREATE TABLE IF NOT EXISTS dataset_aspect_sentiments (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                dataset_id TEXT NOT NULL,
+                review_id INTEGER NOT NULL,
+                app_name TEXT NOT NULL,
+                aspect TEXT NOT NULL,
+                sentence_text TEXT NOT NULL,
+                sentiment_label TEXT NOT NULL,
+                sentiment_score REAL NOT NULL,
+                confidence REAL NOT NULL,
+                uncertain INTEGER NOT NULL DEFAULT 0,
+                responsible_party TEXT NOT NULL DEFAULT 'platform'
+            );
+
+            CREATE INDEX IF NOT EXISTS idx_ds_aspects_ds
+                ON dataset_aspects(dataset_id);
+            CREATE INDEX IF NOT EXISTS idx_ds_asp_sent_ds_asp
+                ON dataset_aspect_sentiments(dataset_id, aspect);
+
+            CREATE TABLE IF NOT EXISTS datasets (
+                id TEXT PRIMARY KEY,
+                name TEXT NOT NULL,
+                domain TEXT NOT NULL DEFAULT 'food_delivery',
+                source_filename TEXT NOT NULL,
+                file_sha256 TEXT NOT NULL,
+                encoding TEXT NOT NULL DEFAULT 'utf-8',
+                column_mapping_json TEXT NOT NULL DEFAULT '{}',
+                detected_columns_json TEXT NOT NULL DEFAULT '[]',
+                raw_csv_path TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL,
+                status TEXT NOT NULL DEFAULT 'uploaded',
+                total_rows INTEGER NOT NULL DEFAULT 0,
+                valid_rows INTEGER NOT NULL DEFAULT 0,
+                skipped_rows INTEGER NOT NULL DEFAULT 0,
+                skipped_report_json TEXT NOT NULL DEFAULT '{}',
+                config_version TEXT NOT NULL DEFAULT '',
+                model_version TEXT NOT NULL DEFAULT ''
+            );
+
+            CREATE INDEX IF NOT EXISTS idx_datasets_sha
+                ON datasets(file_sha256, domain);
+
+            CREATE TABLE IF NOT EXISTS jobs (
+                id TEXT PRIMARY KEY,
+                dataset_id TEXT NOT NULL,
+                status TEXT NOT NULL DEFAULT 'queued',
+                progress REAL NOT NULL DEFAULT 0.0,
+                message TEXT NOT NULL DEFAULT '',
+                total_items INTEGER NOT NULL DEFAULT 0,
+                processed_items INTEGER NOT NULL DEFAULT 0,
+                cached_reused INTEGER NOT NULL DEFAULT 0,
+                errors_json TEXT NOT NULL DEFAULT '[]',
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+            );
+
+            CREATE INDEX IF NOT EXISTS idx_jobs_dataset
+                ON jobs(dataset_id);
+
+            CREATE TABLE IF NOT EXISTS dataset_reviews (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                dataset_id TEXT NOT NULL,
+                review_index INTEGER NOT NULL,
+                text_hash TEXT NOT NULL,
+                app_name TEXT NOT NULL,
+                original_text TEXT NOT NULL,
+                cleaned_text TEXT NOT NULL,
+                rating INTEGER NOT NULL DEFAULT 3,
+                date TEXT NOT NULL,
+                language TEXT NOT NULL DEFAULT 'english',
+                sentiment_label TEXT NOT NULL,
+                confidence REAL NOT NULL,
+                uncertain INTEGER NOT NULL DEFAULT 0,
+                signed_score REAL NOT NULL DEFAULT 0.0,
+                model_votes_json TEXT NOT NULL DEFAULT '{}',
+                model_version TEXT NOT NULL DEFAULT '',
+                city TEXT NOT NULL DEFAULT '',
+                order_type TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL,
+                UNIQUE(dataset_id, review_index)
+            );
+
+            CREATE INDEX IF NOT EXISTS idx_ds_reviews_ds
+                ON dataset_reviews(dataset_id);
             """
         )
 
@@ -109,12 +223,33 @@ def init_db(db_path: Path = DB_PATH) -> None:
             conn.execute("ALTER TABLE reviews ADD COLUMN is_low_quality INTEGER NOT NULL DEFAULT 0")
         if "quality_flag_reason" not in review_cols:
             conn.execute("ALTER TABLE reviews ADD COLUMN quality_flag_reason TEXT NOT NULL DEFAULT ''")
+        if "city" not in review_cols:
+            conn.execute("ALTER TABLE reviews ADD COLUMN city TEXT NOT NULL DEFAULT ''")
+        if "order_type" not in review_cols:
+            conn.execute("ALTER TABLE reviews ADD COLUMN order_type TEXT NOT NULL DEFAULT ''")
+
+        ds_rev_cols = {
+            row["name"] for row in conn.execute("PRAGMA table_info(dataset_reviews)").fetchall()
+        }
+        if ds_rev_cols:
+            if "city" not in ds_rev_cols:
+                conn.execute("ALTER TABLE dataset_reviews ADD COLUMN city TEXT NOT NULL DEFAULT ''")
+            if "order_type" not in ds_rev_cols:
+                conn.execute("ALTER TABLE dataset_reviews ADD COLUMN order_type TEXT NOT NULL DEFAULT ''")
 
         aspect_cols = {
             row["name"] for row in conn.execute("PRAGMA table_info(aspect_sentiments)").fetchall()
         }
         if "emotion_label" not in aspect_cols:
             conn.execute("ALTER TABLE aspect_sentiments ADD COLUMN emotion_label TEXT NOT NULL DEFAULT 'neutral'")
+        if "responsible_party" not in aspect_cols:
+            conn.execute("ALTER TABLE aspect_sentiments ADD COLUMN responsible_party TEXT NOT NULL DEFAULT 'platform'")
+
+        ds_asp_cols = {
+            row["name"] for row in conn.execute("PRAGMA table_info(dataset_aspect_sentiments)").fetchall()
+        }
+        if ds_asp_cols and "responsible_party" not in ds_asp_cols:
+            conn.execute("ALTER TABLE dataset_aspect_sentiments ADD COLUMN responsible_party TEXT NOT NULL DEFAULT 'platform'")
 
 
 def get_metadata(key: str, default: str | None = None, db_path: Path = DB_PATH) -> str | None:
@@ -166,6 +301,12 @@ def save_pipeline_results(
     with get_connection(db_path) as conn:
         conn.execute("DELETE FROM aspect_sentiments")
         conn.execute("DELETE FROM reviews")
+        conn.execute("DELETE FROM dataset_aspect_sentiments WHERE dataset_id = 'default'")
+        conn.execute("DELETE FROM dataset_aspects WHERE dataset_id = 'default'")
+
+        for opt_col in ("city", "order_type"):
+            if opt_col not in reviews_df.columns:
+                reviews_df[opt_col] = ""
 
         review_cols = [
             "id",
@@ -187,6 +328,8 @@ def save_pipeline_results(
             "multilingual_confidence",
             "is_low_quality",
             "quality_flag_reason",
+            "city",
+            "order_type",
         ]
         review_rows = reviews_df[review_cols].itertuples(index=False, name=None)
         conn.executemany(
@@ -196,13 +339,15 @@ def save_pipeline_results(
                 rating, date, vader_label, vader_compound, hf_label,
                 hf_confidence, hf_signed_score, emotion_label, emotion_confidence,
                 language, multilingual_label, multilingual_confidence,
-                is_low_quality, quality_flag_reason
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                is_low_quality, quality_flag_reason, city, order_type
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             review_rows,
         )
 
         if len(aspects_df) > 0:
+            if "responsible_party" not in aspects_df.columns:
+                aspects_df["responsible_party"] = "platform"
             aspect_cols = [
                 "review_id",
                 "app_name",
@@ -212,14 +357,16 @@ def save_pipeline_results(
                 "sentiment_score",
                 "confidence",
                 "emotion_label",
+                "responsible_party",
             ]
             aspect_rows = aspects_df[aspect_cols].itertuples(index=False, name=None)
             conn.executemany(
                 """
                 INSERT INTO aspect_sentiments (
                     review_id, app_name, aspect, sentence_text,
-                    sentiment_label, sentiment_score, confidence, emotion_label
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                    sentiment_label, sentiment_score, confidence, emotion_label,
+                    responsible_party
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 aspect_rows,
             )

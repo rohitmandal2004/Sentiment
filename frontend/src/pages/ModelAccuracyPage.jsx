@@ -58,14 +58,22 @@ function ConfusionMatrixTable({ title, matrix, labels }) {
 }
 
 export default function ModelAccuracyPage() {
-  const [data, setData] = useState(null);
-  const [mismatchData, setMismatchData] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const cachedEval = api.peekModelEvaluation();
+  const cachedMismatches = api.peekMismatches();
+  const [data, setData] = useState(cachedEval);
+  const [mismatchData, setMismatchData] = useState(cachedMismatches);
+  const [loading, setLoading] = useState(!(cachedEval && cachedMismatches));
   const [error, setError] = useState("");
   const [modelFilter, setModelFilter] = useState("all");
   const [errorFilter, setErrorFilter] = useState("all");
 
   const fetchEval = async (refresh = false) => {
+    if (!refresh && api.peekModelEvaluation() && api.peekMismatches()) {
+      setData(api.peekModelEvaluation());
+      setMismatchData(api.peekMismatches());
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     setError("");
     try {
@@ -90,26 +98,66 @@ export default function ModelAccuracyPage() {
   if (error) return <ErrorBanner error={error} onRetry={() => fetchEval(false)} />;
   if (!data) return null;
 
+  const latestJson = data.latest_evaluation_json || null;
+  const lockedModels = latestJson?.locked_test?.models || null;
+  const overallModels = latestJson?.overall?.models || null;
+  const activeFoodMetrics =
+    latestJson?.overall?.food_delivery_metrics || data.food_delivery_metrics || null;
+
+  // Prefer the latest evaluation JSON for displayed benchmark numbers (never hardcoded)
+  const vaderCardMetrics = overallModels?.vader
+    ? {
+        accuracy: overallModels.vader.accuracy,
+        precision: overallModels.vader.macro_precision,
+        recall: overallModels.vader.macro_recall,
+        f1: overallModels.vader.macro_f1,
+        confusion_matrix: overallModels.vader.confusion_matrix,
+        labels_order: overallModels.vader.labels_order,
+      }
+    : data.vader;
+
+  const hfCardMetrics = overallModels?.huggingface
+    ? {
+        accuracy: overallModels.huggingface.accuracy,
+        precision: overallModels.huggingface.macro_precision,
+        recall: overallModels.huggingface.macro_recall,
+        f1: overallModels.huggingface.macro_f1,
+        confusion_matrix: overallModels.huggingface.confusion_matrix,
+        labels_order: overallModels.huggingface.labels_order,
+      }
+    : data.huggingface;
+
+  const ensembleCardMetrics =
+    lockedModels?.ensemble && lockedModels.ensemble.status !== "pending_stage_2"
+      ? lockedModels.ensemble
+      : overallModels?.ensemble && overallModels.ensemble.status !== "pending_stage_2"
+      ? overallModels.ensemble
+      : null;
+
   const chartData = [
     {
       metric: "Acc",
-      VADER: Number((data.vader.accuracy * 100).toFixed(1)),
-      "Hugging Face": Number((data.huggingface.accuracy * 100).toFixed(1)),
+      VADER: Number((vaderCardMetrics.accuracy * 100).toFixed(1)),
+      "Hugging Face": Number((hfCardMetrics.accuracy * 100).toFixed(1)),
+      ...(ensembleCardMetrics ? { Ensemble: Number((ensembleCardMetrics.accuracy * 100).toFixed(1)) } : {}),
     },
     {
       metric: "Prec",
-      VADER: Number((data.vader.precision * 100).toFixed(1)),
-      "Hugging Face": Number((data.huggingface.precision * 100).toFixed(1)),
+      VADER: Number((vaderCardMetrics.precision * 100).toFixed(1)),
+      "Hugging Face": Number((hfCardMetrics.precision * 100).toFixed(1)),
+      ...(ensembleCardMetrics ? { Ensemble: Number((ensembleCardMetrics.macro_precision * 100).toFixed(1)) } : {}),
     },
     {
       metric: "Recall",
-      VADER: Number((data.vader.recall * 100).toFixed(1)),
-      "Hugging Face": Number((data.huggingface.recall * 100).toFixed(1)),
+      VADER: Number((vaderCardMetrics.recall * 100).toFixed(1)),
+      "Hugging Face": Number((hfCardMetrics.recall * 100).toFixed(1)),
+      ...(ensembleCardMetrics ? { Ensemble: Number((ensembleCardMetrics.macro_recall * 100).toFixed(1)) } : {}),
     },
     {
       metric: "F1",
-      VADER: Number((data.vader.f1 * 100).toFixed(1)),
-      "Hugging Face": Number((data.huggingface.f1 * 100).toFixed(1)),
+      VADER: Number((vaderCardMetrics.f1 * 100).toFixed(1)),
+      "Hugging Face": Number((hfCardMetrics.f1 * 100).toFixed(1)),
+      ...(ensembleCardMetrics ? { Ensemble: Number((ensembleCardMetrics.macro_f1 * 100).toFixed(1)) } : {}),
     },
   ];
 
@@ -120,24 +168,30 @@ export default function ModelAccuracyPage() {
 
   return (
     <div className="space-y-5 md:space-y-6">
-      <div className="flex flex-col justify-between gap-3 rounded-2xl border border-stone-200/90 bg-white p-5 md:p-6 shadow-card md:flex-row md:items-center">
-        <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-stone-900 lg:text-3xl">
-            Model Accuracy: VADER vs Hugging Face
-          </h1>
-          <p className="mt-1 text-sm text-stone-600">
-            <strong className="tabular-nums">{data.evaluated_count}</strong> reviews from{" "}
-            <code className="rounded bg-stone-100 px-1.5 py-0.5 font-mono text-xs">data/labeled_sample.csv</code>
-          </p>
+      <section className="relative overflow-hidden rounded-2xl border border-stone-200/90 bg-white shadow-card">
+        <div
+          aria-hidden="true"
+          className="h-1.5 w-full bg-gradient-to-r from-[#68d332] via-[#FFA97B] to-[#E00000]"
+        />
+        <div className="flex flex-col justify-between gap-3 p-5 md:p-6 md:flex-row md:items-center">
+          <div>
+            <h1 className="text-2xl font-extrabold tracking-tight text-stone-900 lg:text-3xl">
+              Model Accuracy: VADER vs Hugging Face
+            </h1>
+            <p className="mt-1 text-sm text-stone-600">
+              <strong className="tabular-nums text-[#153B24]">{data.evaluated_count}</strong> reviews from{" "}
+              <code className="rounded bg-stone-100 px-1.5 py-0.5 font-mono text-xs">data/labeled_sample.csv</code>
+            </p>
+          </div>
+          <button
+            onClick={() => fetchEval(true)}
+            className="smooth-btn inline-flex min-h-[44px] md:min-h-[38px] items-center justify-center gap-1.5 self-start rounded-xl border border-[#79d147]/80 bg-[#F2FDE9] px-4 py-2 text-xs font-semibold text-[#153B24] hover:bg-[#9FED72]/45"
+          >
+            <RefreshCw className="h-3.5 w-3.5 text-[#226B06]" />
+            Re-check
+          </button>
         </div>
-        <button
-          onClick={() => fetchEval(true)}
-          className="inline-flex min-h-[44px] md:min-h-[38px] items-center justify-center gap-1.5 self-start rounded-xl border border-stone-300 bg-white px-4 py-2 text-xs font-semibold text-stone-700 transition hover:bg-stone-50 active:scale-[0.98]"
-        >
-          <RefreshCw className="h-3.5 w-3.5" />
-          Re-check
-        </button>
-      </div>
+      </section>
 
       {/* Compact Source Note */}
       <div
@@ -162,8 +216,21 @@ export default function ModelAccuracyPage() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {[
-            { name: "VADER (Baseline)", m: data.vader },
-            { name: "Hugging Face", m: data.huggingface },
+            { name: "VADER (Baseline)", m: vaderCardMetrics },
+            { name: "Hugging Face", m: hfCardMetrics },
+            ...(ensembleCardMetrics
+              ? [
+                  {
+                    name: `Calibrated Ensemble (Locked Test n=${ensembleCardMetrics.count})`,
+                    m: {
+                      accuracy: ensembleCardMetrics.accuracy,
+                      precision: ensembleCardMetrics.macro_precision,
+                      recall: ensembleCardMetrics.macro_recall,
+                      f1: ensembleCardMetrics.macro_f1,
+                    },
+                  },
+                ]
+              : []),
           ].map((card) => (
             <div
               key={card.name}
@@ -206,23 +273,117 @@ export default function ModelAccuracyPage() {
                 <Legend wrapperStyle={{ fontSize: 12 }} />
                 <Bar dataKey="VADER" fill="#FFA97B" radius={[4, 4, 0, 0]} />
                 <Bar dataKey="Hugging Face" fill="#E00000" radius={[4, 4, 0, 0]} />
+                {ensembleCardMetrics && <Bar dataKey="Ensemble" fill="#153B24" radius={[4, 4, 0, 0]} />}
               </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
       </div>
 
+      {/* Step 8: Aspect Detection, Aspect Sentiment & Responsible-Party Accuracy */}
+      {activeFoodMetrics && (
+        <section className="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-card space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-base font-bold text-stone-900">
+                Food Delivery Aspect & Responsibility Accuracy
+              </h2>
+              <p className="text-xs text-stone-500">
+                Measured from latest evaluation JSON ({latestJson?.timestamp_utc ? new Date(latestJson.timestamp_utc).toLocaleDateString() : "live run"}).
+              </p>
+            </div>
+            {latestJson?.dataset && (
+              <span className="rounded-full bg-[#FFECCB] px-3 py-1 text-xs font-bold text-[#8A0000]">
+                n = {latestJson.dataset.total_rows} labeled reviews
+              </span>
+            )}
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-4 text-xs tabular-nums">
+            <div className="rounded-xl border border-stone-200 bg-stone-50/70 p-3.5">
+              <div className="text-stone-500">Aspect Detection Precision</div>
+              <div className="mt-1 font-mono text-lg font-extrabold text-stone-900">
+                {(activeFoodMetrics.aspect_detection.precision * 100).toFixed(1)}%
+              </div>
+              <div className="text-[11px] text-stone-500">
+                n = {activeFoodMetrics.aspect_detection.evaluated_rows}
+              </div>
+            </div>
+            <div className="rounded-xl border border-stone-200 bg-stone-50/70 p-3.5">
+              <div className="text-stone-500">Aspect Detection Recall</div>
+              <div className="mt-1 font-mono text-lg font-extrabold text-stone-900">
+                {(activeFoodMetrics.aspect_detection.recall * 100).toFixed(1)}%
+              </div>
+              <div className="text-[11px] text-stone-500">
+                F1 = {(activeFoodMetrics.aspect_detection.f1 * 100).toFixed(1)}%
+              </div>
+            </div>
+            <div className="rounded-xl border border-stone-200 bg-stone-50/70 p-3.5">
+              <div className="text-stone-500">Aspect-Sentiment Accuracy</div>
+              <div className="mt-1 font-mono text-lg font-extrabold text-emerald-700">
+                {activeFoodMetrics.aspect_sentiment.accuracy !== null
+                  ? `${(activeFoodMetrics.aspect_sentiment.accuracy * 100).toFixed(1)}%`
+                  : "N/A"}
+              </div>
+              <div className="text-[11px] text-stone-500">
+                {activeFoodMetrics.aspect_sentiment.correct}/{activeFoodMetrics.aspect_sentiment.matched_count} matched
+              </div>
+            </div>
+            <div className="rounded-xl border border-stone-200 bg-stone-50/70 p-3.5">
+              <div className="text-stone-500">Responsible-Party Accuracy</div>
+              <div className="mt-1 font-mono text-lg font-extrabold text-[#153B24]">
+                {activeFoodMetrics.responsible_party.accuracy !== null
+                  ? `${(activeFoodMetrics.responsible_party.accuracy * 100).toFixed(1)}%`
+                  : "N/A"}
+              </div>
+              <div className="text-[11px] text-stone-500">
+                {activeFoodMetrics.responsible_party.correct}/{activeFoodMetrics.responsible_party.matched_count} matched
+              </div>
+            </div>
+          </div>
+
+          {activeFoodMetrics.language_split && Object.keys(activeFoodMetrics.language_split).length > 0 && (
+            <div className="overflow-x-auto pt-1">
+              <table className="w-full min-w-[500px] text-left text-xs tabular-nums">
+                <thead className="bg-stone-50/80">
+                  <tr className="border-b border-stone-200 text-stone-500 uppercase">
+                    <th className="py-2 pr-3">Language</th>
+                    <th className="py-2 px-2">Samples</th>
+                    <th className="py-2 px-2">VADER Acc</th>
+                    <th className="py-2 px-2">HF Acc</th>
+                    <th className="py-2 px-2">Ensemble Acc</th>
+                    <th className="py-2 px-2">Multilingual Acc</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-stone-100">
+                  {Object.entries(activeFoodMetrics.language_split).map(([lang, s]) => (
+                    <tr key={lang}>
+                      <td className="py-2 pr-3 font-semibold capitalize text-stone-800">{lang}</td>
+                      <td className="py-2 px-2 font-mono text-stone-600">n = {s.count}</td>
+                      <td className="py-2 px-2 font-mono">{s.vader_accuracy !== null ? `${(s.vader_accuracy * 100).toFixed(1)}%` : "—"}</td>
+                      <td className="py-2 px-2 font-mono text-[#B80000]">{s.huggingface_accuracy !== null ? `${(s.huggingface_accuracy * 100).toFixed(1)}%` : "—"}</td>
+                      <td className="py-2 px-2 font-mono font-bold text-[#153B24]">{s.ensemble_accuracy !== null ? `${(s.ensemble_accuracy * 100).toFixed(1)}%` : "—"}</td>
+                      <td className="py-2 px-2 font-mono text-emerald-700">{s.multilingual_accuracy !== null ? `${(s.multilingual_accuracy * 100).toFixed(1)}%` : "N/A"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      )}
+
       {/* Confusion Matrices */}
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         <ConfusionMatrixTable
           title="VADER Confusion Matrix"
-          matrix={data.vader.confusion_matrix}
-          labels={data.vader.labels_order}
+          matrix={vaderCardMetrics.confusion_matrix}
+          labels={vaderCardMetrics.labels_order}
         />
         <ConfusionMatrixTable
           title="Hugging Face Confusion Matrix"
-          matrix={data.huggingface.confusion_matrix}
-          labels={data.huggingface.labels_order}
+          matrix={hfCardMetrics.confusion_matrix}
+          labels={hfCardMetrics.labels_order}
         />
       </div>
 
@@ -245,20 +406,20 @@ export default function ModelAccuracyPage() {
 
           <div className="overflow-x-auto">
             <table className="w-full min-w-[520px] text-left text-xs tabular-nums">
-              <thead>
+              <thead className="bg-stone-50/70">
                 <tr className="border-b border-stone-200 text-stone-500 uppercase">
                   <th className="py-2 pr-3">Language Group</th>
-                  <th className="py-2 px-2">Reviews</th>
+                  <th className="py-2 px-2">Sample Size (n)</th>
                   <th className="py-2 px-2">VADER</th>
                   <th className="py-2 px-2">English RoBERTa</th>
                   <th className="py-2 px-2">Multilingual XLM-RoBERTa</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-stone-100">
-                {data.language_comparison.rows.map((row) => (
+                {[...(data.language_comparison.rows || []), ...(data.language_comparison.sub_language_rows || [])].map((row) => (
                   <tr key={row.language}>
                     <td className="py-2.5 pr-3 font-semibold text-stone-800">{row.language}</td>
-                    <td className="py-2.5 px-2 text-stone-600">{row.count}</td>
+                    <td className="py-2.5 px-2 font-mono text-stone-600">n = {row.count}</td>
                     <td className="py-2.5 px-2 font-mono font-semibold text-stone-700">
                       {(row.vader_accuracy * 100).toFixed(1)}%
                     </td>
@@ -268,7 +429,7 @@ export default function ModelAccuracyPage() {
                     <td className="py-2.5 px-2 font-mono font-semibold text-emerald-700">
                       {row.multilingual_hf_accuracy === null
                         ? "N/A (English baseline)"
-                        : `${(row.multilingual_hf_accuracy * 100).toFixed(1)}%`}
+                        : `${(row.multilingual_hf_accuracy * 100).toFixed(1)}% (n = ${row.count})`}
                     </td>
                   </tr>
                 ))}

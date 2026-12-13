@@ -4,7 +4,7 @@ import { ArrowLeft, Home, LayoutGrid } from "lucide-react";
 
 export default function NotFoundPage() {
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-[#FFECCB] px-4 py-12 text-center">
+    <div className="min-h-screen flex flex-col items-center justify-center px-4 py-12 text-center">
       <div className="max-w-md w-full rounded-3xl border border-[#FFA97B]/60 bg-white p-8 shadow-card space-y-5 animate-fade-in">
         <img
           src="/appsense-logo.png"

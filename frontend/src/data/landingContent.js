@@ -17,17 +17,12 @@ export const LANDING_NAV_LINKS = [
 ];
 
 export const HERO_CONTENT = {
-  badge: "College NLP Project · Aspect Sentiment",
-  headline: "Find out what people really think about food delivery apps.",
+  headline: "Find out what people really think about Indian food delivery apps.",
   subheading:
-    "Compare customer sentiment across delivery, food quality, app UX, support, and price.",
+    "Compare customer sentiment across delivery time, food quality, packaging, accuracy, riders, app UX, support, fees, and offers.",
   primaryCta: "Get Started",
   secondaryCta: "See how it works",
-  sampleFallbackApps: [
-    { app_name: "Swiggy", positive_pct: 75.3, neutral_pct: 3.3, negative_pct: 21.3, final_score: 44.8, total_reviews: 150 },
-    { app_name: "Blinkit", positive_pct: 66.7, neutral_pct: 4.7, negative_pct: 28.7, final_score: 26.7, total_reviews: 150 },
-    { app_name: "Zepto", positive_pct: 58.0, neutral_pct: 4.7, negative_pct: 37.3, final_score: 12.1, total_reviews: 150 },
-  ],
+  trackedApps: ["Swiggy", "Zomato", "Blinkit", "Zepto", "BigBasket"],
 };
 
 export const HOW_IT_WORKS_STEPS = [
@@ -52,7 +47,7 @@ export const HOW_IT_WORKS_STEPS = [
   {
     step: "04",
     title: "Score & Rank",
-    description: "Break down 5 features per app and build a transparent leaderboard.",
+    description: "Break down 9 food-delivery aspects per app and build a transparent leaderboard.",
     iconName: "Trophy",
   },
 ];
@@ -104,8 +99,8 @@ export const FEATURE_CARDS = [
     iconName: "Trophy",
   },
   {
-    title: "5-Feature Breakdown",
-    description: "Clause-level scores for delivery, food, app UX, support, and price.",
+    title: "9-Aspect Food Delivery Breakdown",
+    description: "Clause-level scores for delivery time, food quality, packaging, accuracy, riders, app UX, support, fees, and offers.",
     iconName: "Layers",
   },
   {

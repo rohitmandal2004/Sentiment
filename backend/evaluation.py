@@ -30,6 +30,7 @@ from backend.nlp_pipeline import (
     detect_language,
     get_hf_model,
     get_multilingual_hf_model,
+    normalize_hinglish_text,
 )
 from data.load_data import LABELED_SAMPLE_CSV, clean_review_text
 
@@ -275,23 +276,31 @@ def evaluate_models(
     vader_failures = _collect_failures(eval_df, "vader_pred", "VADER", limit=12)
     hf_failures = _collect_failures(eval_df, "hf_pred", "Hugging Face", limit=12)
 
-    # Feature 5: English vs Hinglish comparison
-    eval_df["language"] = [detect_language(t) for t in cleaned_texts]
+    # Feature 5 + Step 4: Per-language accuracy (English, Hinglish, Hindi, Mixed) with sample sizes
+    if "language" in eval_df.columns and bool((eval_df["language"].astype(str).str.strip() != "").any()):
+        eval_df["language"] = [
+            (str(exp).strip().lower() if str(exp).strip().lower() in {"english", "hinglish", "hindi", "mixed"} else detect_language(t))
+            for exp, t in zip(eval_df["language"].tolist(), cleaned_texts)
+        ]
+    else:
+        eval_df["language"] = [detect_language(t) for t in cleaned_texts]
     eng_df = eval_df[eval_df["language"] == "english"]
-    hin_df = eval_df[eval_df["language"] == "hinglish"]
+    hin_df = eval_df[eval_df["language"].isin(["hinglish", "hindi", "mixed"])]
 
     if len(hin_df) >= 8:
-        hin_texts = [clean_review_text(str(t)) for t in hin_df["review_text"].tolist()]
+        hin_texts = [normalize_hinglish_text(clean_review_text(str(t))) for t in hin_df["review_text"].tolist()]
         hin_true = hin_df["true_label"].tolist()
         hin_en_preds = hin_df["hf_pred"].tolist()
         hin_vader_preds = hin_df["vader_pred"].tolist()
+        hin_langs = hin_df["language"].tolist()
         hin_source = "dataset_hinglish"
     else:
-        hin_texts = [t for t, _ in HINGLISH_BENCHMARK]
+        hin_texts = [normalize_hinglish_text(t) for t, _ in HINGLISH_BENCHMARK]
         hin_true = [lbl for _, lbl in HINGLISH_BENCHMARK]
         hf_model = get_hf_model()
         hin_en_preds = [p["label"] for p in hf_model.predict_batch(hin_texts)]
         hin_vader_preds = [analyze_vader(t)["label"] for t in hin_texts]
+        hin_langs = [detect_language(t) for t in hin_texts]
         hin_source = "hinglish_benchmark"
 
     multi_model = get_multilingual_hf_model()
@@ -306,16 +315,52 @@ def evaluate_models(
     drop_pct = round((eng_en_acc - hin_en_acc) * 100, 1)
     if drop_pct > 0:
         lang_finding = (
-            f"English RoBERTa accuracy drops by {drop_pct}% on Hinglish reviews "
-            f"({eng_en_acc * 100:.1f}% on English vs {hin_en_acc * 100:.1f}% on Hinglish). "
-            f"Multilingual XLM-RoBERTa achieves {hin_multi_acc * 100:.1f}% on Hinglish."
+            f"English RoBERTa accuracy drops by {drop_pct}% on Hinglish/Hindi reviews "
+            f"({eng_en_acc * 100:.1f}% on n={len(eng_df)} English vs {hin_en_acc * 100:.1f}% on n={len(hin_texts)} Hinglish/mixed). "
+            f"Multilingual XLM-RoBERTa achieves {hin_multi_acc * 100:.1f}% on those same reviews."
         )
     else:
         lang_finding = (
-            f"English RoBERTa achieved {eng_en_acc * 100:.1f}% on English and "
-            f"{hin_en_acc * 100:.1f}% on Hinglish; Multilingual XLM-RoBERTa achieved "
-            f"{hin_multi_acc * 100:.1f}% on Hinglish."
+            f"English RoBERTa achieved {eng_en_acc * 100:.1f}% on English (n={len(eng_df)}) and "
+            f"{hin_en_acc * 100:.1f}% on Hinglish/Hindi (n={len(hin_texts)}); "
+            f"Multilingual XLM-RoBERTa achieved {hin_multi_acc * 100:.1f}%."
         )
+
+    rows: list[dict[str, Any]] = [
+        {
+            "language": "English",
+            "language_code": "english",
+            "count": int(len(eng_df)),
+            "vader_accuracy": eng_vader_acc,
+            "english_hf_accuracy": eng_en_acc,
+            "multilingual_hf_accuracy": None,
+        },
+        {
+            "language": "Hinglish / Hindi",
+            "language_code": "hinglish",
+            "count": int(len(hin_texts)),
+            "vader_accuracy": hin_vader_acc,
+            "english_hf_accuracy": hin_en_acc,
+            "multilingual_hf_accuracy": hin_multi_acc,
+        },
+    ]
+
+    # Separate fine-grained breakdown across detected non-English categories
+    sub_rows: list[dict[str, Any]] = []
+    for code, display in (("hinglish", "Hinglish (Roman Hindi)"), ("hindi", "Hindi (Devanagari)"), ("mixed", "Mixed (EN + HI)")):
+        idxs = [i for i, lc in enumerate(hin_langs) if lc == code]
+        if idxs:
+            sub_y = [hin_true[i] for i in idxs]
+            sub_rows.append(
+                {
+                    "language": display,
+                    "language_code": code,
+                    "count": int(len(idxs)),
+                    "vader_accuracy": round(float(accuracy_score(sub_y, [hin_vader_preds[i] for i in idxs])), 4),
+                    "english_hf_accuracy": round(float(accuracy_score(sub_y, [hin_en_preds[i] for i in idxs])), 4),
+                    "multilingual_hf_accuracy": round(float(accuracy_score(sub_y, [hin_multi_preds[i] for i in idxs])), 4),
+                }
+            )
 
     language_comparison = {
         "hinglish_source": hin_source,
@@ -323,23 +368,22 @@ def evaluate_models(
         "hinglish_count": int(len(hin_texts)),
         "multilingual_model": multi_model.model_name,
         "finding": lang_finding,
-        "rows": [
-            {
-                "language": "English",
-                "count": int(len(eng_df)),
-                "vader_accuracy": eng_vader_acc,
-                "english_hf_accuracy": eng_en_acc,
-                "multilingual_hf_accuracy": None,
-            },
-            {
-                "language": "Hinglish / Hindi",
-                "count": int(len(hin_texts)),
-                "vader_accuracy": hin_vader_acc,
-                "english_hf_accuracy": hin_en_acc,
-                "multilingual_hf_accuracy": hin_multi_acc,
-            },
-        ],
+        "rows": rows,
+        "sub_language_rows": sub_rows,
     }
+
+    # Step 8 food-delivery sub-metrics (aspect detection P/R, aspect-sentiment acc, responsible-party acc)
+    food_delivery_metrics = None
+    if "aspect" in eval_df.columns and bool((eval_df["aspect"].astype(str).str.strip() != "").any()):
+        from backend.eval.evaluator import compute_food_delivery_submetrics
+
+        sub_frame = eval_df.copy()
+        sub_frame["eval_text"] = cleaned_texts
+        sub_frame["y_true"] = y_true
+        food_delivery_metrics = compute_food_delivery_submetrics(
+            sub_frame,
+            {"vader": vader_preds, "huggingface": hf_preds, "ensemble": None},
+        )
 
     return {
         "evaluation_source": evaluation_source,
@@ -352,4 +396,5 @@ def evaluate_models(
         "vader_failures": vader_failures,
         "huggingface_failures": hf_failures,
         "language_comparison": language_comparison,
+        "food_delivery_metrics": food_delivery_metrics,
     }

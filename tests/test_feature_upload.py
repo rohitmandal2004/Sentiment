@@ -19,12 +19,12 @@ from backend.main import app
 
 
 def test_csv_upload_preview_validation_and_background_job():
-    # Use `product_name` alias and omit optional `rating` and `date`
-    csv_lines = ["product_name,review_text"]
+    # Food delivery CSV with optional `city` and omitting optional `rating` / `date`
+    csv_lines = ["app_name,review_text,city"]
     for i in range(6):
-        csv_lines.append(f"QuickBite,Delivery was super fast and food tasted very fresh today order {i}")
+        csv_lines.append(f"QuickBite,Delivery was super fast and food tasted very fresh today order {i},Mumbai")
     for i in range(6):
-        csv_lines.append(f"MealDash,App crashed at payment and customer support gave no refund order {i}")
+        csv_lines.append(f"MealDash,App crashed at payment and customer support gave no refund order {i},Bengaluru")
     sample_csv_bytes = ("\n".join(csv_lines)).encode("utf-8")
 
     with TestClient(app) as client:

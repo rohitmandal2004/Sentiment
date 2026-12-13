@@ -1,0 +1,725 @@
+{
+  "timestamp_utc": "2026-12-12T12:22:14.397906+00:00",
+  "config_version": "1.0.0",
+  "model_versions": {
+    "vader": "3.3.2",
+    "huggingface": "cardiffnlp/twitter-roberta-base-sentiment-latest",
+    "transformers": "5.27.1",
+    "ensemble": "ens-v1|hf=cardiffnlp/twitter-roberta-base-sentiment-latest|multi=cardiffnlp/twitter-xlm-roberta-base-sentiment|w=0.45/0.55|T=0.900"
+  },
+  "dataset": {
+    "path": "data/labeled_sample.csv",
+    "label_source": "approx_star_rating_proxy",
+    "total_rows": 200,
+    "dev_rows": 120,
+    "locked_test_rows": 80,
+    "dev_ratio": 0.6,
+    "test_ratio": 0.4,
+    "split_seed": 42
+  },
+  "dev": {
+    "models": {
+      "vader": {
+        "count": 120,
+        "accuracy": 0.625,
+        "macro_precision": 0.6134,
+        "macro_recall": 0.5368,
+        "macro_f1": 0.5097,
+        "per_class": {
+          "positive": {
+            "precision": 0.5625,
+            "recall": 0.8824,
+            "f1": 0.687,
+            "support": 51
+          },
+          "neutral": {
+            "precision": 0.5,
+            "recall": 0.0769,
+            "f1": 0.1333,
+            "support": 26
+          },
+          "negative": {
+            "precision": 0.7778,
+            "recall": 0.6512,
+            "f1": 0.7089,
+            "support": 43
+          }
+        },
+        "labels_order": [
+          "positive",
+          "neutral",
+          "negative"
+        ],
+        "confusion_matrix": [
+          [
+            45,
+            2,
+            4
+          ],
+          [
+            20,
+            2,
+            4
+          ],
+          [
+            15,
+            0,
+            28
+          ]
+        ]
+      },
+      "huggingface": {
+        "count": 120,
+        "accuracy": 0.7167,
+        "macro_precision": 0.7171,
+        "macro_recall": 0.6197,
+        "macro_f1": 0.5822,
+        "per_class": {
+          "positive": {
+            "precision": 0.6438,
+            "recall": 0.9216,
+            "f1": 0.7581,
+            "support": 51
+          },
+          "neutral": {
+            "precision": 0.6667,
+            "recall": 0.0769,
+            "f1": 0.1379,
+            "support": 26
+          },
+          "negative": {
+            "precision": 0.8409,
+            "recall": 0.8605,
+            "f1": 0.8506,
+            "support": 43
+          }
+        },
+        "labels_order": [
+          "positive",
+          "neutral",
+          "negative"
+        ],
+        "confusion_matrix": [
+          [
+            47,
+            0,
+            4
+          ],
+          [
+            21,
+            2,
+            3
+          ],
+          [
+            5,
+            1,
+            37
+          ]
+        ]
+      },
+      "ensemble": {
+        "count": 120,
+        "accuracy": 0.7083,
+        "macro_precision": 0.6728,
+        "macro_recall": 0.6522,
+        "macro_f1": 0.6551,
+        "per_class": {
+          "positive": {
+            "precision": 0.6935,
+            "recall": 0.8431,
+            "f1": 0.7611,
+            "support": 51
+          },
+          "neutral": {
+            "precision": 0.5,
+            "recall": 0.3462,
+            "f1": 0.4091,
+            "support": 26
+          },
+          "negative": {
+            "precision": 0.825,
+            "recall": 0.7674,
+            "f1": 0.7952,
+            "support": 43
+          }
+        },
+        "labels_order": [
+          "positive",
+          "neutral",
+          "negative"
+        ],
+        "confusion_matrix": [
+          [
+            43,
+            4,
+            4
+          ],
+          [
+            14,
+            9,
+            3
+          ],
+          [
+            5,
+            5,
+            33
+          ]
+        ],
+        "uncertain_count": 24,
+        "uncertain_pct": 20.0,
+        "decided_count": 96,
+        "decided_accuracy": 0.7292,
+        "calibration": {
+          "ece": 0.0517,
+          "buckets": [
+            {
+              "bucket": "0-20%",
+              "lower": 0.0,
+              "upper": 0.2,
+              "count": 0,
+              "avg_confidence": null,
+              "actual_accuracy": null,
+              "gap": null
+            },
+            {
+              "bucket": "20-40%",
+              "lower": 0.2,
+              "upper": 0.4,
+              "count": 0,
+              "avg_confidence": null,
+              "actual_accuracy": null,
+              "gap": null
+            },
+            {
+              "bucket": "40-60%",
+              "lower": 0.4,
+              "upper": 0.6,
+              "count": 51,
+              "avg_confidence": 0.5432,
+              "actual_accuracy": 0.6471,
+              "gap": 0.1038
+            },
+            {
+              "bucket": "60-80%",
+              "lower": 0.6,
+              "upper": 0.8,
+              "count": 46,
+              "avg_confidence": 0.6919,
+              "actual_accuracy": 0.6957,
+              "gap": 0.0038
+            },
+            {
+              "bucket": "80-100%",
+              "lower": 0.8,
+              "upper": 1.0,
+              "count": 23,
+              "avg_confidence": 0.8376,
+              "actual_accuracy": 0.8696,
+              "gap": 0.032
+            }
+          ]
+        }
+      }
+    },
+    "slices": {
+      "mixed": {
+        "count": 14,
+        "vader_accuracy": 0.2143,
+        "huggingface_accuracy": 0.3571,
+        "ensemble_accuracy": 0.2857
+      },
+      "negation": {
+        "count": 14,
+        "vader_accuracy": 0.2143,
+        "huggingface_accuracy": 0.7143,
+        "ensemble_accuracy": 0.6429
+      },
+      "sarcasm": {
+        "count": 2,
+        "vader_accuracy": 0.0,
+        "huggingface_accuracy": 0.0,
+        "ensemble_accuracy": 0.0
+      },
+      "short": {
+        "count": 0
+      },
+      "hinglish": {
+        "count": 15,
+        "vader_accuracy": 0.7333,
+        "huggingface_accuracy": 0.8,
+        "ensemble_accuracy": 0.8
+      }
+    }
+  },
+  "locked_test": {
+    "models": {
+      "vader": {
+        "count": 80,
+        "accuracy": 0.65,
+        "macro_precision": 0.6873,
+        "macro_recall": 0.5794,
+        "macro_f1": 0.5838,
+        "per_class": {
+          "positive": {
+            "precision": 0.5769,
+            "recall": 0.8824,
+            "f1": 0.6977,
+            "support": 34
+          },
+          "neutral": {
+            "precision": 0.6667,
+            "recall": 0.2353,
+            "f1": 0.3478,
+            "support": 17
+          },
+          "negative": {
+            "precision": 0.8182,
+            "recall": 0.6207,
+            "f1": 0.7059,
+            "support": 29
+          }
+        },
+        "labels_order": [
+          "positive",
+          "neutral",
+          "negative"
+        ],
+        "confusion_matrix": [
+          [
+            30,
+            2,
+            2
+          ],
+          [
+            11,
+            4,
+            2
+          ],
+          [
+            11,
+            0,
+            18
+          ]
+        ]
+      },
+      "huggingface": {
+        "count": 80,
+        "accuracy": 0.6625,
+        "macro_precision": 0.642,
+        "macro_recall": 0.5828,
+        "macro_f1": 0.5801,
+        "per_class": {
+          "positive": {
+            "precision": 0.5882,
+            "recall": 0.8824,
+            "f1": 0.7059,
+            "support": 34
+          },
+          "neutral": {
+            "precision": 0.4286,
+            "recall": 0.1765,
+            "f1": 0.25,
+            "support": 17
+          },
+          "negative": {
+            "precision": 0.9091,
+            "recall": 0.6897,
+            "f1": 0.7843,
+            "support": 29
+          }
+        },
+        "labels_order": [
+          "positive",
+          "neutral",
+          "negative"
+        ],
+        "confusion_matrix": [
+          [
+            30,
+            3,
+            1
+          ],
+          [
+            13,
+            3,
+            1
+          ],
+          [
+            8,
+            1,
+            20
+          ]
+        ]
+      },
+      "ensemble": {
+        "count": 80,
+        "accuracy": 0.7375,
+        "macro_precision": 0.7454,
+        "macro_recall": 0.7184,
+        "macro_f1": 0.72,
+        "per_class": {
+          "positive": {
+            "precision": 0.7073,
+            "recall": 0.8529,
+            "f1": 0.7733,
+            "support": 34
+          },
+          "neutral": {
+            "precision": 0.5789,
+            "recall": 0.6471,
+            "f1": 0.6111,
+            "support": 17
+          },
+          "negative": {
+            "precision": 0.95,
+            "recall": 0.6552,
+            "f1": 0.7755,
+            "support": 29
+          }
+        },
+        "labels_order": [
+          "positive",
+          "neutral",
+          "negative"
+        ],
+        "confusion_matrix": [
+          [
+            29,
+            4,
+            1
+          ],
+          [
+            6,
+            11,
+            0
+          ],
+          [
+            6,
+            4,
+            19
+          ]
+        ],
+        "uncertain_count": 23,
+        "uncertain_pct": 28.75,
+        "decided_count": 57,
+        "decided_accuracy": 0.7895,
+        "calibration": {
+          "ece": 0.0858,
+          "buckets": [
+            {
+              "bucket": "0-20%",
+              "lower": 0.0,
+              "upper": 0.2,
+              "count": 0,
+              "avg_confidence": null,
+              "actual_accuracy": null,
+              "gap": null
+            },
+            {
+              "bucket": "20-40%",
+              "lower": 0.2,
+              "upper": 0.4,
+              "count": 0,
+              "avg_confidence": null,
+              "actual_accuracy": null,
+              "gap": null
+            },
+            {
+              "bucket": "40-60%",
+              "lower": 0.4,
+              "upper": 0.6,
+              "count": 34,
+              "avg_confidence": 0.5418,
+              "actual_accuracy": 0.7059,
+              "gap": 0.1641
+            },
+            {
+              "bucket": "60-80%",
+              "lower": 0.6,
+              "upper": 0.8,
+              "count": 30,
+              "avg_confidence": 0.683,
+              "actual_accuracy": 0.7,
+              "gap": 0.017
+            },
+            {
+              "bucket": "80-100%",
+              "lower": 0.8,
+              "upper": 1.0,
+              "count": 16,
+              "avg_confidence": 0.8265,
+              "actual_accuracy": 0.875,
+              "gap": 0.0485
+            }
+          ]
+        }
+      }
+    },
+    "slices": {
+      "mixed": {
+        "count": 17,
+        "vader_accuracy": 0.3529,
+        "huggingface_accuracy": 0.2353,
+        "ensemble_accuracy": 0.3529
+      },
+      "negation": {
+        "count": 9,
+        "vader_accuracy": 0.2222,
+        "huggingface_accuracy": 0.4444,
+        "ensemble_accuracy": 0.5556
+      },
+      "sarcasm": {
+        "count": 0
+      },
+      "short": {
+        "count": 0
+      },
+      "hinglish": {
+        "count": 11,
+        "vader_accuracy": 0.6364,
+        "huggingface_accuracy": 0.5455,
+        "ensemble_accuracy": 0.5455
+      }
+    }
+  },
+  "golden_set": {
+    "path": "tests/golden_set.csv",
+    "count": 100,
+    "label_source": "human_labels",
+    "models": {
+      "vader": {
+        "count": 100,
+        "accuracy": 0.41,
+        "macro_precision": 0.4646,
+        "macro_recall": 0.4448,
+        "macro_f1": 0.4043,
+        "per_class": {
+          "positive": {
+            "precision": 0.3333,
+            "recall": 0.7083,
+            "f1": 0.4533,
+            "support": 24
+          },
+          "neutral": {
+            "precision": 0.3103,
+            "recall": 0.3,
+            "f1": 0.3051,
+            "support": 30
+          },
+          "negative": {
+            "precision": 0.75,
+            "recall": 0.3261,
+            "f1": 0.4545,
+            "support": 46
+          }
+        },
+        "labels_order": [
+          "positive",
+          "neutral",
+          "negative"
+        ],
+        "confusion_matrix": [
+          [
+            17,
+            7,
+            0
+          ],
+          [
+            16,
+            9,
+            5
+          ],
+          [
+            18,
+            13,
+            15
+          ]
+        ]
+      },
+      "huggingface": {
+        "count": 100,
+        "accuracy": 0.5,
+        "macro_precision": 0.5076,
+        "macro_recall": 0.5111,
+        "macro_f1": 0.4891,
+        "per_class": {
+          "positive": {
+            "precision": 0.381,
+            "recall": 0.6667,
+            "f1": 0.4848,
+            "support": 24
+          },
+          "neutral": {
+            "precision": 0.4231,
+            "recall": 0.3667,
+            "f1": 0.3929,
+            "support": 30
+          },
+          "negative": {
+            "precision": 0.7188,
+            "recall": 0.5,
+            "f1": 0.5897,
+            "support": 46
+          }
+        },
+        "labels_order": [
+          "positive",
+          "neutral",
+          "negative"
+        ],
+        "confusion_matrix": [
+          [
+            16,
+            7,
+            1
+          ],
+          [
+            11,
+            11,
+            8
+          ],
+          [
+            15,
+            8,
+            23
+          ]
+        ]
+      },
+      "ensemble": {
+        "count": 100,
+        "accuracy": 0.5,
+        "macro_precision": 0.5598,
+        "macro_recall": 0.5354,
+        "macro_f1": 0.4992,
+        "per_class": {
+          "positive": {
+            "precision": 0.4054,
+            "recall": 0.625,
+            "f1": 0.4918,
+            "support": 24
+          },
+          "neutral": {
+            "precision": 0.4318,
+            "recall": 0.6333,
+            "f1": 0.5135,
+            "support": 30
+          },
+          "negative": {
+            "precision": 0.8421,
+            "recall": 0.3478,
+            "f1": 0.4923,
+            "support": 46
+          }
+        },
+        "labels_order": [
+          "positive",
+          "neutral",
+          "negative"
+        ],
+        "confusion_matrix": [
+          [
+            15,
+            9,
+            0
+          ],
+          [
+            8,
+            19,
+            3
+          ],
+          [
+            14,
+            16,
+            16
+          ]
+        ],
+        "uncertain_count": 39,
+        "uncertain_pct": 39.0,
+        "decided_count": 61,
+        "decided_accuracy": 0.4918,
+        "calibration": {
+          "ece": 0.2013,
+          "buckets": [
+            {
+              "bucket": "0-20%",
+              "lower": 0.0,
+              "upper": 0.2,
+              "count": 0,
+              "avg_confidence": null,
+              "actual_accuracy": null,
+              "gap": null
+            },
+            {
+              "bucket": "20-40%",
+              "lower": 0.2,
+              "upper": 0.4,
+              "count": 3,
+              "avg_confidence": 0.3738,
+              "actual_accuracy": 0.3333,
+              "gap": 0.0405
+            },
+            {
+              "bucket": "40-60%",
+              "lower": 0.4,
+              "upper": 0.6,
+              "count": 39,
+              "avg_confidence": 0.5259,
+              "actual_accuracy": 0.5641,
+              "gap": 0.0382
+            },
+            {
+              "bucket": "60-80%",
+              "lower": 0.6,
+              "upper": 0.8,
+              "count": 32,
+              "avg_confidence": 0.7192,
+              "actual_accuracy": 0.4375,
+              "gap": 0.2817
+            },
+            {
+              "bucket": "80-100%",
+              "lower": 0.8,
+              "upper": 1.0,
+              "count": 26,
+              "avg_confidence": 0.8656,
+              "actual_accuracy": 0.5,
+              "gap": 0.3656
+            }
+          ]
+        }
+      }
+    },
+    "slices": {
+      "mixed": {
+        "count": 20,
+        "vader_accuracy": 0.15,
+        "huggingface_accuracy": 0.2,
+        "ensemble_accuracy": 0.55
+      },
+      "negation": {
+        "count": 24,
+        "vader_accuracy": 0.5833,
+        "huggingface_accuracy": 0.875,
+        "ensemble_accuracy": 0.7917
+      },
+      "sarcasm": {
+        "count": 20,
+        "vader_accuracy": 0.05,
+        "huggingface_accuracy": 0.15,
+        "ensemble_accuracy": 0.1
+      },
+      "short": {
+        "count": 20,
+        "vader_accuracy": 0.65,
+        "huggingface_accuracy": 0.8,
+        "ensemble_accuracy": 0.8
+      },
+      "hinglish": {
+        "count": 35,
+        "vader_accuracy": 0.4571,
+        "huggingface_accuracy": 0.4857,
+        "ensemble_accuracy": 0.4
+      }
+    }
+  }
+}

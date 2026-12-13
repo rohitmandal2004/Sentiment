@@ -35,7 +35,7 @@ def test_all_endpoints():
         assert res.status_code == 200
         detail = res.json()
         assert detail["summary"]["app_name"] == "Swiggy"
-        assert len(detail["features"]) == 5
+        assert len(detail["features"]) == 9
         assert len(detail["monthly_trend"]) > 0
         assert len(detail["top_positive_reviews"]) <= 5
         assert len(detail["top_negative_reviews"]) <= 5
@@ -49,7 +49,7 @@ def test_all_endpoints():
         assert res.status_code == 200
         cmp2 = res.json()
         assert len(cmp2["apps"]) == 2
-        assert len(cmp2["radar_data"]) == 5
+        assert len(cmp2["radar_data"]) == 9
 
         res3 = client.get("/compare?a=Swiggy&b=Zomato&c=Blinkit")
         assert res3.status_code == 200
@@ -71,7 +71,8 @@ def test_all_endpoints():
         assert res.status_code == 200
         eval_data = res.json()
         assert "vader" in eval_data and "huggingface" in eval_data
-        assert eval_data["evaluated_count"] == 200
+        assert eval_data["evaluated_count"] >= 400
+        assert eval_data["evaluation_source"] == "human_labels"
 
         # 7. POST /analyze (valid mixed review + validation error)
         res = client.post(
@@ -80,12 +81,14 @@ def test_all_endpoints():
         )
         assert res.status_code == 200
         analyzed = res.json()
-        assert analyzed["sentiment"] in {"positive", "neutral", "negative"}
+        assert analyzed["sentiment"] in {"positive", "neutral", "negative", "uncertain"}
+        assert "uncertain" in analyzed
+        assert "model_votes" in analyzed
         assert "vader" in analyzed
         feats = {f["feature"] for f in analyzed["detected_features"]}
-        assert "food quality" in feats
-        assert "delivery" in feats
-        assert "customer support" in feats
+        assert "food_quality" in feats
+        assert "delivery_time" in feats
+        assert "customer_support" in feats
 
         res_empty = client.post("/analyze", json={"review_text": "  "})
         assert res_empty.status_code == 422

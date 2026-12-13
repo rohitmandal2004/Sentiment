@@ -107,7 +107,7 @@ export default function LiveStats() {
       suffix: "",
       decimals: 0,
       note: stats.isSampleData ? "Built-in sample dataset" : "Uploaded CSV dataset",
-      tint: "border-[#FFA97B]/60 bg-white",
+      tint: "border-[#FFA97B]/55 bg-white",
     },
     {
       label: "Apps Compared",
@@ -115,7 +115,7 @@ export default function LiveStats() {
       suffix: "",
       decimals: 0,
       note: "Food & grocery delivery",
-      tint: "border-[#FFA97B]/60 bg-white",
+      tint: "border-[#FFA97B]/55 bg-white",
     },
     {
       label: "Features Tracked",
@@ -123,7 +123,7 @@ export default function LiveStats() {
       suffix: "",
       decimals: 0,
       note: "Delivery, food, app, support, price",
-      tint: "border-[#FFA97B]/60 bg-white",
+      tint: "border-[#FFA97B]/55 bg-white",
     },
     {
       label: "RoBERTa Accuracy",
@@ -134,19 +134,19 @@ export default function LiveStats() {
         stats.evalSource === "human_labels"
           ? "On hand-labeled sample"
           : "On sample (star-rating proxy)",
-      tint: "border-[#9FED72] bg-[#9FED72]/20",
+      tint: "border-[#9FED72] bg-[#F2FDE9]",
     },
   ];
 
   return (
     <RevealSection id="live-stats" className="py-10 md:py-14">
-      <div ref={containerRef} className="mx-auto max-w-[1200px] px-4 md:px-6 space-y-6">
+      <div ref={containerRef} className="mx-auto max-w-[1240px] px-4 md:px-6 space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-2">
-          <div>
-            <span className="text-xs font-bold uppercase tracking-widest text-[#E00000]">
+          <div className="space-y-2">
+            <span className="inline-flex items-center rounded-full border border-[#FFA97B]/65 bg-white/80 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-[#E00000]">
               Live From FastAPI Backend
             </span>
-            <h2 className="text-2xl font-extrabold tracking-tight text-stone-900 md:text-3xl">
+            <h2 className="text-2xl font-extrabold tracking-tight text-stone-900 md:text-3xl lg:text-4xl">
               Current Dataset Snapshot
             </h2>
           </div>
@@ -156,7 +156,7 @@ export default function LiveStats() {
           {cards.map((card) => (
             <div
               key={card.label}
-              className={`rounded-2xl border p-5 shadow-card ${card.tint}`}
+              className={`smooth-card rounded-2xl border p-6 shadow-card hover:-translate-y-0.5 hover:shadow-card-hover ${card.tint}`}
             >
               <div className="text-xs font-bold uppercase tracking-wider text-stone-500">
                 {card.label}

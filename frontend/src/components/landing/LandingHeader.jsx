@@ -29,50 +29,56 @@ export default function LandingHeader() {
   }, []);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#FFA97B]/50 bg-[#FFECCB]/85 backdrop-blur-md">
-      <div className="mx-auto max-w-[1200px] px-4 py-3 md:px-6">
+    <header className="sticky top-0 z-40 transform-gpu border-b border-[#FFA97B]/50 bg-gradient-to-r from-[#FFF7EA] via-[#FFECCB] to-[#FFE3BA] shadow-[0_6px_20px_-10px_rgba(224,0,0,0.14)]">
+      <div className="mx-auto max-w-[1240px] px-4 py-2.5 md:px-6 md:py-3">
         <div className="flex items-center justify-between gap-4">
           {/* Logo */}
           <a
             href="#top"
             onClick={() => setActiveHash("")}
             aria-label="SpiceMeter Home"
-            className="group flex items-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E00000]"
+            className="group flex items-center rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E00000]"
           >
             <img
               src="/appsense-logo.png"
               alt="SpiceMeter Sentiment Analysis logo"
-              className="h-14 md:h-16 w-auto shrink-0 object-contain transition-transform duration-200 group-hover:scale-[1.03]"
+              className="h-12 md:h-14 lg:h-16 w-auto shrink-0 object-contain drop-shadow-[0_2px_8px_rgba(224,0,0,0.12)] transition-transform duration-200 group-hover:scale-[1.03]"
             />
           </a>
 
-          {/* Tablet & Desktop Anchor Links + Get Started */}
-          <nav aria-label="Landing Navigation" className="hidden md:flex items-center gap-2 lg:gap-4">
-            {LANDING_NAV_LINKS.map((link) => {
-              const active = activeHash === link.href;
-              return (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  onClick={() => setActiveHash(link.href)}
-                  className={`rounded-full px-3.5 py-1.5 text-sm font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E00000] ${
-                    active
-                      ? "bg-[#E00000] text-[#FFECCB] shadow-sm"
-                      : "text-stone-700 hover:bg-white/70 hover:text-[#E00000]"
-                  }`}
-                >
-                  {link.label}
-                </a>
-              );
-            })}
+          {/* Tablet & Desktop Anchor Links Pill + Get Started */}
+          <div className="hidden md:flex items-center gap-3 lg:gap-4">
+            <nav
+              aria-label="Landing Navigation"
+              className="flex items-center gap-1 rounded-full border border-[#FFA97B]/45 bg-white p-1.5 shadow-[0_6px_20px_-8px_rgba(224,0,0,0.14)]"
+            >
+              {LANDING_NAV_LINKS.map((link) => {
+                const active = activeHash === link.href;
+                return (
+                  <a
+                    key={link.href}
+                    href={link.href}
+                    onClick={() => setActiveHash(link.href)}
+                    className={`rounded-full px-3.5 py-1.5 text-xs lg:text-[13px] font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E00000] ${
+                      active
+                        ? "bg-gradient-to-r from-[#E00000] to-[#C20000] text-[#FFECCB] shadow-sm"
+                        : "text-stone-700 hover:bg-[#FFECCB]/60 hover:text-[#8A0000]"
+                    }`}
+                  >
+                    {link.label}
+                  </a>
+                );
+              })}
+            </nav>
+
             <Link
               to="/app"
-              className="smooth-btn ml-1 inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#E00000] px-5 py-2.5 text-sm font-semibold text-[#FFECCB] shadow-sm hover:bg-[#B80000]"
+              className="smooth-btn inline-flex min-h-[42px] items-center gap-1.5 rounded-full bg-gradient-to-r from-[#E00000] to-[#C20000] px-5 py-2 text-sm font-semibold text-[#FFECCB] shadow-[0_6px_18px_-4px_rgba(224,0,0,0.45)] hover:-translate-y-0.5 hover:from-[#B80000] hover:to-[#9A0000]"
             >
               {HERO_CONTENT.primaryCta}
               <ArrowRight className="h-4 w-4" />
             </Link>
-          </nav>
+          </div>
 
           {/* Mobile Hamburger Button (min 44x44px, NO bottom bar on landing page) */}
           <button

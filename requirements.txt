@@ -12,11 +12,14 @@ numpy>=1.26.0
 nltk>=3.9.0
 vaderSentiment>=3.3.2
 langdetect>=1.0.9
+spacy>=3.8.0
 
 # Transformer (Hugging Face) model & evaluation metrics
 transformers>=4.45.0
+sentence-transformers>=3.0.0
 torch>=2.5.0
 scikit-learn>=1.5.0
+pyyaml>=6.0.0
 
 # Notebook visualization, PDF export & testing
 matplotlib>=3.9.0

@@ -7,6 +7,7 @@ import {
   Info,
   MinusCircle,
   RefreshCw,
+  Sparkles,
   XCircle,
 } from "lucide-react";
 
@@ -28,7 +29,7 @@ export class ErrorBoundary extends React.Component {
     if (this.state.hasError) {
       return (
         <div className="min-h-screen flex items-center justify-center bg-[#FFECCB] p-6">
-          <div className="max-w-lg w-full rounded-2xl border border-[#E00000]/25 bg-white p-6 shadow-card space-y-3">
+      <div className="max-w-lg w-full rounded-2xl border border-[#E00000]/25 bg-white p-6 shadow-card space-y-3">
             <h1 className="text-lg font-bold text-[#B80000]">Something went wrong rendering SpiceMeter</h1>
             <p className="text-xs font-mono text-[#8A0000] bg-[#FFECCB]/60 p-3 rounded-xl">
               {this.state.errorMessage}
@@ -48,12 +49,12 @@ export class ErrorBoundary extends React.Component {
 }
 
 const APP_LOGO_PATHS = {
-  swiggy: "/logos/swiggy.png",
-  zomato: "/logos/zomato.png",
-  blinkit: "/logos/blinkit.png",
-  zepto: "/logos/zepto.png",
-  bigbasket: "/logos/bigbasket.png",
-  "big basket": "/logos/bigbasket.png",
+  swiggy: "/logos/swiggy.png?v=2",
+  zomato: "/logos/zomato.png?v=2",
+  blinkit: "/logos/blinkit.png?v=2",
+  zepto: "/logos/zepto.png?v=2",
+  bigbasket: "/logos/bigbasket.png?v=2",
+  "big basket": "/logos/bigbasket.png?v=2",
 };
 
 const APP_BRAND_STYLES = {
@@ -72,21 +73,24 @@ export function AppMonogram({ name, size = "md" }) {
   );
   const logoSrc = matchedKey ? APP_LOGO_PATHS[matchedKey] : null;
 
+  React.useEffect(() => {
+    setImgFailed(false);
+  }, [logoSrc]);
+
   const sizeClasses = {
-    xs: "h-5 w-5 rounded-md text-[10px]",
-    sm: "h-8 w-8 rounded-lg text-xs",
-    md: "h-10 w-10 rounded-xl text-base",
-    lg: "h-12 w-12 rounded-2xl text-lg",
-  }[size] || "h-10 w-10 rounded-xl text-base";
+    xs: "h-6 w-6 rounded-lg text-[11px]",
+    sm: "h-9 w-9 rounded-xl text-xs",
+    md: "h-11 w-11 rounded-xl text-base",
+    lg: "h-14 w-14 rounded-2xl text-lg",
+  }[size] || "h-11 w-11 rounded-xl text-base";
 
   if (logoSrc && !imgFailed) {
     return (
       <img
         src={logoSrc}
         alt={`${name} logo`}
-        loading="lazy"
         onError={() => setImgFailed(true)}
-        className={`shrink-0 object-cover border border-stone-200/80 bg-white shadow-sm ${sizeClasses}`}
+        className={`shrink-0 object-cover bg-white ring-1 ring-black/10 shadow-[0_4px_12px_-2px_rgba(28,25,23,0.18),0_1px_2px_rgba(0,0,0,0.08)] ${sizeClasses}`}
       />
     );
   }
@@ -95,7 +99,7 @@ export function AppMonogram({ name, size = "md" }) {
   const initial = (name || "?").charAt(0).toUpperCase();
   return (
     <span
-      className={`inline-flex shrink-0 items-center justify-center border font-extrabold ${palette} ${sizeClasses}`}
+      className={`inline-flex shrink-0 items-center justify-center border font-extrabold shadow-sm ${palette} ${sizeClasses}`}
     >
       {initial}
     </span>
@@ -106,39 +110,85 @@ export function AppMonogram({ name, size = "md" }) {
  * Stacked horizontal sentiment bar showing % positive / neutral / negative
  * using consistent green = positive, gray = neutral, red = negative + icons.
  */
-export function SentimentBar({ positive, neutral, negative }) {
+export function SentimentBar({ positive, neutral, negative, onSegmentClick }) {
+  const segments = [
+    {
+      key: "positive",
+      label: `Pos ${positive}%`,
+      pct: positive,
+      barCls: "bg-[#9FED72]",
+      pillCls: "text-emerald-900 hover:bg-[#9FED72]/35",
+      Icon: CheckCircle2,
+      iconCls: "text-[#3ca80e]",
+    },
+    {
+      key: "neutral",
+      label: `Neu ${neutral}%`,
+      pct: neutral,
+      barCls: "bg-[#FFA97B]",
+      pillCls: "text-amber-900 hover:bg-[#FFA97B]/35",
+      Icon: MinusCircle,
+      iconCls: "text-[#d97706]",
+    },
+    {
+      key: "negative",
+      label: `Neg ${negative}%`,
+      pct: negative,
+      barCls: "bg-[#E00000]",
+      pillCls: "text-[#B80000] hover:bg-[#E00000]/10",
+      Icon: XCircle,
+      iconCls: "text-[#E00000]",
+    },
+  ];
+
   return (
     <div className="space-y-2">
       <div className="flex h-3 w-full overflow-hidden rounded-full bg-[#FFECCB] ring-1 ring-[#FFA97B]/35">
-        <div
-          className="bg-[#9FED72] transition-[width,filter] duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] hover:brightness-95"
-          style={{ width: `${positive}%` }}
-          title={`Positive: ${positive}%`}
-        />
-        <div
-          className="bg-[#FFA97B] transition-[width,filter] duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] hover:brightness-95"
-          style={{ width: `${neutral}%` }}
-          title={`Neutral: ${neutral}%`}
-        />
-        <div
-          className="bg-[#E00000] transition-[width,filter] duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] hover:brightness-95"
-          style={{ width: `${negative}%` }}
-          title={`Negative: ${negative}%`}
-        />
+        {segments.map((seg) =>
+          onSegmentClick ? (
+            <button
+              key={seg.key}
+              type="button"
+              onClick={() => onSegmentClick(seg.key)}
+              aria-label={`Inspect ${seg.key} reviews (${seg.pct}%)`}
+              title={`Click to inspect ${seg.key} reviews (${seg.pct}%)`}
+              className={`${seg.barCls} h-full cursor-pointer transition-[width,filter] duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] hover:brightness-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900`}
+              style={{ width: `${seg.pct}%` }}
+            />
+          ) : (
+            <div
+              key={seg.key}
+              className={`${seg.barCls} transition-[width,filter] duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] hover:brightness-95`}
+              style={{ width: `${seg.pct}%` }}
+              title={`${seg.key}: ${seg.pct}%`}
+            />
+          )
+        )}
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs tabular-nums text-stone-700">
-        <span className="inline-flex items-center gap-1 font-semibold text-emerald-900">
-          <CheckCircle2 className="h-3.5 w-3.5 text-[#3ca80e]" />
-          Pos {positive}%
-        </span>
-        <span className="inline-flex items-center gap-1 font-semibold text-amber-900">
-          <MinusCircle className="h-3.5 w-3.5 text-[#d97706]" />
-          Neu {neutral}%
-        </span>
-        <span className="inline-flex items-center gap-1 font-semibold text-[#B80000]">
-          <XCircle className="h-3.5 w-3.5 text-[#E00000]" />
-          Neg {negative}%
-        </span>
+      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[11px] sm:text-xs tabular-nums text-stone-700">
+        {segments.map((seg) => {
+          const Icon = seg.Icon;
+          return onSegmentClick ? (
+            <button
+              key={seg.key}
+              type="button"
+              onClick={() => onSegmentClick(seg.key)}
+              className={`inline-flex items-center gap-1 whitespace-nowrap rounded-md px-1 py-0.5 font-semibold transition-colors ${seg.pillCls}`}
+              title={`Inspect ${seg.key} reviews`}
+            >
+              <Icon className={`h-3.5 w-3.5 shrink-0 ${seg.iconCls}`} />
+              <span>{seg.label}</span>
+            </button>
+          ) : (
+            <span
+              key={seg.key}
+              className={`inline-flex items-center gap-1 whitespace-nowrap font-semibold ${seg.pillCls.split(" ")[0]}`}
+            >
+              <Icon className={`h-3.5 w-3.5 shrink-0 ${seg.iconCls}`} />
+              <span>{seg.label}</span>
+            </span>
+          );
+        })}
       </div>
     </div>
   );
@@ -177,11 +227,11 @@ export function ReviewCountPill({ count }) {
 export function SampleDataBanner({ isSample }) {
   if (!isSample) return null;
   return (
-    <div className="border-b border-[#FFA97B]/50 bg-[#FFA97B]/25 px-4 py-1.5 text-xs text-stone-800">
+    <div className="border-b border-[#FFA97B]/40 bg-[#FFF5E3] px-4 py-1.5 text-xs text-stone-700">
       <div className="mx-auto flex max-w-7xl items-center justify-center gap-2 text-center">
         <Database className="h-3.5 w-3.5 text-[#E00000] shrink-0" />
         <span>
-          <strong className="rounded bg-[#E00000] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#FFECCB]">
+          <strong className="rounded-md bg-[#E00000] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#FFECCB] shadow-sm">
             SAMPLE DATA
           </strong>{" "}
           Showing 750 built-in sample reviews (5 apps). Upload a CSV anytime.
@@ -192,12 +242,37 @@ export function SampleDataBanner({ isSample }) {
 }
 
 /**
+ * Plain-English 1-2 sentence summary card driven strictly by live API numbers.
+ */
+export function PlainSummaryCard({ text, label = "Quick Takeaway" }) {
+  if (!text) return null;
+  return (
+    <section
+      aria-label={label}
+      className="flex items-start gap-3.5 rounded-2xl border border-[#79d147]/65 bg-gradient-to-r from-[#F2FDE9] via-white to-[#FFF7EA] px-4 py-3.5 md:px-5 shadow-card"
+    >
+      <div className="mt-0.5 rounded-xl bg-[#9FED72]/60 p-2 text-[#153B24] border border-[#79d147]/50 shrink-0">
+        <Sparkles className="h-4 w-4" />
+      </div>
+      <div className="min-w-0">
+        <span className="text-[11px] font-bold uppercase tracking-wider text-[#226B06]">
+          {label}
+        </span>
+        <p className="mt-0.5 text-sm md:text-base font-medium leading-relaxed text-stone-900">
+          {text}
+        </p>
+      </div>
+    </section>
+  );
+}
+
+/**
  * Visible disclaimer reminding users that star ratings are approximate.
  */
 export function StarRatingNote() {
   return (
-    <div className="flex items-center gap-2 rounded-xl border border-[#FFA97B]/65 bg-white/85 px-3.5 py-2 text-xs text-stone-700">
-      <Info className="h-3.5 w-3.5 shrink-0 text-[#E00000]" />
+    <div className="flex items-center gap-2 rounded-xl border border-stone-200/90 bg-white px-3.5 py-2 text-xs text-stone-700 shadow-sm">
+      <Info className="h-3.5 w-3.5 shrink-0 text-[#E5732D]" />
       <span>
         <strong>Note:</strong> Star ratings (1–5) are approximate labels — text sentiment can differ.
       </span>
@@ -269,7 +344,7 @@ export function ErrorBanner({ error, onRetry }) {
 
 export function EmptyState({ title = "No data available", subtitle = "" }) {
   return (
-    <div className="rounded-2xl border border-dashed border-stone-300 bg-white/80 px-6 py-12 text-center">
+    <div className="rounded-2xl border border-dashed border-[#FFA97B]/60 bg-white px-6 py-12 text-center shadow-sm">
       <p className="text-sm font-semibold text-stone-800">{title}</p>
       {subtitle && <p className="mt-1 text-xs text-stone-500">{subtitle}</p>}
     </div>
@@ -309,7 +384,7 @@ export function ChartTooltip({ active, payload, label, valueFormatter }) {
   if (!active || !payload || payload.length === 0) return null;
 
   return (
-    <div className="rounded-xl border border-[#FFA97B]/80 bg-white/95 px-3.5 py-2.5 text-xs shadow-card-hover backdrop-blur-md">
+    <div className="rounded-xl border border-[#FFA97B]/80 bg-white px-3.5 py-2.5 text-xs shadow-card-hover">
       {label !== undefined && label !== null && (
         <div className="mb-1.5 border-b border-stone-100 pb-1 font-bold text-stone-900">
           {label}
@@ -360,7 +435,7 @@ export function BackToTopButton({ withBottomNav = false }) {
       type="button"
       onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
       aria-label="Scroll back to top"
-      className={`smooth-btn fixed right-4 md:right-6 z-30 inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#FFA97B] bg-white/90 text-[#E00000] shadow-card-hover backdrop-blur-md hover:bg-[#E00000] hover:text-[#FFECCB] ${
+      className={`smooth-btn fixed right-4 md:right-6 z-30 inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#FFA97B] bg-white text-[#E00000] shadow-card-hover hover:bg-[#E00000] hover:text-[#FFECCB] ${
         withBottomNav ? "bottom-24 md:bottom-6" : "bottom-6"
       } ${
         visible

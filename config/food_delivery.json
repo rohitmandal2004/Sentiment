@@ -1,0 +1,203 @@
+{
+  "domain": "food_delivery",
+  "display_name": "Indian Food Delivery Apps",
+  "app_types": {
+    "restaurant_delivery": {
+      "label": "Restaurant Delivery",
+      "apps": ["Zomato", "Swiggy", "EatSure", "Magicpin"]
+    },
+    "quick_commerce": {
+      "label": "Quick Commerce & Groceries",
+      "apps": ["Blinkit", "Zepto", "BigBasket", "Swiggy Instamart", "Instamart", "Dunzo"]
+    }
+  },
+  "contrast_words": [
+    "but",
+    "however",
+    "although",
+    "though",
+    "yet",
+    "even though",
+    "lekin",
+    "par",
+    "magar",
+    "phir bhi"
+  ],
+  "hinglish_normalizations": {
+    "bohot": "bahut",
+    "bahot": "bahut",
+    "bht": "bahut",
+    "accha": "acha",
+    "achha": "acha",
+    "achaa": "acha",
+    "bekaar": "bekar",
+    "nhi": "nahi",
+    "nahee": "nahi",
+    "khaana": "khana",
+    "mehenga": "mehnga",
+    "mahenga": "mehnga",
+    "swaadu": "swaad",
+    "swad": "swaad",
+    "thandaa": "thanda",
+    "jldi": "jaldi",
+    "galatt": "galat",
+    "paisaa": "paisa",
+    "wapis": "wapas",
+    "waapas": "wapas",
+    "delvry": "delivery"
+  },
+  "negation_words": [
+    "not",
+    "never",
+    "no",
+    "neither",
+    "without",
+    "hardly",
+    "nahi",
+    "na",
+    "mat"
+  ],
+  "positive_cues": [
+    "fast", "on time", "time pe", "jaldi", "fresh", "hot", "garam", "tasty",
+    "swaad", "amazing", "great", "good", "acha", "mast", "lajawab", "polite",
+    "helpful", "quick", "smooth", "clean", "sealed", "cheap", "sasta",
+    "affordable", "resolved", "refunded", "discount", "offer", "awesome"
+  ],
+  "negative_cues": [
+    "late", "delay", "delayed", "bahut late", "der se", "slow", "kept me waiting",
+    "cold", "thanda", "stale", "kharab", "baasi", "spilled", "leaked", "damaged",
+    "gir gaya", "wrong item", "missing item", "incomplete", "galat order",
+    "item nahi aaya", "rude", "cancelled", "crash", "crashed", "bug", "glitch",
+    "payment failed", "hang", "never got my refund", "paisa wapas", "expensive",
+    "costly", "mehnga", "hidden charges", "surge", "not working", "bekar",
+    "ghatiya", "bakwas", "worst", "terrible", "bad", "poor"
+  ],
+  "aspects": {
+    "delivery_time": {
+      "label": "Delivery Time",
+      "default_party": "delivery_partner",
+      "keywords": [
+        "delivery", "late", "delay", "delayed", "fast", "eta", "jaldi", "arrived", "wait", "waiting"
+      ],
+      "phrases": [
+        "on time", "bahut late", "der se", "time pe", "kept me waiting",
+        "arrived late", "took forever", "delivery time", "delivery speed", "delivery slot"
+      ]
+    },
+    "food_quality": {
+      "label": "Food Quality",
+      "default_party": "restaurant",
+      "keywords": [
+        "food", "taste", "tasty", "cold", "stale", "fresh", "portion", "hygiene",
+        "kharab", "thanda", "swaad", "garam", "quality", "khana", "biryani", "pizza", "meal"
+      ],
+      "phrases": [
+        "food quality", "fresh food", "cold food", "stale food", "portion size",
+        "tasted amazing", "bad taste", "kharab khana", "thanda khana"
+      ]
+    },
+    "packaging": {
+      "label": "Packaging",
+      "default_party": "restaurant",
+      "keywords": [
+        "packaging", "spilled", "leaked", "damaged", "sealed", "packing", "seal", "container", "box"
+      ],
+      "phrases": [
+        "gir gaya", "leaked inside", "packaging leaked", "seal broken", "tamper proof", "food spilled"
+      ]
+    },
+    "order_accuracy": {
+      "label": "Order Accuracy",
+      "default_party": "restaurant",
+      "keywords": [
+        "incomplete", "missing", "wrong", "galat", "forgot", "replaced"
+      ],
+      "phrases": [
+        "wrong item", "missing item", "galat order", "item nahi aaya",
+        "wrong order", "missing food", "half order", "items missing"
+      ]
+    },
+    "delivery_partner": {
+      "label": "Delivery Partner",
+      "default_party": "delivery_partner",
+      "keywords": [
+        "rider", "partner", "rude", "called", "cancelled", "behaviour", "behavior", "polite", "valet"
+      ],
+      "phrases": [
+        "delivery boy", "delivery partner", "delivery rider", "delivery guy",
+        "rude behaviour", "did not call", "rider cancelled"
+      ]
+    },
+    "app_experience": {
+      "label": "App Experience",
+      "default_party": "platform",
+      "keywords": [
+        "app", "crash", "crashed", "bug", "glitch", "login", "tracking", "slow",
+        "update", "hang", "hanging", "interface", "ui", "checkout", "freeze"
+      ],
+      "phrases": [
+        "payment failed", "app crashed", "live tracking", "app slow", "app hang", "login issue"
+      ]
+    },
+    "customer_support": {
+      "label": "Customer Support",
+      "default_party": "platform",
+      "keywords": [
+        "support", "refund", "chat", "response", "resolve", "resolved",
+        "complaint", "agent", "ticket", "help"
+      ],
+      "phrases": [
+        "paisa wapas", "never got my refund", "customer support", "customer care",
+        "support chat", "no response", "refund denied", "closed chat"
+      ]
+    },
+    "pricing_fees": {
+      "label": "Pricing & Fees",
+      "default_party": "platform",
+      "keywords": [
+        "price", "pricing", "surge", "expensive", "costly", "mehnga", "cheap", "sasta", "charges", "fees", "bill"
+      ],
+      "phrases": [
+        "delivery fee", "platform fee", "hidden charges", "handling fee",
+        "extra charges", "packing charges", "surge fee", "convenience fee"
+      ]
+    },
+    "offers": {
+      "label": "Offers & Membership",
+      "default_party": "platform",
+      "keywords": [
+        "coupon", "discount", "offer", "offers", "membership", "gold", "one", "promo", "cashback"
+      ],
+      "phrases": [
+        "promo code", "not working", "zomato gold", "swiggy one", "coupon not working",
+        "offer not applied", "discount code"
+      ]
+    }
+  },
+  "party_override_rules": {
+    "platform": [
+      "app charged", "charged me twice", "platform fee", "surge", "refund", "customer support",
+      "support", "coupon", "promo code", "discount", "membership", "gold", "swiggy one",
+      "payment failed", "double charge", "app crashed", "tracking", "hidden charges"
+    ],
+    "restaurant": [
+      "restaurant forgot", "restaurant sent", "restaurant packed", "kitchen",
+      "stale", "uncooked", "spoiled", "cold food", "thanda khana", "taste", "swaad",
+      "portion", "hygiene", "wrong item", "missing item", "galat order", "item nahi aaya",
+      "packaging", "spilled", "leaked", "gir gaya", "sealed"
+    ],
+    "delivery_partner": [
+      "rider", "delivery boy", "delivery partner", "delivery guy", "valet",
+      "rude", "behaviour", "behavior", "called", "cancelled", "kept me waiting",
+      "der se", "bahut late", "late", "on time", "time pe", "jaldi"
+    ]
+  },
+  "stop_words": [
+    "order", "orders", "ordered", "ordering", "item", "items", "thing", "things",
+    "day", "days", "week", "month", "year", "minute", "minutes", "hour", "hours",
+    "swiggy", "zomato", "blinkit", "zepto", "bigbasket", "instamart", "eatsure",
+    "today", "yesterday", "tonight", "night", "morning", "lunch", "dinner", "break",
+    "experience", "service", "lot", "bit", "people", "customer", "customers", "way"
+  ]
+}
+

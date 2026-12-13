@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation } from "react-router-dom";
 import { Download, FileText, MoreHorizontal } from "lucide-react";
 import { MORE_NAV_PAGES, NAV_PAGES, PRIMARY_NAV_PAGES } from "../config/navigation";
 import { api } from "../api/client";
+import { prefetchRoute } from "../utils/prefetch";
 
 /**
  * Gliding glassmorphism pill row for a set of navigation items.
@@ -11,6 +12,7 @@ import { api } from "../api/client";
 function GlidingNavGroup({
   items,
   extraButton = null,
+  onPrefetch = null,
   className = "",
 }) {
   const location = useLocation();
@@ -55,17 +57,18 @@ function GlidingNavGroup({
   };
 
   return (
-    <div ref={containerRef} className={`relative flex items-center gap-1 ${className}`}>
+    <div ref={containerRef} className={`relative flex items-center gap-0.5 ${className}`}>
       {/* Gliding active pill backdrop */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute top-0 bottom-0 left-0 rounded-full bg-[#E00000] shadow-sm"
+        className="pointer-events-none absolute top-0 bottom-0 left-0 rounded-full bg-gradient-to-r from-[#E00000] to-[#C20000] shadow-[0_4px_14px_-2px_rgba(224,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.25)]"
         style={{
           width: `${pill.w}px`,
           transform: `translate3d(${pill.x}px, 0, 0)`,
           opacity: pill.ready ? 1 : 0,
+          willChange: "transform, width",
           transition:
-            "transform 260ms cubic-bezier(0.23, 1, 0.32, 1), width 260ms cubic-bezier(0.23, 1, 0.32, 1), opacity 160ms ease",
+            "transform 300ms cubic-bezier(0.22, 1, 0.36, 1), width 300ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease",
         }}
       />
 
@@ -75,16 +78,18 @@ function GlidingNavGroup({
         return (
           <NavLink
             key={item.id}
-            to={item.path}
+            to={{ pathname: item.path, search: location.search }}
             end={item.path === "/app"}
             data-active={active ? "true" : "false"}
-            className={`relative z-10 inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors duration-200 active:scale-[0.97] ${
+            onMouseEnter={() => onPrefetch?.(item.path)}
+            onFocus={() => onPrefetch?.(item.path)}
+            className={`relative z-10 inline-flex min-h-[38px] xl:min-h-[40px] items-center gap-1.5 rounded-full px-2.5 2xl:px-3.5 py-2 text-xs 2xl:text-[13px] font-semibold transition-colors duration-200 ${
               active
                 ? "text-[#FFECCB]"
-                : "text-stone-700 hover:text-[#8A0000]"
+                : "text-stone-700 hover:bg-[#FFECCB]/55 hover:text-[#8A0000]"
             }`}
           >
-            <Icon className="h-3.5 w-3.5 shrink-0" />
+            <Icon className="h-3.5 w-3.5 2xl:h-4 2xl:w-4 shrink-0" />
             <span className="whitespace-nowrap">{item.name}</span>
           </NavLink>
         );
@@ -96,10 +101,10 @@ function GlidingNavGroup({
           onClick={extraButton.onClick}
           aria-expanded={extraButton.expanded}
           data-active={extraButton.active ? "true" : "false"}
-          className={`relative z-10 inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors duration-200 active:scale-[0.97] ${
+          className={`relative z-10 inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold transition-colors duration-200 ${
             extraButton.active
               ? "text-[#FFECCB]"
-              : "text-stone-700 hover:text-[#8A0000]"
+              : "text-stone-700 hover:bg-[#FFECCB]/55 hover:text-[#8A0000]"
           }`}
         >
           <MoreHorizontal className="h-3.5 w-3.5 shrink-0" />
@@ -111,17 +116,17 @@ function GlidingNavGroup({
 }
 
 /**
- * Top Header & Tablet/Desktop Hero Floating Glassmorphism Navigation Bar:
- *  - Mobile (<768px): Clean top header with only AppSense logo + name.
- *  - Tablet (768px-1023px): Logo + utility buttons on top, plus centered floating
- *    glassmorphism pill nav (4 primary links + More) in the top hero area.
- *  - Laptop/Desktop (>=1024px): Logo + utility buttons on top, plus centered
- *    floating glassmorphism pill nav showing all 8 pages in one row.
+ * Top Hero Header with Logo, Inline Glassmorphism Pill Navigation, and Utilities:
+ *  - Mobile (<768px): Sticky top header with SpiceMeter logo (nav in BottomNav, utilities in MoreSheet).
+ *  - Tablet (768px-1023px): Sticky hero header with logo + glassmorphism pill nav (4 primary links + More) + utilities.
+ *  - Laptop (1024px-1279px): Logo + full 8-page glassmorphism pill nav beside it + utilities.
+ *  - Desktop (>=1280px): Sticky single-row hero bar with larger logo, full 8-page pill nav, and utilities.
  */
 export default function TopNav({
   excludeLowQuality,
   onToggleLowQuality,
   lowQualityCount,
+  allApps = [],
   moreOpen,
   onToggleMore,
 }) {
@@ -132,85 +137,95 @@ export default function TopNav({
       : location.pathname === p.path
   );
 
+  const handlePrefetch = (path) =>
+    prefetchRoute(path, { excludeLowQuality, allApps });
+
   return (
-    <>
-      {/* Top Brand + Utilities Header (sticky only on mobile; scrolls cleanly on tablet/desktop to keep viewport roomy) */}
-      <header className="sticky top-0 z-30 border-b border-[#FFA97B]/50 bg-[#FFECCB]/85 backdrop-blur-md md:static">
-        <div className="mx-auto max-w-[1280px] px-4 py-2.5 md:px-6 md:py-3">
-          <div className="flex items-center justify-between gap-4">
+    <header className="sticky top-0 z-30 transform-gpu lg:static xl:sticky xl:top-0 border-b border-[#FFA97B]/50 bg-gradient-to-r from-[#FFF7EA] via-[#FFECCB] to-[#FFE3BA] shadow-[0_6px_20px_-10px_rgba(224,0,0,0.14)]">
+      <div className="mx-auto max-w-[1400px] px-4 py-2.5 md:px-6 md:py-3 xl:py-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-3 xl:flex-nowrap xl:gap-4">
+          {/* Left Hero Group: Brand Logo + Inline Glassmorphism Pill Navigation */}
+          <div className="flex items-center gap-3 md:gap-4 min-w-0">
             <Link
               to="/"
               aria-label="SpiceMeter Home"
-              className="group flex items-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E00000]"
+              className="group flex shrink-0 items-center rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E00000]"
             >
               <img
                 src="/appsense-logo.png"
                 alt="SpiceMeter Sentiment Analysis logo"
-                className="smooth-btn h-12 md:h-16 w-auto shrink-0 object-contain transition-transform duration-200 group-hover:scale-[1.03] group-active:scale-95"
+                className="smooth-btn h-12 md:h-14 xl:h-[60px] 2xl:h-16 w-auto shrink-0 object-contain drop-shadow-[0_2px_8px_rgba(224,0,0,0.12)] transition-transform duration-200 group-hover:scale-[1.04] group-active:scale-95"
               />
             </Link>
 
-            {/* Tablet & Laptop utilities (hidden on mobile; mobile uses MoreSheet) */}
-            <div className="hidden items-center gap-3 md:flex">
-              <label className="smooth-btn inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#FFA97B]/60 bg-white/85 px-3 py-1.5 text-xs text-stone-800 select-none hover:bg-white">
-                <input
-                  type="checkbox"
-                  checked={excludeLowQuality}
-                  onChange={(e) => onToggleLowQuality(e.target.checked)}
-                  className="h-3.5 w-3.5 rounded border-stone-300 text-[#E00000] focus:ring-[#E00000]"
-                />
-                <span>
-                  Hide low-quality{" "}
-                  <span className="tabular-nums font-semibold text-stone-500">
-                    ({lowQualityCount})
-                  </span>
-                </span>
-              </label>
+            <span
+              aria-hidden="true"
+              className="hidden md:block h-8 w-px shrink-0 bg-gradient-to-b from-transparent via-[#FFA97B]/80 to-transparent"
+            />
 
-              <div className="flex items-center gap-1.5">
-                <a
-                  href={api.getExportCsvUrl(excludeLowQuality)}
-                  download="spicemeter_analysis.csv"
-                  className="smooth-btn inline-flex items-center gap-1.5 rounded-xl border border-[#FFA97B] bg-[#FFECCB] px-3 py-1.5 text-xs font-semibold text-stone-900 hover:bg-[#FFA97B]/50"
-                >
-                  <Download className="h-3.5 w-3.5" />
-                  CSV
-                </a>
-                <a
-                  href={api.getExportPdfUrl(excludeLowQuality)}
-                  download="spicemeter_report.pdf"
-                  className="smooth-btn inline-flex items-center gap-1.5 rounded-xl bg-[#E00000] px-3 py-1.5 text-xs font-semibold text-[#FFECCB] hover:bg-[#B80000]"
-                >
-                  <FileText className="h-3.5 w-3.5" />
-                  PDF
-                </a>
+            {/* Tablet & Desktop Glassmorphism Navigation Pill beside logo */}
+            <nav aria-label="Primary Navigation" className="hidden md:flex items-center">
+              <div className="rounded-full border border-[#FFA97B]/50 bg-white p-1.5 shadow-[0_6px_20px_-8px_rgba(224,0,0,0.16),0_2px_6px_rgba(28,25,23,0.05)]">
+                {/* Tablet (768px-1023px): 4 primary links + More popup trigger */}
+                <GlidingNavGroup
+                  items={PRIMARY_NAV_PAGES}
+                  className="lg:hidden"
+                  onPrefetch={handlePrefetch}
+                  extraButton={{
+                    onClick: onToggleMore,
+                    expanded: moreOpen,
+                    active: moreOpen || isMoreRouteActive,
+                  }}
+                />
+
+                {/* Laptop / Desktop (>=1024px): All 8 pages visible */}
+                <GlidingNavGroup
+                  items={NAV_PAGES}
+                  className="hidden lg:flex"
+                  onPrefetch={handlePrefetch}
+                />
               </div>
+            </nav>
+          </div>
+
+          {/* Tablet & Desktop utilities (hidden on mobile; mobile uses MoreSheet) */}
+          <div className="hidden items-center gap-2 md:flex ml-auto shrink-0">
+            <label className="smooth-btn inline-flex min-h-[38px] xl:min-h-[40px] cursor-pointer items-center gap-2 rounded-full border border-[#FFA97B]/65 bg-white/90 px-3 py-1.5 text-[11px] xl:text-xs font-medium text-stone-800 shadow-sm select-none hover:border-[#E00000]/35 hover:bg-white">
+              <input
+                type="checkbox"
+                checked={excludeLowQuality}
+                onChange={(e) => onToggleLowQuality(e.target.checked)}
+                className="h-3.5 w-3.5 rounded border-stone-300 accent-[#E00000] text-[#E00000] focus:ring-[#E00000]"
+              />
+              <span className="whitespace-nowrap">
+                Hide low-quality{" "}
+                <span className="ml-0.5 inline-flex items-center rounded-full bg-[#FFECCB] px-1.5 py-0.5 tabular-nums text-[10px] xl:text-[11px] font-bold text-[#8A0000]">
+                  {lowQualityCount}
+                </span>
+              </span>
+            </label>
+
+            <div className="flex items-center gap-1.5">
+              <a
+                href={api.getExportCsvUrl(excludeLowQuality)}
+                download="spicemeter_analysis.csv"
+                className="smooth-btn inline-flex min-h-[38px] xl:min-h-[40px] items-center gap-1.5 rounded-full border border-[#79d147]/80 bg-[#F2FDE9] px-3 py-1.5 text-[11px] xl:text-xs font-semibold text-[#153B24] shadow-sm hover:-translate-y-0.5 hover:bg-[#9FED72]/50"
+              >
+                <Download className="h-3.5 w-3.5 text-[#226B06]" />
+                CSV
+              </a>
+              <a
+                href={api.getExportPdfUrl(excludeLowQuality)}
+                download="spicemeter_report.pdf"
+                className="smooth-btn inline-flex min-h-[38px] xl:min-h-[40px] items-center gap-1.5 rounded-full bg-gradient-to-r from-[#E00000] to-[#C20000] px-3.5 py-1.5 text-[11px] xl:text-xs font-semibold text-[#FFECCB] shadow-[0_4px_12px_-2px_rgba(224,0,0,0.4)] hover:-translate-y-0.5 hover:from-[#B80000] hover:to-[#9A0000]"
+              >
+                <FileText className="h-3.5 w-3.5" />
+                PDF
+              </a>
             </div>
           </div>
         </div>
-      </header>
-
-      {/* Tablet & Desktop Floating Glassmorphism Navigation Pill (sticks cleanly near top edge on scroll) */}
-      <nav
-        aria-label="Primary Navigation"
-        className="hidden md:flex md:sticky md:top-3 md:z-30 justify-center px-4 pt-3 pb-1 pointer-events-none"
-      >
-        <div className="pointer-events-auto rounded-full border border-[#FFA97B]/60 bg-white/80 px-2 py-1.5 backdrop-blur-xl shadow-[0_10px_30px_-8px_rgba(224,0,0,0.20),0_4px_12px_rgba(28,25,23,0.06),inset_0_1px_0_rgba(255,255,255,0.95)]">
-          {/* Tablet (768px-1023px): 4 primary links + More popup trigger */}
-          <GlidingNavGroup
-            items={PRIMARY_NAV_PAGES}
-            className="lg:hidden"
-            extraButton={{
-              onClick: onToggleMore,
-              expanded: moreOpen,
-              active: moreOpen || isMoreRouteActive,
-            }}
-          />
-
-          {/* Laptop / Desktop (>=1024px): All 8 pages visible */}
-          <GlidingNavGroup items={NAV_PAGES} className="hidden lg:flex" />
-        </div>
-      </nav>
-    </>
+      </div>
+    </header>
   );
 }

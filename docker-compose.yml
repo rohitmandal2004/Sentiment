@@ -1,0 +1,19 @@
+services:
+  spicemeter:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: spicemeter-app
+    ports:
+      - "${PORT:-8000}:${PORT:-8000}"
+    volumes:
+      - ./data:/app/data
+      - ./config:/app/config
+      - ./eval:/app/eval
+    environment:
+      PORT: ${PORT:-8000}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      CORS_ORIGINS: ${CORS_ORIGINS:-*}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+    restart: unless-stopped

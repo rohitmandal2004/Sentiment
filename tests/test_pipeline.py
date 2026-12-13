@@ -42,8 +42,8 @@ def test_mixed_clause_aspect_detection():
     text = "food was great but delivery was late"
     clauses = split_into_clauses(text)
     assert len(clauses) == 2
-    assert "food quality" in detect_aspects_in_clause(clauses[0])
-    assert "delivery" in detect_aspects_in_clause(clauses[1])
+    assert "food_quality" in detect_aspects_in_clause(clauses[0])
+    assert "delivery_time" in detect_aspects_in_clause(clauses[1])
 
 
 def test_vader_thresholds():
@@ -78,14 +78,15 @@ def test_full_pipeline_and_cache():
     assert "Ranks #1" in ranking[0]["reason"]
 
     eval_result = evaluate_models()
-    assert eval_result["total_sample_rows"] == 200
+    assert eval_result["total_sample_rows"] >= 400
+    assert eval_result["evaluation_source"] == "human_labels"
     assert "vader" in eval_result and "huggingface" in eval_result
     assert len(eval_result["vader"]["confusion_matrix"]) == 3
 
     live = analyze_single_review("Food was delicious and fresh, but the delivery rider arrived late.")
     feature_names = {f["feature"] for f in live["detected_features"]}
-    assert "food quality" in feature_names
-    assert "delivery" in feature_names
+    assert "food_quality" in feature_names
+    assert "delivery_time" in feature_names
     print("\nPipeline summary:")
     print(f"  Model used: {meta['hf_model_name']}")
     print(f"  Total cleaned reviews: {len(reviews_df)}")

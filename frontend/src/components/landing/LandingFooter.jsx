@@ -4,8 +4,8 @@ import { FOOTER_CONTENT } from "../../data/landingContent";
 
 export default function LandingFooter() {
   return (
-    <footer className="border-t border-[#FFA97B]/60 bg-white/85 px-4 py-8 text-sm text-stone-700">
-      <div className="mx-auto flex max-w-[1200px] flex-col items-start justify-between gap-6 md:flex-row md:items-center md:px-2">
+    <footer className="border-t border-[#FFA97B]/45 bg-white px-4 py-8 text-sm text-stone-700">
+      <div className="mx-auto flex max-w-[1240px] flex-col items-start justify-between gap-6 md:flex-row md:items-center md:px-2">
         <div className="space-y-1">
           <div className="flex items-center gap-2.5">
             <img

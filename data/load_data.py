@@ -28,29 +28,27 @@ DEFAULT_REVIEWS_CSV = DATA_DIR / "reviews.csv"
 LABELED_SAMPLE_CSV = DATA_DIR / "labeled_sample.csv"
 DATASET_META_JSON = DATA_DIR / "dataset_meta.json"
 
-# Standard columns expected in any public app-review CSV (`product_name` is accepted alias for `app_name`)
+# Standard columns expected in a food delivery review CSV
 REQUIRED_COLUMNS = ["app_name", "review_text", "rating", "date"]
+OPTIONAL_METADATA_COLUMNS = ["city", "order_type"]
 
 
 def normalize_uploaded_dataframe(raw_df: pd.DataFrame) -> pd.DataFrame:
     """
-    Normalize a user-uploaded CSV DataFrame:
-      - Accept `product_name` as an alias for `app_name`
-      - Require `app_name` (or `product_name`) and `review_text`
+    Normalize a user-uploaded food delivery review CSV DataFrame:
+      - Require `app_name` and `review_text`
       - Fill optional `rating` (default 3) and optional `date` (default today)
+      - Preserve optional `city` and `order_type` only when present in the CSV
+        (never invent values if missing)
     """
     df = raw_df.copy()
     df.columns = [str(c).strip() for c in df.columns]
 
-    if "app_name" not in df.columns and "product_name" in df.columns:
-        df = df.rename(columns={"product_name": "app_name"})
-
     missing = [c for c in ("app_name", "review_text") if c not in df.columns]
     if missing:
         raise ValueError(
-            f"CSV is missing required column(s): {missing}. "
-            "Required: app_name (or product_name) and review_text. "
-            "Optional: rating, date."
+            f"Food delivery CSV is missing required column(s): {missing}. "
+            "Required: app_name, review_text. Optional: rating, date, city, order_type."
         )
 
     if "rating" not in df.columns:
@@ -58,7 +56,13 @@ def normalize_uploaded_dataframe(raw_df: pd.DataFrame) -> pd.DataFrame:
     if "date" not in df.columns:
         df["date"] = date.today().isoformat()
 
-    return df[["app_name", "review_text", "rating", "date"]].copy()
+    cols = ["app_name", "review_text", "rating", "date"]
+    for opt in OPTIONAL_METADATA_COLUMNS:
+        if opt in df.columns:
+            df[opt] = df[opt].fillna("").astype(str).str.strip()
+            cols.append(opt)
+
+    return df[cols].copy()
 
 # Regex patterns for cleaning review text
 URL_PATTERN = re.compile(r"https?://\S+|www\.\S+", flags=re.IGNORECASE)

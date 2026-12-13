@@ -7,10 +7,15 @@ import {
   ErrorBanner,
   LoadingState,
   LowSampleBadge,
+  PlainSummaryCard,
   ReviewCountPill,
   SentimentBar,
   StarRatingNote,
 } from "../components/CommonUI";
+import { buildOverviewSummary } from "../utils/summaryTemplates";
+import ReviewDrilldownDrawer from "../components/ReviewDrilldownDrawer";
+import { fetchAnalyzedReviews, peekAnalyzedReviews } from "../utils/reviewDrilldown";
+import { buildFilteredOverviewAndRanking, useDashboardFilters } from "../utils/filters";
 
 const SORT_OPTIONS = [
   { id: "rank", label: "Top Ranked" },
@@ -20,41 +25,43 @@ const SORT_OPTIONS = [
 ];
 
 const SHORT_ASPECT_NAMES = {
-  delivery: "Delivery",
-  "food quality": "Food",
-  "app experience": "App UX",
-  "customer support": "Support",
-  price: "Price",
+  delivery_time: "Delivery Time",
+  food_quality: "Food Quality",
+  packaging: "Packaging",
+  order_accuracy: "Order Accuracy",
+  delivery_partner: "Delivery Partner",
+  app_experience: "App UX",
+  customer_support: "Support",
+  pricing_fees: "Pricing & Fees",
+  offers: "Offers",
 };
 
 export default function OverviewPage({ onSelectApp, onNavigate, excludeLowQuality = false }) {
-  const [data, setData] = useState(null);
-  const [rankingMap, setRankingMap] = useState({});
+  const { filters, hasActiveFilters, clearFilters, setFilters } = useDashboardFilters();
+  const [data, setData] = useState(() => api.peekApps(excludeLowQuality, filters));
+  const [rankingList, setRankingList] = useState(
+    () => api.peekRanking(excludeLowQuality, "platform", filters)?.rankings || []
+  );
+  const [rawReviews, setRawReviews] = useState(() => peekAnalyzedReviews(excludeLowQuality));
   const [sortBy, setSortBy] = useState("rank");
-  const [loading, setLoading] = useState(true);
+  const [drilldown, setDrilldown] = useState(null);
+  const [loading, setLoading] = useState(!api.peekApps(excludeLowQuality, filters));
   const [error, setError] = useState("");
+  const [qualityReport, setQualityReport] = useState(null);
 
   const fetchOverview = async () => {
-    setLoading(true);
+    const hasWarm = Boolean(api.peekApps(excludeLowQuality, filters));
+    if (!hasWarm) setLoading(true);
     setError("");
     try {
-      const [appsRes, rankRes] = await Promise.all([
-        api.getApps(excludeLowQuality),
-        api.getRanking(excludeLowQuality).catch(() => null),
+      const [appsRes, rankRes, qRes] = await Promise.all([
+        api.getApps(excludeLowQuality, filters),
+        api.getRanking(excludeLowQuality, "platform", filters).catch(() => null),
+        api.getQualityReport("default").catch(() => null),
       ]);
       setData(appsRes);
-      const map = {};
-      (rankRes?.rankings || []).forEach((item) => {
-        const entries = Object.entries(item.feature_scores || {});
-        const sortedFeats = [...entries].sort((a, b) => b[1] - a[1]);
-        map[item.app_name] = {
-          rank: item.rank,
-          final_score: item.final_score,
-          bestFeature: sortedFeats[0] || null,
-          weakFeature: sortedFeats.length > 1 ? sortedFeats[sortedFeats.length - 1] : null,
-        };
-      });
-      setRankingMap(map);
+      setRankingList(rankRes?.rankings || []);
+      if (qRes) setQualityReport(qRes);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -64,11 +71,55 @@ export default function OverviewPage({ onSelectApp, onNavigate, excludeLowQualit
 
   useEffect(() => {
     fetchOverview();
-  }, [excludeLowQuality]);
+  }, [excludeLowQuality, filters.city, filters.orderType, filters.appType, filters.from, filters.to]);
+
+  useEffect(() => {
+    if (filters.feature === "all" && !hasActiveFilters) return;
+    let mounted = true;
+    fetchAnalyzedReviews(excludeLowQuality)
+      .then((rows) => {
+        if (mounted) setRawReviews(rows);
+      })
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, [filters.feature, hasActiveFilters, excludeLowQuality]);
+
+  const effective = useMemo(() => {
+    if (!data) return null;
+    if ((filters.feature !== "all" || filters.app !== "all") && rawReviews) {
+      const allNames = (data.apps || []).map((a) => a.app_name);
+      const built = buildFilteredOverviewAndRanking(rawReviews, filters, allNames);
+      return {
+        appsData: { ...data, ...built.appsData },
+        rankings: built.rankingData.rankings,
+      };
+    }
+    return {
+      appsData: data,
+      rankings: rankingList,
+    };
+  }, [data, rankingList, rawReviews, filters]);
+
+  const rankingMap = useMemo(() => {
+    const map = {};
+    (effective?.rankings || []).forEach((item) => {
+      const entries = Object.entries(item.feature_scores || {});
+      const sortedFeats = [...entries].sort((a, b) => b[1] - a[1]);
+      map[item.app_name] = {
+        rank: item.rank,
+        final_score: item.final_score,
+        bestFeature: sortedFeats[0] || null,
+        weakFeature: sortedFeats.length > 1 ? sortedFeats[sortedFeats.length - 1] : null,
+      };
+    });
+    return map;
+  }, [effective]);
 
   const sortedApps = useMemo(() => {
-    if (!data?.apps) return [];
-    const list = [...data.apps];
+    const apps = effective?.appsData?.apps || [];
+    const list = [...apps];
     list.sort((a, b) => {
       if (sortBy === "positive") return b.positive_pct - a.positive_pct;
       if (sortBy === "rating") return b.avg_star_rating - a.avg_star_rating;
@@ -78,59 +129,116 @@ export default function OverviewPage({ onSelectApp, onNavigate, excludeLowQualit
       return ra - rb;
     });
     return list;
-  }, [data, rankingMap, sortBy]);
+  }, [effective, rankingMap, sortBy]);
 
   if (loading) return <LoadingState message="Loading app sentiment overview..." />;
   if (error) return <ErrorBanner error={error} onRetry={fetchOverview} />;
-  if (!data || !data.apps || data.apps.length === 0) {
+  if (!effective || !effective.appsData?.apps?.length) {
     return (
-      <EmptyState
-        title="No app review data found"
-        subtitle="Add a CSV dataset at data/reviews.csv and restart the backend."
-      />
+      <div className="space-y-4">
+        <EmptyState
+          title={hasActiveFilters ? "No reviews match current filters" : "No app review data found"}
+          subtitle={
+            hasActiveFilters
+              ? "Try widening your date range or resetting active filters."
+              : "Add a CSV dataset at data/reviews.csv and restart the backend."
+          }
+        />
+        {hasActiveFilters && (
+          <div className="text-center">
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="smooth-btn min-h-[44px] rounded-xl bg-[#E00000] px-5 py-2 text-xs font-bold text-[#FFECCB]"
+            >
+              Reset Filters
+            </button>
+          </div>
+        )}
+      </div>
     );
   }
+
+  const activeData = effective.appsData;
+  const activeRankings = effective.rankings;
 
   return (
     <div className="space-y-5 md:space-y-6">
       {/* Header */}
-      <section className="rounded-2xl border border-stone-200/90 bg-white p-5 md:p-6 shadow-card">
-        <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+      <section className="relative overflow-hidden rounded-2xl border border-stone-200/90 bg-white shadow-card">
+        <div
+          aria-hidden="true"
+          className="h-1.5 w-full bg-gradient-to-r from-[#68d332] via-[#FFA97B] to-[#E00000]"
+        />
+        <div className="flex flex-col justify-between gap-4 p-5 md:p-6 lg:flex-row lg:items-center">
           <div className="space-y-1">
             <h1 className="text-2xl font-extrabold tracking-tight text-stone-900 lg:text-3xl">
               Food Delivery Sentiment Overview
             </h1>
             <p className="text-sm text-stone-600">
-              <strong className="tabular-nums text-stone-900">{data.apps.length}</strong> apps ·{" "}
-              <strong className="tabular-nums text-stone-900">{data.total_reviews}</strong> reviews ·{" "}
-              Model: <code className="font-mono text-xs text-stone-700">{data.hf_model_name}</code>
+              <strong className="tabular-nums text-[#153B24]">{activeData.apps.length}</strong> apps ·{" "}
+              <strong className="tabular-nums text-[#153B24]">{activeData.total_reviews}</strong> reviews ·{" "}
+              Model: <code className="rounded bg-stone-100 px-1.5 py-0.5 font-mono text-xs text-stone-700">{activeData.hf_model_name}</code>
             </p>
           </div>
           <div className="flex flex-col gap-2.5 sm:flex-row shrink-0">
             <button
               onClick={() => onNavigate("ranking")}
-              className="smooth-btn inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-[#E00000] px-4 py-2 text-xs font-semibold text-[#FFECCB] shadow-sm hover:bg-[#B80000]"
+              className="smooth-btn inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#E00000] to-[#C20000] px-4 py-2 text-xs font-semibold text-[#FFECCB] shadow-[0_4px_12px_-2px_rgba(224,0,0,0.35)] hover:from-[#B80000] hover:to-[#9A0000]"
             >
               <Trophy className="h-4 w-4" />
               View Ranking
             </button>
             <button
               onClick={() => onNavigate("compare")}
-              className="smooth-btn inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#FFA97B] bg-[#FFECCB]/70 px-4 py-2 text-xs font-semibold text-stone-900 hover:bg-[#FFA97B]/45"
+              className="smooth-btn inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#79d147]/80 bg-[#F2FDE9] px-4 py-2 text-xs font-semibold text-[#153B24] hover:bg-[#9FED72]/45"
             >
-              <BarChart3 className="h-4 w-4" />
+              <BarChart3 className="h-4 w-4 text-[#226B06]" />
               Compare Apps
             </button>
           </div>
         </div>
       </section>
 
+      <PlainSummaryCard text={buildOverviewSummary(activeData, activeRankings)} />
+
+      {(qualityReport?.unequal_counts_warning || qualityReport?.non_overlapping_dates_warning) && (
+        <div className="rounded-2xl border border-amber-300 bg-amber-50/90 px-4 py-3 text-xs text-amber-950 space-y-1.5">
+          {qualityReport.unequal_counts_warning && (
+            <p className="font-semibold">
+              Sample Size Check: {qualityReport.unequal_counts_warning}
+            </p>
+          )}
+          {qualityReport.non_overlapping_dates_warning && (
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="font-semibold">
+                Date Overlap Check: {qualityReport.non_overlapping_dates_warning}
+              </p>
+              {qualityReport.suggested_common_range?.start_date && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setFilters({
+                      from: qualityReport.suggested_common_range.start_date,
+                      to: qualityReport.suggested_common_range.end_date,
+                    })
+                  }
+                  className="rounded-lg bg-amber-900 px-3 py-1 font-bold text-amber-50 hover:bg-amber-800"
+                >
+                  Use Common Range ({qualityReport.suggested_common_range.start_date} → {qualityReport.suggested_common_range.end_date})
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
       <StarRatingNote />
 
       {/* Quick Sort Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#FFA97B]/50 bg-white/80 px-4 py-2.5 shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-stone-200/90 bg-white px-4 py-2.5 shadow-sm">
         <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-stone-600">
-          <ArrowDownUp className="h-3.5 w-3.5 text-[#E00000]" />
+          <ArrowDownUp className="h-3.5 w-3.5 text-[#226B06]" />
           Sort Apps
         </span>
         <div className="flex flex-wrap gap-1.5">
@@ -143,8 +251,8 @@ export default function OverviewPage({ onSelectApp, onNavigate, excludeLowQualit
                 onClick={() => setSortBy(opt.id)}
                 className={`smooth-btn min-h-[36px] rounded-full px-3.5 py-1 text-xs font-semibold ${
                   active
-                    ? "bg-[#E00000] text-[#FFECCB] shadow-sm"
-                    : "border border-stone-200 bg-white text-stone-700 hover:bg-[#FFECCB]/70"
+                    ? "bg-[#153B24] text-[#FFECCB] shadow-sm"
+                    : "border border-stone-200 bg-white text-stone-700 hover:bg-[#F2FDE9] hover:text-[#153B24]"
                 }`}
               >
                 {opt.label}
@@ -160,10 +268,15 @@ export default function OverviewPage({ onSelectApp, onNavigate, excludeLowQualit
           const rankInfo = rankingMap[app.app_name];
           const bestF = rankInfo?.bestFeature;
           const weakF = rankInfo?.weakFeature;
+          const isLeader = rankInfo?.rank === 1;
           return (
           <article
             key={app.app_name}
-            className="smooth-card flex flex-col justify-between rounded-2xl border border-stone-200/90 bg-white p-5 shadow-card hover:-translate-y-0.5 hover:border-[#E00000]/40 hover:shadow-card-hover"
+            className={`smooth-card flex flex-col justify-between rounded-2xl border p-5 shadow-card hover:-translate-y-0.5 hover:shadow-card-hover ${
+              isLeader
+                ? "border-[#79d147]/80 bg-gradient-to-b from-[#F5FFF0] via-white to-white ring-1 ring-[#9FED72]/45 hover:border-[#3ca80e]"
+                : "border-stone-200/90 bg-white hover:border-[#FFA97B]"
+            }`}
           >
             <div>
               <div className="flex items-start justify-between gap-3">
@@ -189,6 +302,11 @@ export default function OverviewPage({ onSelectApp, onNavigate, excludeLowQualit
                     <div className="mt-1 flex flex-wrap items-center gap-1.5">
                       <ReviewCountPill count={app.total_reviews} />
                       <LowSampleBadge totalReviews={app.total_reviews} />
+                      {app.app_type_label && (
+                        <span className="rounded-md border border-stone-200 bg-stone-50 px-1.5 py-0.5 text-[10px] font-semibold text-stone-600">
+                          {app.app_type_label}
+                        </span>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -201,14 +319,16 @@ export default function OverviewPage({ onSelectApp, onNavigate, excludeLowQualit
                 </div>
               </div>
 
-              <div className="mt-4 rounded-xl border border-[#FFA97B]/35 bg-[#FFECCB]/35 p-3.5">
+              <div className="mt-4 rounded-xl border border-stone-200/80 bg-stone-50/90 p-3.5">
                 <div className="mb-2 flex items-baseline justify-between gap-2">
                   <span className="text-xs font-medium text-stone-700">
                     Avg Sentiment ({app.total_reviews} reviews)
                   </span>
                   <span
                     className={`font-mono text-sm font-bold tabular-nums ${
-                      app.avg_sentiment_score >= 0 ? "text-[#2c8206]" : "text-[#E00000]"
+                      app.avg_sentiment_score >= 0
+                        ? "text-[#2c8206]"
+                        : "text-[#E00000]"
                     }`}
                   >
                     {app.avg_sentiment_score >= 0 ? "+" : ""}
@@ -219,24 +339,39 @@ export default function OverviewPage({ onSelectApp, onNavigate, excludeLowQualit
                   positive={app.positive_pct}
                   neutral={app.neutral_pct}
                   negative={app.negative_pct}
+                  onSegmentClick={(sentiment) =>
+                    setDrilldown({ appName: app.app_name, sentiment })
+                  }
                 />
               </div>
 
               {(bestF || weakF) && (
                 <div className="mt-3 flex flex-wrap gap-1.5 text-[11px] tabular-nums">
                   {bestF && (
-                    <span className="inline-flex items-center gap-1 rounded-lg border border-[#9FED72] bg-[#9FED72]/25 px-2.5 py-1 font-semibold text-emerald-950">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setDrilldown({ appName: app.app_name, aspect: bestF[0] })
+                      }
+                      className="smooth-btn inline-flex items-center gap-1 rounded-lg border border-[#9FED72] bg-[#9FED72]/25 px-2.5 py-1 font-semibold text-emerald-950 hover:bg-[#9FED72]/45"
+                    >
                       <TrendingUp className="h-3 w-3 text-[#2c8206]" />
                       Best: {SHORT_ASPECT_NAMES[bestF[0]] || bestF[0]} ({bestF[1] >= 0 ? "+" : ""}
                       {bestF[1]})
-                    </span>
+                    </button>
                   )}
                   {weakF && (
-                    <span className="inline-flex items-center gap-1 rounded-lg border border-[#FFA97B] bg-[#FFECCB]/65 px-2.5 py-1 font-semibold text-[#8A0000]">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setDrilldown({ appName: app.app_name, aspect: weakF[0] })
+                      }
+                      className="smooth-btn inline-flex items-center gap-1 rounded-lg border border-[#FFA97B] bg-[#FFECCB]/65 px-2.5 py-1 font-semibold text-[#8A0000] hover:bg-[#FFA97B]/40"
+                    >
                       <TrendingDown className="h-3 w-3 text-[#E00000]" />
                       Lowest: {SHORT_ASPECT_NAMES[weakF[0]] || weakF[0]} ({weakF[1] >= 0 ? "+" : ""}
                       {weakF[1]})
-                    </span>
+                    </button>
                   )}
                 </div>
               )}
@@ -244,7 +379,7 @@ export default function OverviewPage({ onSelectApp, onNavigate, excludeLowQualit
 
             <button
               onClick={() => onSelectApp(app.app_name)}
-              className="smooth-btn mt-4 inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-[#E00000]/25 bg-[#FFECCB]/55 px-3.5 py-2.5 text-sm md:text-xs font-semibold text-[#8A0000] hover:bg-[#FFECCB]"
+              className="smooth-btn mt-4 inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2.5 text-sm md:text-xs font-semibold text-[#153B24] hover:border-[#153B24] hover:bg-[#153B24] hover:text-[#FFECCB]"
             >
               Inspect Feature Breakdown
               <ArrowRight className="h-3.5 w-3.5" />
@@ -253,6 +388,12 @@ export default function OverviewPage({ onSelectApp, onNavigate, excludeLowQualit
           );
         })}
       </div>
+
+      <ReviewDrilldownDrawer
+        target={drilldown}
+        excludeLowQuality={excludeLowQuality}
+        onClose={() => setDrilldown(null)}
+      />
     </div>
   );
 }
