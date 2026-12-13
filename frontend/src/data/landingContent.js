@@ -75,7 +75,7 @@ export const EXPLAINER_CONTENT = {
       review: "Great discount offers today, however the app crashed twice during payment.",
       overall: "neutral",
       parts: [
-        { clause: "Great discount offers today", feature: "Price", sentiment: "positive" },
+        { clause: "Great discount offers today", feature: "Offers", sentiment: "positive" },
         { clause: "the app crashed twice during payment", feature: "App experience", sentiment: "negative" },
       ],
     },
@@ -85,7 +85,7 @@ export const EXPLAINER_CONTENT = {
       review: "Rider was slow in traffic, yet customer support issued a full refund immediately.",
       overall: "positive",
       parts: [
-        { clause: "Rider was slow in traffic", feature: "Delivery", sentiment: "negative" },
+        { clause: "Rider was slow in traffic", feature: "Delivery partner", sentiment: "negative" },
         { clause: "customer support issued a full refund immediately", feature: "Customer support", sentiment: "positive" },
       ],
     },
@@ -136,38 +136,38 @@ export const WHY_AND_LIMITS = {
   ],
   limitsTitle: "What to keep in mind",
   limits: [
-    "Reviews can be biased, spammy, or skewed toward extreme opinions.",
-    "Sarcasm and negation can still fool automated models.",
-    "Sentiment reflects user feelings, not objective service quality.",
-    "Star ratings (1–5) are approximate and often mismatch text.",
+    "Reviews may be biased, spammy, or fake — and very happy or angry users write most reviews.",
+    "App store reviews judge the delivery platform more than individual restaurant kitchens.",
+    "Hinglish and Hindi accuracy is lower than English, and sarcasm can still fool models.",
+    "Sentiment spikes may reflect one-off outages, rain, or festivals rather than lasting decline.",
   ],
 };
 
 export const FAQ_ITEMS = [
   {
-    question: "What is sentiment analysis?",
+    question: "What is food-delivery sentiment analysis?",
     answer:
-      "It uses NLP to classify text as positive, neutral, or negative. SpiceMeter runs both VADER and Hugging Face RoBERTa and caches results in SQLite.",
+      "It reads customer reviews of apps like Zomato, Swiggy, Blinkit, Zepto, and BigBasket and scores 9 aspects (delivery time, food quality, packaging, accuracy, riders, app UX, support, fees, and offers) plus responsible party.",
   },
   {
-    question: "Where does the review data come from?",
+    question: "Where does the review data come from (and is it scraped)?",
     answer:
-      "From local CSV files (no web scraping). It starts with a labeled 750-review SAMPLE DATA set, and you can upload your own CSV anytime.",
+      "SpiceMeter never scrapes websites. It uses a built-in MIT-licensed synthetic 750-review SAMPLE DATA file, plus local or user-uploaded public CSV datasets with stated licences.",
   },
   {
     question: "How accurate is it?",
     answer:
-      "The Model Accuracy page shows Accuracy, Precision, Recall, F1, and confusion matrices on data/labeled_sample.csv.",
+      "All displayed metrics come directly from our latest evaluation JSON on the 420-row hand-labeled sample (and 100-review golden set), shown transparently on the Model Accuracy page.",
   },
   {
     question: "Does it understand Hindi or Hinglish reviews?",
     answer:
-      "Yes. SpiceMeter detects Hinglish/Hindi reviews and tests them with multilingual XLM-RoBERTa alongside English RoBERTa.",
+      "Partially: Hinglish spellings are normalized and routed to multilingual XLM-RoBERTa, though accuracy on Hinglish and Hindi is still lower than on English (exact per-language numbers are reported on Model Accuracy).",
   },
   {
-    question: "Is this a real commercial product?",
+    question: "Why compare Platform Score vs Overall Experience?",
     answer:
-      "No—it is an open, beginner-friendly college NLP project built to be easy to explain in a presentation or viva.",
+      "Platform Score isolates aspects the app controls directly (app UX, support, pricing, offers), while Overall Experience also includes delivery partner and restaurant aspects like taste and packaging.",
   },
 ];
 

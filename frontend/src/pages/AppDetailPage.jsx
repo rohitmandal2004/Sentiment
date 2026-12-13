@@ -310,6 +310,11 @@ export default function AppDetailPage({
             <span className="font-mono text-sm font-bold tabular-nums text-stone-800">
               Avg: {summary.avg_sentiment_score >= 0 ? "+" : ""}
               {summary.avg_sentiment_score}
+              {summary.sentiment_score?.lower_bound !== undefined && (
+                <span className="ml-1.5 text-xs font-normal text-stone-500">
+                  [{summary.sentiment_score.lower_bound}, {summary.sentiment_score.upper_bound}]
+                </span>
+              )}
             </span>
           </div>
           <SentimentBar

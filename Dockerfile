@@ -13,7 +13,9 @@ FROM python:3.11-slim
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
-    PORT=8000
+    PORT=8000 \
+    NLTK_DATA=/usr/local/share/nltk_data \
+    HF_HOME=/tmp/huggingface
 
 WORKDIR /app
 
@@ -26,8 +28,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY requirements.txt ./
 RUN pip install --upgrade pip && pip install -r requirements.txt
 
-# Pre-download lightweight NLTK + spaCy language resources into the image
-RUN python -m nltk.downloader punkt punkt_tab stopwords wordnet omw-1.4 && \
+# Pre-download lightweight NLTK + spaCy language resources into shared system paths
+RUN mkdir -p /usr/local/share/nltk_data && \
+    python -m nltk.downloader -d /usr/local/share/nltk_data punkt punkt_tab stopwords wordnet omw-1.4 && \
     python -m spacy download en_core_web_sm
 
 COPY backend ./backend
@@ -36,6 +39,10 @@ COPY data ./data
 COPY eval ./eval
 COPY tests ./tests
 COPY --from=frontend-builder /app/frontend/dist ./frontend/dist
+
+# Ensure writable data/eval directories for non-root containers (e.g. Hugging Face Spaces uid 1000)
+RUN mkdir -p /app/data/uploads /app/eval/results && \
+    chmod -R a+rwx /app/data /app/eval
 
 EXPOSE 8000
 

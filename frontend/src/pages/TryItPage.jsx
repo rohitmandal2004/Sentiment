@@ -5,20 +5,28 @@ import { EmptyState, ErrorBanner, SentimentPill } from "../components/CommonUI";
 
 const EXAMPLE_REVIEWS = [
   {
-    label: "Mixed Opinion",
-    text: "Food was hot and delicious, but the delivery rider arrived 40 minutes late and support never replied.",
+    label: "1. English Mixed",
+    text: "Food from Zomato tasted hot and delicious, but the delivery arrived 40 minutes late and customer support never replied.",
   },
   {
-    label: "Sarcasm",
-    text: "Oh great, ice cold noodles after waiting 90 minutes, truly five star service!",
+    label: "2. Hinglish Negative",
+    text: "Delivery bahut late thi yaar, khana bilkul thanda tha aur refund bhi nahi mila.",
   },
   {
-    label: "Negation",
-    text: "The delivery was not bad at all and the app did not crash during payment.",
+    label: "3. Sarcasm (Late Delivery)",
+    text: "Oh brilliant delivery speed, ordered lunch at 1 PM and got it just in time for dinner!",
   },
   {
-    label: "Hinglish",
-    text: "Khana bahut tasty aur garam tha, lekin delivery rider thoda late aaya yaar.",
+    label: "4. Negation (Fees)",
+    text: "Delivery fees were not expensive at all today and the coupon code was not broken.",
+  },
+  {
+    label: "5. Restaurant Fault",
+    text: "The restaurant forgot the garlic bread, sent the wrong curry, and the packaging leaked everywhere.",
+  },
+  {
+    label: "6. Rider Fault",
+    text: "The delivery rider was very rude, refused to call at the gate, and cancelled after waiting 30 minutes.",
   },
 ];
 
@@ -353,8 +361,8 @@ export default function TryItPage() {
 
                 {result.detected_features.length === 0 ? (
                   <p className="text-sm text-stone-500">
-                    No specific feature keywords detected (delivery, food quality, app experience,
-                    customer support, or price).
+                    No fixed food-delivery aspect keywords detected (delivery time, food quality,
+                    packaging, order accuracy, rider, app UX, support, fees, or offers).
                   </p>
                 ) : (
                   <>
@@ -380,15 +388,22 @@ export default function TryItPage() {
                           key={`${feat.feature}-detail`}
                           className="rounded-xl border border-stone-200/80 bg-stone-50/70 p-3.5"
                         >
-                          <div className="flex items-center justify-between gap-2">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
                             <span className="text-xs font-bold capitalize text-stone-900">
-                              {feat.feature}
+                              {feat.feature.replace(/_/g, " ")}
                             </span>
-                            {feat.dominant_emotion && (
-                              <span className="rounded-md bg-purple-100 px-2 py-0.5 text-[11px] font-medium capitalize text-purple-800">
-                                {feat.dominant_emotion}
-                              </span>
-                            )}
+                            <div className="flex items-center gap-1.5">
+                              {feat.responsible_party && (
+                                <span className="rounded-md bg-[#FFECCB] px-2 py-0.5 text-[11px] font-semibold capitalize text-[#8A0000]">
+                                  {feat.responsible_party.replace(/_/g, " ")}
+                                </span>
+                              )}
+                              {feat.dominant_emotion && (
+                                <span className="rounded-md bg-purple-100 px-2 py-0.5 text-[11px] font-medium capitalize text-purple-800">
+                                  {feat.dominant_emotion}
+                                </span>
+                              )}
+                            </div>
                           </div>
                           <p className="mt-1.5 text-xs text-stone-600">
                             <em>“{feat.matched_clauses.join(" / ")}”</em>

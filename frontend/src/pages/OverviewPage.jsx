@@ -333,6 +333,11 @@ export default function OverviewPage({ onSelectApp, onNavigate, excludeLowQualit
                   >
                     {app.avg_sentiment_score >= 0 ? "+" : ""}
                     {app.avg_sentiment_score.toFixed(3)}
+                    {app.sentiment_score?.lower_bound !== undefined && (
+                      <span className="ml-1 text-[11px] font-normal text-stone-500">
+                        [{app.sentiment_score.lower_bound}, {app.sentiment_score.upper_bound}]
+                      </span>
+                    )}
                   </span>
                 </div>
                 <SentimentBar

@@ -295,6 +295,11 @@ export default function RankingPage({ onSelectApp, excludeLowQuality = false }) 
                   {item.final_score >= 0 ? "+" : ""}
                   {item.final_score}
                 </div>
+                {item.lower_bound !== undefined && (
+                  <div className="font-mono text-[10px] text-stone-500">
+                    [{item.lower_bound}, {item.upper_bound}]
+                  </div>
+                )}
               </div>
             </div>
 

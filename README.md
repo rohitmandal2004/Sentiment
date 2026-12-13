@@ -1,3 +1,13 @@
+---
+title: SpiceMeter
+emoji: 🌶️
+colorFrom: red
+colorTo: yellow
+sdk: docker
+app_port: 8000
+pinned: false
+---
+
 # AppSense — Food Delivery Sentiment & Feature Comparison Dashboard
 
 AppSense is a beginner-friendly, full-stack NLP project that analyzes customer reviews for food and grocery delivery apps (**Swiggy, Blinkit, Zomato, Zepto, BigBasket**) to answer two questions:
@@ -273,7 +283,7 @@ Final Score       = 0.6 * BayesianShrunk(NetSentiment)
 
 - **Stage 1 — Evaluation First (`backend/eval/evaluator.py`, `eval/run.py`):** Splits `data/labeled_sample.csv` into a `60%` dev set and `40%` locked test set (never tuning on test), tracks per-slice accuracy (`mixed`, `negation`, `sarcasm`, `short`, `hinglish`), and saves timestamped JSON reports to `eval/results/latest.json`. `tests/test_golden_set.py` fails CI if macro-F1 on `tests/golden_set.csv` drops below `evaluation.golden_min_macro_f1`.
 - **Stage 2 — Calibrated Ensemble (`backend/engine/sentiment_engine.py`):** Blends VADER (`0.45`) and Hugging Face (`0.55`, plus multilingual XLM-RoBERTa `0.85` on Hinglish), calibrates confidence with dev-fitted temperature scaling (`T = 0.90`), marks low-confidence or conflicting reviews as `"uncertain"`, optionally queries a budgeted LLM provider via env keys when enabled, and caches predictions by `sha256(text + model_version + config_version)`.
-- **Stage 3 — Dynamic Aspect Discovery (`backend/aspects/discovery.py`):** Extracts candidate nouns/phrases with spaCy `en_core_web_sm`, embeds them with `all-MiniLM-L6-v2`, clusters into aspect groups, merges with domain presets in `config/domains/*.json`, splits mixed contrast sentences (including Hinglish `par`/`lekin`/`magar`), and supports `GET`/`PUT /datasets/{id}/aspects` partial reruns.
+- **Stage 3 — Food-Delivery Aspect Taxonomy & Optional Discovery (`config/food_delivery.json`, `backend/aspects/discovery.py`):** Uses a fixed 9-aspect food-delivery taxonomy (`delivery_time`, `food_quality`, `packaging`, `order_accuracy`, `delivery_partner`, `app_experience`, `customer_support`, `pricing_fees`, `offers`) with English + Hinglish phrases, negation/contrast splitting (`par`/`lekin`/`magar`), responsible-party tagging (`platform`, `delivery_partner`, `restaurant`), and an optional `POST /datasets/{id}/aspects/suggest` discovery helper.
 - **Stage 4 — Fair Aggregation (`backend/aggregation/stats.py`):** Computes Wilson intervals, Bayesian shrunk scores, `"insufficient data"` guards, interval-overlap significance labels, rolling-window monthly trends, and single-dataset scoping.
 - **Stage 5 — Resumable Ingestion & Jobs (`backend/pipeline/ingestion.py`):** `POST /datasets` -> `GET /datasets/{id}/preview` -> `POST /datasets/{id}/mapping` -> `POST /datasets/{id}/analyze` -> `GET /jobs/{id}`, with automatic encoding detection, skipped-rows reports, file-hash idempotency, and resumable SQLite batching.
 - **Stage 6 — Reliability & Operations (`backend/core/`):** Central YAML/Pydantic config, structured JSON logs with `request_id`/`job_id`, `/api/v1` routing, rate & size limits, input sanitization, VADER-only degraded fallback if transformer loading fails, `/health` DB/model checks, and Docker support.
@@ -296,10 +306,11 @@ Final Score       = 0.6 * BayesianShrunk(NetSentiment)
 
 Environment variables: `APPSENSE_CONFIG_PATH`, `LOG_LEVEL`, `OPENAI_API_KEY`, `LLM_API_KEY`.
 
-### 5. Limitations
-- Reviews can contain spam, fake endorsements, or promotional bias.
-- Extremity bias: usually only very happy or very angry customers leave reviews.
+### 5. Limitations, Privacy & Data Licences
+- Reviews can contain spam, fake endorsements, or extremity bias (mostly very happy or very angry customers post).
+- App store / Play Store reviews mainly judge the delivery platform (`app_experience`, `customer_support`, `pricing_fees`, `offers`) rather than individual restaurants.
+- Accuracy drops on Hinglish and Hindi reviews compared to English (exact measured numbers and sample sizes are shown from `eval/results/latest.json` on the Model Accuracy page).
+- Monthly sentiment spikes may reflect one-off events (monsoon rain, payment outages, festivals) rather than permanent decline; timing insights are labeled `"possible"`.
 - Sarcasm (*"Oh great, ice cold food after 90 minutes!"*) and complex negation can still fool NLP models (flagged as `"uncertain"` when models conflict or confidence is low).
-- Sentiment measures what reviewers *feel* and choose to complain about, not objective service quality.
-- Star ratings are only approximate labels; check `GET /datasets/{id}/quality-report` for disagreement rates.
-# Sentiment
+- Sentiment measures what reviewers *feel*, not objective service quality, and star ratings (1–5) are only approximate labels.
+- **No Web Scraping & Stated Licences:** Built-in `data/reviews.csv` (750 synthetic reviews labeled **SAMPLE DATA**) and `data/labeled_sample.csv` (420 human-labeled reviews) are MIT-licensed; custom CSV uploads should use public food-delivery review datasets with stated open licences (e.g. CC0 / CC BY 4.0).

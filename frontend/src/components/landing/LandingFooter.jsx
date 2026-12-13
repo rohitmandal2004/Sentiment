@@ -28,7 +28,7 @@ export default function LandingFooter() {
             Open Dashboard
           </Link>
           <Link to="/app/limitations" className="text-stone-700 hover:text-[#E00000] hover:underline py-1">
-            Limitations
+            Limitations & Privacy
           </Link>
           <a
             href={FOOTER_CONTENT.githubUrl}
