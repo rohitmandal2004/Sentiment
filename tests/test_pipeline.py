@@ -53,13 +53,18 @@ def test_vader_thresholds():
 
 def test_full_pipeline_and_cache():
     reviews_df, aspects_df, meta = run_or_load_pipeline()
-    assert len(reviews_df) == 750
+    assert len(reviews_df) == 2000
     assert set(reviews_df["app_name"].unique()) == {
         "Swiggy",
         "Blinkit",
         "Zomato",
         "Zepto",
         "BigBasket",
+        "EatSure",
+        "EatClub",
+        "Domino's",
+        "Magicpin",
+        "JioMart",
     }
     assert meta["is_sample_data"] is True
     assert len(aspects_df) > 0
@@ -70,10 +75,10 @@ def test_full_pipeline_and_cache():
     assert meta2["loaded_from_cache"] is True
 
     summaries = compute_app_summaries(reviews_df)
-    assert len(summaries) == 5
+    assert len(summaries) == 10
 
     ranking = compute_ranking(reviews_df, aspects_df)
-    assert len(ranking) == 5
+    assert len(ranking) == 10
     assert ranking[0]["rank"] == 1
     assert "Ranks #1" in ranking[0]["reason"]
 

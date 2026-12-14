@@ -37,6 +37,6 @@ def test_mismatches_endpoint():
         res = client.get("/mismatches")
         assert res.status_code == 200
         body = res.json()
-        assert body["total_reviews"] == 750
+        assert body["total_reviews"] == 2000
         assert "reliability_summary" in body
         assert "exact_agreement_pct" in body

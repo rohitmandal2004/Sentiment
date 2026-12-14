@@ -74,7 +74,7 @@ def test_quality_report_default_and_poor_warning(tmp_path):
         assert res.status_code == 200
         qr = res.json()
         assert qr["dataset_id"] == "default"
-        assert qr["valid_rows"] == 750
+        assert qr["valid_rows"] == 2000
         assert "uncertain_share_pct" in qr
         assert "skipped_share_pct" in qr
         assert len(qr["language_mix"]) >= 1

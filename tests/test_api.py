@@ -21,14 +21,14 @@ def test_all_endpoints():
         # 1. Health
         res = client.get("/health")
         assert res.status_code == 200
-        assert res.json()["total_reviews"] == 750
+        assert res.json()["total_reviews"] == 2000
 
         # 2. GET /apps
         res = client.get("/apps")
         assert res.status_code == 200
         apps_data = res.json()
         assert apps_data["is_sample_data"] is True
-        assert len(apps_data["apps"]) == 5
+        assert len(apps_data["apps"]) == 10
 
         # 3. GET /apps/{name} (valid + case-insensitive + 404)
         res = client.get("/apps/swiggy")
@@ -62,7 +62,7 @@ def test_all_endpoints():
         res = client.get("/ranking")
         assert res.status_code == 200
         rank_data = res.json()
-        assert len(rank_data["rankings"]) == 5
+        assert len(rank_data["rankings"]) == 10
         assert rank_data["rankings"][0]["rank"] == 1
         assert "Final Score" in rank_data["formula"]
 

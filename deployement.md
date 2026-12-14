@@ -37,32 +37,105 @@ Open `http://localhost:8000` in your browser:
 
 ---
 
-## 2. Option A — Docker / Docker Compose (Recommended Full-Stack)
+## 2. Option A — Full Docker Deployment Tutorial (Step-by-Step)
 
-The multi-stage `Dockerfile` builds `frontend/dist` with Node 20, installs Python 3.11 + NLP dependencies (NLTK & spaCy `en_core_web_sm`), and serves everything on one port (`PORT`, default `8000`).
+The multi-stage `Dockerfile` builds `frontend/dist` with Node 20, installs Python 3.11 + NLP dependencies (PyTorch, Transformers, NLTK, spaCy `en_core_web_sm`), and serves both the React UI and FastAPI backend on one port (`PORT`, default `8000`).
 
-### Step 1: Create Environment File (Optional)
+### Step 1: Install & Verify Docker
+1. Install **Docker Desktop** (Windows/macOS) or **Docker Engine + Compose plugin** (Ubuntu/Linux).
+2. Open a terminal in the project root (`Sentiment/`) and verify Docker is running:
+   ```bash
+   docker --version
+   docker compose version
+   ```
+   *(On Windows, make sure Docker Desktop is open and shows "Engine running".)*
+
+### Step 2: Create `.env` Configuration (Optional)
 ```bash
 cp .env.example .env
 ```
-Edit `.env` if you want to customize `PORT`, `LOG_LEVEL`, or optional LLM keys.
+*(PowerShell: `Copy-Item .env.example .env`)*  
+Default values work out of the box (`PORT=8000`, `LOG_LEVEL=INFO`, `CORS_ORIGINS=*`). Edit `.env` only if you want to change the port or add optional LLM keys.
 
-### Step 2: Build and Start Container
+### Step 3: Build & Start with Docker Compose (Recommended)
 ```bash
 docker compose up --build -d
 ```
+- `--build` builds the multi-stage image from `Dockerfile` (first build takes ~3–5 minutes to install Python + PyTorch + Node packages; subsequent builds are cached).
+- `-d` runs the container in the background.
+- Volumes `./data`, `./config`, and `./eval` are mounted automatically so `data/appsense.db` and uploaded CSVs persist across restarts.
 
-### Step 3: Verify Container & Healthcheck
+### Step 4: Monitor Startup Logs & Healthcheck
+```bash
+docker compose logs -f spicemeter
+```
+Wait until you see Uvicorn listening on `http://0.0.0.0:8000` (press `Ctrl+C` to exit log tailing). Then verify status & health:
 ```bash
 docker compose ps
 curl http://localhost:8000/api/v1/health
 ```
-Open `http://localhost:8000` in your browser. Data (`data/appsense.db` and uploaded CSVs) persists in the mounted `./data` volume.
+Expected response: JSON with `"status": "ok"` (or `"degraded"` during initial background model warm-up) and `"database": "ok"`.
 
-### Step 4: Stop Container
+### Step 5: Open the App
+- **Landing Page:** `http://localhost:8000`
+- **Dashboard:** `http://localhost:8000/app`
+- **Swagger API Docs:** `http://localhost:8000/docs`
+
+### Step 6: Standalone Docker Build & Run (Without Compose)
+If you are deploying to a server or cloud VM without `docker-compose.yml`:
+
+**Linux / macOS (Bash):**
 ```bash
-docker compose down
+# 1. Build image
+docker build -t spicemeter:latest .
+
+# 2. Run container with persistent data volume
+docker run -d \
+  --name spicemeter-app \
+  -p 8000:8000 \
+  -e PORT=8000 \
+  -e LOG_LEVEL=INFO \
+  -v "$(pwd)/data:/app/data" \
+  --restart unless-stopped \
+  spicemeter:latest
 ```
+
+**Windows (PowerShell):**
+```powershell
+# 1. Build image
+docker build -t spicemeter:latest .
+
+# 2. Run container with persistent data volume
+docker run -d `
+  --name spicemeter-app `
+  -p 8000:8000 `
+  -e PORT=8000 `
+  -e LOG_LEVEL=INFO `
+  -v "${PWD}/data:/app/data" `
+  --restart unless-stopped `
+  spicemeter:latest
+```
+
+### Step 7: Update, Restart, or Stop
+- **Rebuild after code changes:**
+  ```bash
+  docker compose up --build -d
+  ```
+- **Stop and remove container (keeps `./data` on disk):**
+  ```bash
+  docker compose down
+  ```
+- **Push image to Docker Hub (to deploy on any cloud VM / VPS):**
+  ```bash
+  docker login
+  docker tag spicemeter:latest rohit0804/spicemeter:latest
+  docker push rohit0804/spicemeter:latest
+  ```
+
+### Step 8: Common Docker Troubleshooting
+- **Port 8000 already in use:** Stop any local `uvicorn` process or set `PORT=8080` in `.env` and run `docker compose up -d`.
+- **First `/analyze` request takes ~10–20s:** Hugging Face RoBERTa and emotion models download/warm up once in the background after container start; subsequent requests are fast.
+- **Permission denied writing `data/appsense.db`:** Ensure `./data` on the host is writable (the `Dockerfile` sets `chmod -R a+rwx /app/data /app/eval`).
 
 ---
 
@@ -85,29 +158,65 @@ docker compose down
 
 ---
 
-## 4. Option C — Split Deployment (Vercel Frontend + Render/Railway Backend)
+## 4. Option C — Free Production Setup: Docker (Backend + ML) + Vercel (Frontend)
 
-Use this option if you want static CDN hosting for the React UI on Vercel and a dedicated Python container for the FastAPI NLP backend.
+This gives you **\$0/month** static CDN hosting on **Vercel** for the React UI and a **free 16 GB RAM / 2 GiB RAM Docker container** for the FastAPI + PyTorch + RoBERTa backend (avoiding Render Free's 512 MB `OOM` limit).
 
-### Part 1: Deploy Backend (Render or Railway)
-1. Deploy the repo using `Dockerfile` (as in Option B) on Render or Railway.
-2. Note your backend URL, e.g. `https://spicemeter-api.onrender.com`.
-3. Set `CORS_ORIGINS` on the backend to your Vercel domain (after Part 2), e.g.:
-   ```text
-   CORS_ORIGINS=https://spicemeter.vercel.app
+### Part 1: Deploy Docker Backend + ML (Pick One Free Host)
+
+#### Choice 1: Hugging Face Spaces Docker (16 GB RAM Free, No Credit Card)
+1. Create a free Space on [Hugging Face](https://huggingface.co) → **New Space**:
+   - **Space SDK:** `Docker` (Blank)
+   - **Hardware:** `CPU basic (16 GB RAM, Free)`
+   *(Note: `README.md` already sets `sdk: docker` and `app_port: 8000`.)*
+2. Push your repo to the Space using your HF username and a **Write Access Token** (not your account password):
+   ```powershell
+   git remote add hf https://huggingface.co/spaces/<your-hf-username>/<your-space-name>
+   git push hf main
    ```
+3. Wait for the Docker build to finish. Your direct Space backend URL is:
+   `https://<your-hf-username>-<your-space-name>.hf.space`
+   Verify it works by opening:
+   `https://<your-hf-username>-<your-space-name>.hf.space/api/v1/health`
 
-### Part 2: Deploy Frontend on Vercel
-1. Go to [Vercel](https://vercel.com) → **Add New → Project** and import your GitHub repo.
-2. Set **Root Directory** to `frontend`.
-3. Confirm build settings:
+#### Choice 2: Google Cloud Run (2 GiB RAM Free Tier)
+Run from the repo root:
+```powershell
+gcloud run deploy spicemeter-api `
+  --source . `
+  --region us-central1 `
+  --platform managed `
+  --allow-unauthenticated `
+  --port 8000 `
+  --memory 2Gi `
+  --cpu 2 `
+  --cpu-boost `
+  --min-instances 0 `
+  --max-instances 1 `
+  --timeout 300 `
+  --set-env-vars "LOG_LEVEL=INFO,CORS_ORIGINS=*"
+```
+Note the printed Service URL (e.g. `https://spicemeter-api-xxxx-uc.a.run.app`).
+
+### Part 2: Deploy Frontend on Vercel (Free)
+1. Push your repo to GitHub.
+2. Go to [Vercel](https://vercel.com) → **Add New → Project** and import your GitHub repo.
+3. Set **Root Directory** to `frontend`.
+4. Confirm build settings:
    - **Framework Preset**: `Vite`
    - **Build Command**: `npm run build`
    - **Output Directory**: `dist`
-4. Add Environment Variable:
-   - `VITE_API_URL` = `https://spicemeter-api.onrender.com/api`
-   *(Note: `/api` is mounted by `backend/main.py`; `frontend/vercel.json` handles SPA route refreshes like `/app/ranking`.)*
-5. Click **Deploy**.
+5. Add Environment Variable:
+   - `VITE_API_URL` = `https://<your-docker-backend-url>/api`
+   *(Example: `https://rohit0804-sentiment-analysis.hf.space/api` or `https://spicemeter-api-xxxx-uc.a.run.app/api`. Note: `frontend/vercel.json` handles SPA route refreshes like `/app/ranking`.)*
+6. Click **Deploy**.
+
+### Part 3: Lock Down CORS on the Docker Backend (Recommended)
+Once Vercel gives you your live URL (e.g. `https://spicemeter.vercel.app`), set these environment variables on your Docker host (HF Space Settings → Variables, or Cloud Run `--set-env-vars`):
+```text
+CORS_ORIGINS=https://spicemeter.vercel.app
+CORS_ORIGIN_REGEX=https://.*\.vercel\.app
+```
 
 ---
 
@@ -137,12 +246,72 @@ Use this option if you want static CDN hosting for the React UI on Vercel and a 
   3. Run `docker compose up --build -d`.
   4. *(Optional)* Put Caddy or Nginx in front for automatic HTTPS.
 
-### Option 3: Google Cloud Run (Free Tier) + Vercel (Frontend)
-- **Backend (Cloud Run):** Free tier includes 2M requests/month and configurable 2 GB RAM (`--memory 2Gi`), scaling to zero when idle.
-  ```bash
-  gcloud run deploy spicemeter --source . --port 8080 --memory 2Gi --allow-unauthenticated
+### Option 3: Google Cloud Run — Full Step-by-Step Tutorial (Free Tier)
+
+Google Cloud Run includes an **Always Free monthly tier** (2 million requests, 360,000 GB-seconds of memory, and 180,000 vCPU-seconds per month in Tier-1 regions like `us-central1`, plus \$300 free trial credits for new accounts). It builds your multi-stage `Dockerfile` and serves both the React UI and FastAPI backend over automatic HTTPS.
+
+#### Step 1: Create a Google Cloud Project & Enable Billing
+1. Go to [Google Cloud Console](https://console.cloud.google.com/) and create a new project (e.g., `spicemeter-app`).
+2. Link a billing account (required by Google Cloud even to stay within the free tier; setting `--min-instances 0` and `--max-instances 1` keeps usage within free limits when idle).
+
+#### Step 2: Install & Authenticate Google Cloud CLI (`gcloud`)
+1. Install the Google Cloud CLI from [cloud.google.com/sdk/docs/install](https://cloud.google.com/sdk/docs/install).
+2. Open PowerShell in the project root (`Sentiment/`) and log in:
+   ```powershell
+   gcloud auth login
+   gcloud config set project <YOUR_PROJECT_ID>
+   ```
+
+#### Step 3: Enable Required Google Cloud APIs
+```powershell
+gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com
+```
+
+#### Step 4: Deploy Directly from Source (Single Command)
+Run this from the `Sentiment/` root folder (where `Dockerfile` lives):
+```powershell
+gcloud run deploy spicemeter `
+  --source . `
+  --region us-central1 `
+  --platform managed `
+  --allow-unauthenticated `
+  --port 8000 `
+  --memory 2Gi `
+  --cpu 2 `
+  --cpu-boost `
+  --min-instances 0 `
+  --max-instances 1 `
+  --timeout 300 `
+  --set-env-vars "LOG_LEVEL=INFO,CORS_ORIGINS=*"
+```
+*(In Bash/macOS/Linux, replace backticks `` ` `` with backslashes `\`.)*
+
+What this does:
+- **Cloud Build** uploads your repo (respecting `.dockerignore`), builds `frontend/dist` and the Python NLP image from `Dockerfile`, and pushes it to Artifact Registry.
+- **Cloud Run** starts the container with `PORT` injected automatically, gives `2Gi` RAM (needed for PyTorch + Hugging Face RoBERTa), scales to `0` when idle (`--min-instances 0`), and enables startup CPU boost (`--cpu-boost`) for faster cold starts.
+
+#### Step 5: Verify Your Live App
+When the command finishes, it prints a **Service URL** such as:
+`https://spicemeter-xxxxxxxxxx-uc.a.run.app`
+
+1. Check health:
+   ```powershell
+   curl https://spicemeter-xxxxxxxxxx-uc.a.run.app/api/v1/health
+   ```
+2. Open the Service URL in your browser to use the landing page and full `/app` dashboard.
+
+#### Step 6: Updating or Deleting Later
+- **Redeploy after code changes:** Re-run the `gcloud run deploy spicemeter ...` command from Step 4.
+- **View logs:**
+  ```powershell
+  gcloud run services logs read spicemeter --region us-central1 --limit 50
   ```
-- **Frontend (Vercel / Cloudflare Pages):** 100% free static hosting for `frontend/dist` (set `VITE_API_URL` to your Cloud Run URL + `/api`).
+- **Delete service (stop all usage):**
+  ```powershell
+  gcloud run services delete spicemeter --region us-central1
+  ```
+
+> **Note on Persistence:** Cloud Run containers have an ephemeral filesystem, so the built-in 750-review sample dataset loads automatically on every cold start, while any uploaded CSV persists for the lifetime of the active container instance.
 
 ---
 

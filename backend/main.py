@@ -272,12 +272,22 @@ app = FastAPI(
 register_exception_handlers(app)
 
 _cors_raw = os.getenv("CORS_ORIGINS", "*").strip()
-_cors_origins = [o.strip() for o in _cors_raw.split(",") if o.strip()] if _cors_raw else ["*"]
+_cors_origins = (
+    [
+        o.strip() if o.strip() == "*" else o.strip().rstrip("/")
+        for o in _cors_raw.split(",")
+        if o.strip()
+    ]
+    if _cors_raw
+    else ["*"]
+)
+_cors_origin_regex = os.getenv("CORS_ORIGIN_REGEX", "").strip() or None
 
 # Allow React dev server (Vite on :5173) and configured production frontend origins
 app.add_middleware(
     CORSMiddleware,
     allow_origins=_cors_origins,
+    allow_origin_regex=_cors_origin_regex,
     allow_credentials=_cors_origins != ["*"],
     allow_methods=["*"],
     allow_headers=["*"],

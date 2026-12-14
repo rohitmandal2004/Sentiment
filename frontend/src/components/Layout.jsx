@@ -1,11 +1,12 @@
-import React, { useLayoutEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
+import React, { useEffect, useLayoutEffect, useState } from "react";
+import { useLocation, useSearchParams } from "react-router-dom";
 import TopNav from "./TopNav";
 import BottomNav from "./BottomNav";
 import MoreSheet from "./MoreSheet";
 import PageContainer from "./PageContainer";
-import FilterBar from "./FilterBar";
 import { BackToTopButton, SampleDataBanner } from "./CommonUI";
+
+const FILTER_PARAM_KEYS = ["app", "from", "to", "feature", "appType", "type"];
 
 /**
  * Responsive application layout using pure Tailwind CSS breakpoints
@@ -13,22 +14,24 @@ import { BackToTopButton, SampleDataBanner } from "./CommonUI";
  */
 export default function Layout({
   isSampleData,
+  totalReviews = 0,
   excludeLowQuality,
   onToggleLowQuality,
   lowQualityCount,
   allApps = [],
-  availableFilters = {},
-  onSelectAppFromFilter,
   children,
 }) {
   const [moreOpen, setMoreOpen] = useState(false);
   const location = useLocation();
-  const showFiltersBar =
-    location.pathname === "/app" ||
-    location.pathname === "/app/" ||
-    location.pathname.startsWith("/app/ranking") ||
-    location.pathname.startsWith("/app/apps") ||
-    location.pathname.startsWith("/app/compare");
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  useEffect(() => {
+    if (FILTER_PARAM_KEYS.some((k) => searchParams.has(k))) {
+      const next = new URLSearchParams(searchParams);
+      FILTER_PARAM_KEYS.forEach((k) => next.delete(k));
+      setSearchParams(next, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
 
   useLayoutEffect(() => {
     if (window.scrollY > 0) {
@@ -47,15 +50,11 @@ export default function Layout({
         onToggleMore={() => setMoreOpen((prev) => !prev)}
       />
 
-      <SampleDataBanner isSample={isSampleData} />
-
-      {showFiltersBar && (
-        <FilterBar
-          allApps={allApps}
-          availableFilters={availableFilters}
-          onAppFilterChange={onSelectAppFromFilter}
-        />
-      )}
+      <SampleDataBanner
+        isSample={isSampleData}
+        totalReviews={totalReviews}
+        appCount={allApps.length}
+      />
 
       <PageContainer routeKey={location.pathname}>{children}</PageContainer>
 

@@ -55,6 +55,12 @@ const APP_LOGO_PATHS = {
   zepto: "/logos/zepto.png?v=2",
   bigbasket: "/logos/bigbasket.png?v=2",
   "big basket": "/logos/bigbasket.png?v=2",
+  eatsure: "/logos/eatsure.png?v=2",
+  eatclub: "/logos/eatclub.png?v=2",
+  "domino's": "/logos/dominos.png?v=2",
+  dominos: "/logos/dominos.png?v=2",
+  magicpin: "/logos/magicpin.png?v=2",
+  jiomart: "/logos/jiomart.png?v=2",
 };
 
 const APP_BRAND_STYLES = {
@@ -63,6 +69,12 @@ const APP_BRAND_STYLES = {
   blinkit: "bg-[#FFECCB] text-stone-900 border-[#FFA97B]",
   zepto: "bg-[#E00000] text-[#FFECCB] border-[#B80000]",
   bigbasket: "bg-[#9FED72]/55 text-stone-900 border-[#79d147]",
+  eatsure: "bg-indigo-100 text-indigo-950 border-indigo-300",
+  eatclub: "bg-stone-900 text-white border-stone-700",
+  "domino's": "bg-sky-100 text-sky-950 border-sky-300",
+  dominos: "bg-sky-100 text-sky-950 border-sky-300",
+  magicpin: "bg-fuchsia-100 text-fuchsia-950 border-fuchsia-300",
+  jiomart: "bg-rose-100 text-rose-950 border-rose-300",
 };
 
 export function AppMonogram({ name, size = "md" }) {
@@ -224,8 +236,12 @@ export function ReviewCountPill({ count }) {
 /**
  * Banner shown across the app when using auto-generated SAMPLE DATA.
  */
-export function SampleDataBanner({ isSample }) {
+export function SampleDataBanner({ isSample, totalReviews = 0, appCount = 0 }) {
   if (!isSample) return null;
+  const countText =
+    totalReviews > 0 && appCount > 0
+      ? `Showing ${totalReviews.toLocaleString()} built-in sample reviews (${appCount} apps).`
+      : "Showing built-in sample reviews.";
   return (
     <div className="border-b border-[#FFA97B]/40 bg-[#FFF5E3] px-4 py-1.5 text-xs text-stone-700">
       <div className="mx-auto flex max-w-7xl items-center justify-center gap-2 text-center">
@@ -234,7 +250,7 @@ export function SampleDataBanner({ isSample }) {
           <strong className="rounded-md bg-[#E00000] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#FFECCB] shadow-sm">
             SAMPLE DATA
           </strong>{" "}
-          Showing 750 built-in sample reviews (5 apps). Upload a CSV anytime.
+          {countText} Upload a CSV anytime.
         </span>
       </div>
     </div>

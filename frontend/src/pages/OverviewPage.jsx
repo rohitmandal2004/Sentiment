@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { ArrowDownUp, ArrowRight, BarChart3, Star, TrendingDown, TrendingUp, Trophy } from "lucide-react";
+import { ArrowDownUp, ArrowRight, BarChart3, Search, Star, TrendingDown, TrendingUp, Trophy, X } from "lucide-react";
 import { api } from "../api/client";
 import {
   AppMonogram,
@@ -44,6 +44,7 @@ export default function OverviewPage({ onSelectApp, onNavigate, excludeLowQualit
   );
   const [rawReviews, setRawReviews] = useState(() => peekAnalyzedReviews(excludeLowQuality));
   const [sortBy, setSortBy] = useState("rank");
+  const [searchQuery, setSearchQuery] = useState("");
   const [drilldown, setDrilldown] = useState(null);
   const [loading, setLoading] = useState(!api.peekApps(excludeLowQuality, filters));
   const [error, setError] = useState("");
@@ -119,7 +120,8 @@ export default function OverviewPage({ onSelectApp, onNavigate, excludeLowQualit
 
   const sortedApps = useMemo(() => {
     const apps = effective?.appsData?.apps || [];
-    const list = [...apps];
+    const q = searchQuery.trim().toLowerCase();
+    const list = q ? apps.filter((a) => a.app_name.toLowerCase().includes(q)) : [...apps];
     list.sort((a, b) => {
       if (sortBy === "positive") return b.positive_pct - a.positive_pct;
       if (sortBy === "rating") return b.avg_star_rating - a.avg_star_rating;
@@ -129,7 +131,7 @@ export default function OverviewPage({ onSelectApp, onNavigate, excludeLowQualit
       return ra - rb;
     });
     return list;
-  }, [effective, rankingMap, sortBy]);
+  }, [effective, rankingMap, sortBy, searchQuery]);
 
   if (loading) return <LoadingState message="Loading app sentiment overview..." />;
   if (error) return <ErrorBanner error={error} onRetry={fetchOverview} />;
@@ -202,6 +204,46 @@ export default function OverviewPage({ onSelectApp, onNavigate, excludeLowQualit
 
       <PlainSummaryCard text={buildOverviewSummary(activeData, activeRankings)} />
 
+      {/* Executive KPI Strip */}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="rounded-2xl border border-stone-200/90 bg-white px-4 py-3.5 shadow-card">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-stone-500">
+            Apps Tracked
+          </div>
+          <div className="mt-1 font-mono text-2xl font-extrabold tabular-nums text-stone-900">
+            {activeData.apps.length}
+          </div>
+        </div>
+        <div className="rounded-2xl border border-stone-200/90 bg-white px-4 py-3.5 shadow-card">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-stone-500">
+            Total Reviews
+          </div>
+          <div className="mt-1 font-mono text-2xl font-extrabold tabular-nums text-stone-900">
+            {Number(activeData.total_reviews || 0).toLocaleString()}
+          </div>
+        </div>
+        <div className="rounded-2xl border border-stone-200/90 bg-white px-4 py-3.5 shadow-card">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-stone-500">
+            Avg Positive Rate
+          </div>
+          <div className="mt-1 font-mono text-2xl font-extrabold tabular-nums text-[#2c8206]">
+            {(
+              activeData.apps.reduce((acc, a) => acc + Number(a.positive_pct || 0), 0) /
+              Math.max(1, activeData.apps.length)
+            ).toFixed(1)}
+            %
+          </div>
+        </div>
+        <div className="rounded-2xl border border-[#79d147]/70 bg-[#F5FFF0] px-4 py-3.5 shadow-card">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-[#226B06]">
+            #1 Sentiment Leader
+          </div>
+          <div className="mt-1 truncate text-xl font-extrabold text-[#153B24]">
+            {activeRankings?.[0]?.app_name || activeData.apps[0]?.app_name || "—"}
+          </div>
+        </div>
+      </div>
+
       {(qualityReport?.unequal_counts_warning || qualityReport?.non_overlapping_dates_warning) && (
         <div className="rounded-2xl border border-amber-300 bg-amber-50/90 px-4 py-3 text-xs text-amber-950 space-y-1.5">
           {qualityReport.unequal_counts_warning && (
@@ -235,12 +277,35 @@ export default function OverviewPage({ onSelectApp, onNavigate, excludeLowQualit
 
       <StarRatingNote />
 
-      {/* Quick Sort Bar */}
+      {/* Quick Sort + Search Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-stone-200/90 bg-white px-4 py-2.5 shadow-sm">
-        <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-stone-600">
-          <ArrowDownUp className="h-3.5 w-3.5 text-[#226B06]" />
-          Sort Apps
-        </span>
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-stone-600">
+            <ArrowDownUp className="h-3.5 w-3.5 text-[#226B06]" />
+            Sort Apps
+          </span>
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-stone-400" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={`Search ${activeData.apps.length} apps...`}
+              aria-label="Search apps"
+              className="h-9 w-44 sm:w-52 rounded-full border border-stone-200 bg-stone-50/80 pl-8 pr-7 text-xs font-medium text-stone-800 placeholder:text-stone-400 focus:border-[#153B24] focus:bg-white focus:outline-none"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                aria-label="Clear search"
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
+        </div>
         <div className="flex flex-wrap gap-1.5">
           {SORT_OPTIONS.map((opt) => {
             const active = sortBy === opt.id;

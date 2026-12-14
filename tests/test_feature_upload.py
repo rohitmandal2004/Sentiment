@@ -79,7 +79,7 @@ def test_csv_upload_preview_validation_and_background_job():
         assert apps_res["is_sample_data"] is False
         assert {a["app_name"] for a in apps_res["apps"]} == {"QuickBite", "MealDash"}
 
-        # 6. Restore built-in 750-review sample dataset cleanly
+        # 6. Restore built-in 2000-review sample dataset cleanly
         restore_res = client.post("/reset-sample-data")
         assert restore_res.status_code == 200
-        assert restore_res.json()["total_reviews"] == 750
+        assert restore_res.json()["total_reviews"] == 2000

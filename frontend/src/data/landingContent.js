@@ -6,7 +6,7 @@
 export const LANDING_SEO = {
   title: "SpiceMeter — Food Delivery Sentiment Analysis",
   description:
-    "Compare Swiggy, Zomato, Blinkit, Zepto, and BigBasket customer reviews across delivery, food, app experience, support, and price.",
+    "Compare Swiggy, Zomato, Blinkit, Zepto, BigBasket, EatSure, EatClub, Domino's, Magicpin, and JioMart customer reviews across delivery, food, app experience, support, and price.",
 };
 
 export const LANDING_NAV_LINKS = [
@@ -22,7 +22,18 @@ export const HERO_CONTENT = {
     "Compare customer sentiment across delivery time, food quality, packaging, accuracy, riders, app UX, support, fees, and offers.",
   primaryCta: "Get Started",
   secondaryCta: "See how it works",
-  trackedApps: ["Swiggy", "Zomato", "Blinkit", "Zepto", "BigBasket"],
+  trackedApps: [
+    "Swiggy",
+    "Zomato",
+    "Blinkit",
+    "Zepto",
+    "BigBasket",
+    "EatSure",
+    "EatClub",
+    "Domino's",
+    "Magicpin",
+    "JioMart",
+  ],
 };
 
 export const HOW_IT_WORKS_STEPS = [

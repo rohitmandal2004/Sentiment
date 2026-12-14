@@ -4,7 +4,7 @@ data/load_data.py
 Loads, cleans, and prepares food-delivery app review data for AppSense.
 
 If no dataset CSV is provided at `data/reviews.csv`, this script generates a
-realistic SAMPLE dataset (5 apps x 150 reviews = 750 reviews) containing
+realistic SAMPLE dataset (10 apps x 200 reviews = 2,000 reviews) containing
 positive, negative, neutral, mixed-opinion, sarcasm, and negation reviews.
 It also creates `data/labeled_sample.csv` with 200 reviews and an empty
 `human_label` column for manual labeling and model evaluation.
@@ -131,14 +131,15 @@ def clean_review_text(text: str) -> str:
 
 def generate_sample_reviews(
     output_path: Path = DEFAULT_REVIEWS_CSV,
-    reviews_per_app: int = 150,
+    reviews_per_app: int = 200,
     seed: int = 42,
 ) -> pd.DataFrame:
     """
-    Generate a realistic sample dataset for 5 Indian food/grocery delivery apps:
-    Swiggy, Blinkit, Zomato, Zepto, and BigBasket.
+    Generate a realistic sample dataset for 10 Indian food/grocery delivery apps:
+    Swiggy, Blinkit, Zomato, Zepto, BigBasket, EatSure, EatClub, Domino's,
+    Magicpin, and JioMart.
 
-    Each app gets `reviews_per_app` (default 150) reviews spanning 8 months,
+    Each app gets `reviews_per_app` (default 200) reviews spanning 8 months,
     intentionally mixing:
       - Clear positive & negative reviews
       - Neutral / ordinary reviews
@@ -253,10 +254,15 @@ def generate_sample_reviews(
     # This gives each app realistic strengths & weaknesses so comparisons are meaningful.
     app_profiles = {
         "Swiggy":    (0.48, 0.16, 0.12, 0.14, 0.04, 0.06),
-        "Blinkit":   (0.44, 0.18, 0.13, 0.15, 0.04, 0.06),
-        "Zomato":    (0.36, 0.26, 0.12, 0.16, 0.05, 0.05),
-        "Zepto":     (0.28, 0.34, 0.12, 0.15, 0.06, 0.05),
-        "BigBasket": (0.24, 0.38, 0.14, 0.14, 0.05, 0.05),
+        "Blinkit":   (0.45, 0.17, 0.13, 0.15, 0.04, 0.06),
+        "EatSure":   (0.42, 0.20, 0.13, 0.15, 0.04, 0.06),
+        "Zomato":    (0.38, 0.24, 0.12, 0.16, 0.05, 0.05),
+        "EatClub":   (0.36, 0.25, 0.14, 0.15, 0.05, 0.05),
+        "Domino's":  (0.34, 0.27, 0.13, 0.16, 0.05, 0.05),
+        "Zepto":     (0.30, 0.32, 0.12, 0.15, 0.06, 0.05),
+        "Magicpin":  (0.28, 0.33, 0.14, 0.15, 0.05, 0.05),
+        "BigBasket": (0.25, 0.36, 0.14, 0.15, 0.05, 0.05),
+        "JioMart":   (0.22, 0.40, 0.14, 0.14, 0.05, 0.05),
     }
 
     category_pools = [
@@ -399,7 +405,7 @@ def load_and_clean_reviews(
 def create_labeled_sample(
     df: pd.DataFrame,
     output_path: Path = LABELED_SAMPLE_CSV,
-    sample_size: int = 200,
+    sample_size: int = 400,
     seed: int = 42,
 ) -> Path:
     """

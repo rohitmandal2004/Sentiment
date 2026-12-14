@@ -4,11 +4,11 @@
   "app_types": {
     "restaurant_delivery": {
       "label": "Restaurant Delivery",
-      "apps": ["Zomato", "Swiggy", "EatSure", "Magicpin"]
+      "apps": ["Zomato", "Swiggy", "EatSure", "Magicpin", "EatClub", "Domino's"]
     },
     "quick_commerce": {
       "label": "Quick Commerce & Groceries",
-      "apps": ["Blinkit", "Zepto", "BigBasket", "Swiggy Instamart", "Instamart", "Dunzo"]
+      "apps": ["Blinkit", "Zepto", "BigBasket", "JioMart", "Swiggy Instamart", "Instamart", "Dunzo"]
     }
   },
   "contrast_words": [

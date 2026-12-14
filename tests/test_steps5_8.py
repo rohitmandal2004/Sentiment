@@ -55,7 +55,7 @@ def test_step5_insights_and_app_type_isolation():
         rd_rank = client.get("/ranking?app_type=restaurant_delivery")
         assert rd_rank.status_code == 200
         names = {r["app_name"] for r in rd_rank.json()["rankings"]}
-        assert names == {"Swiggy", "Zomato"}
+        assert names == {"Swiggy", "Zomato", "EatSure", "Magicpin", "EatClub", "Domino's"}
 
 
 def test_step6_conditional_city_and_order_type_filters():

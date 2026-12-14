@@ -29,6 +29,7 @@ function DashboardShell() {
   const [allApps, setAllApps] = useState([]);
   const [availableFilters, setAvailableFilters] = useState({});
   const [isSampleData, setIsSampleData] = useState(false);
+  const [totalReviews, setTotalReviews] = useState(0);
   const [excludeLowQuality, setExcludeLowQuality] = useState(false);
   const [lowQualityCount, setLowQualityCount] = useState(0);
   const navigate = useNavigate();
@@ -38,6 +39,7 @@ function DashboardShell() {
     try {
       const res = await api.getApps(excludeLowQuality);
       setIsSampleData(Boolean(res.is_sample_data));
+      setTotalReviews(res.total_reviews || 0);
       setLowQualityCount(res.low_quality_count || 0);
       setAvailableFilters(res.available_filters || {});
       const names = (res.apps || []).map((a) => a.app_name);
@@ -94,6 +96,7 @@ function DashboardShell() {
   return (
     <Layout
       isSampleData={isSampleData}
+      totalReviews={totalReviews}
       excludeLowQuality={excludeLowQuality}
       onToggleLowQuality={setExcludeLowQuality}
       lowQualityCount={lowQualityCount}

@@ -4,7 +4,8 @@
  * dashboard works cleanly on both `localhost:5173` and LAN IPs like `192.168.x.x:5173`.
  */
 
-const BASE_URL = import.meta.env?.VITE_API_URL || "/api";
+const RAW_BASE_URL = (import.meta.env?.VITE_API_URL || "/api").trim();
+const BASE_URL = RAW_BASE_URL.replace(/\/+$/, "") || "/api";
 
 const _responseCache = new Map();
 const _inflightRequests = new Map();
